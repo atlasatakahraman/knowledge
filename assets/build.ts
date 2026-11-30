@@ -8,12 +8,12 @@
 // opentype.js reads variable outlines but not their kerning, so the instances are cut first:
 //
 //   fonttools varLib.instancer Newsreader[opsz].ttf opsz=72 -o Newsreader-72.ttf
-//   fonttools varLib.instancer Newsreader[opsz].ttf opsz=38 -o Newsreader-38.ttf
+//   fonttools varLib.instancer Newsreader[opsz].ttf opsz=38 -o Newsreader-38.ttf   (and 26)
 //   fonttools varLib.instancer HankenGrotesk[wght].ttf wght=400 -o HankenGrotesk-400.ttf   (and 500)
 //   fonttools varLib.instancer JetBrainsMono[wght].ttf wght=400 -o JetBrainsMono-400.ttf   (and 500)
 //
 // Newsreader's optical size follows the type size, as `font-optical-sizing: auto` does: 72 (its
-// maximum) for the 120px wordmark, 38 for the hero's 38px lines. Layout follows the CSS of the
+// maximum) for the 120px wordmark, 38 for the hero's 38px lines, 26 for the phone hero's. Layout follows the CSS of the
 // approved previews (.superpowers/previews/brand.html and badges.html), metric for metric.
 
 import opentype from "opentype.js";
@@ -31,7 +31,7 @@ const load = (name: string) => {
   const b = readFileSync(join(fontsDir, name));
   return opentype.parse(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength));
 };
-const NR72 = load("Newsreader-72.ttf"), NR38 = load("Newsreader-38.ttf");
+const NR72 = load("Newsreader-72.ttf"), NR38 = load("Newsreader-38.ttf"), NR26 = load("Newsreader-26.ttf");
 const HK400 = load("HankenGrotesk-400.ttf"), HK500 = load("HankenGrotesk-500.ttf");
 const JB400 = load("JetBrainsMono-400.ttf"), JB500 = load("JetBrainsMono-500.ttf");
 
@@ -56,7 +56,7 @@ const d = (p: opentype.Path) =>
   ).join("");
 const ink = (f: Face, s: string, x: number, y: number) => `<path d="${d(f.font.getPath(s, x, y, f.size, opts(f)))}"/>`;
 // The hero repeats its letters hundreds of times: each glyph is defined once and placed with <use>.
-const fontIds = new Map([[NR72, "a"], [NR38, "b"], [HK400, "c"], [HK500, "d"], [JB400, "e"], [JB500, "f"]]);
+const fontIds = new Map([[NR72, "a"], [NR38, "b"], [HK400, "c"], [HK500, "d"], [JB400, "e"], [JB500, "f"], [NR26, "g"]]);
 class Glyphs {
   defs = new Map<string, string>();
   ink(f: Face, s: string, x: number, y: number) {
@@ -186,8 +186,10 @@ function drawLine(line: Placed[], x0: number, base: number, t: (typeof T)["light
       chips += `<rect x="${r(x0 + p.x)}" y="${r(base - asc(p.f))}" width="${r(end - p.x)}" height="${r(asc(p.f) + desc(p.f))}" rx="6" fill="${t.accentSoft}"/>`;
     }
     if (p.t !== " ") text += `<g fill="${t[p.ink]}">${gl.ink(p.f, p.t, x0 + p.x + p.padL, base)}</g>`;
-    // text-decoration: underline 3px, text-underline-offset 7px, under the word's whole advance.
-    if (p.u) under += `<rect x="${r(x0 + p.x)}" y="${r(base + 7)}" width="${r(p.w)}" height="3" fill="${t.accent}"/>`;
+    // text-decoration: underline 3px, text-underline-offset 7px at the hero's 38px, under the word's
+    // whole advance; the phone card's smaller lines scale both, never under 2px thick.
+    const off = Math.round((p.f.size * 7) / 38), thick = Math.max(2, Math.round((p.f.size * 3) / 38));
+    if (p.u) under += `<rect x="${r(x0 + p.x)}" y="${r(base + off)}" width="${r(p.w)}" height="${thick}" fill="${t.accent}"/>`;
   }
   return chips + under + text;
 }
@@ -242,16 +244,58 @@ function hero(L: Lang, t: (typeof T)["light"], gl: Glyphs) {
     `<rect width="880" height="${H}" rx="12" fill="${t.cardBorder}"/><rect x="1" y="1" width="878" height="${H - 2}" rx="11" fill="${t.card}"/>` + body };
 }
 
-// hero-<theme>.svg holds every language (README.md); hero-<lang>-<theme>.svg one (i18n/README.<lang>.md).
-const en = LANGS.at(-1)!;
-for (const th of themes) {
-  const gl = new Glyphs(), all = LANGS.map(L => hero(L, T[th], gl));
-  await write(`hero-${th}.svg`, switched(all, heroAlt(en), `${gl}`));
-  for (const L of LANGS.slice(0, -1)) {
-    const one = new Glyphs(), h = hero(L, T[th], one);
-    await write(`hero-${L.id}-${th}.svg`, svg(880, h.h, heroAlt(L), `${one}` + h.body));
+// ---------- the phone hero: 318 wide, each row stacked, nothing under 13px ----------
+// GitHub draws a repo README 294 to 555 wide below a 1012px window (measured: 334 at 400, 391 at
+// 768, 523 at 900), where the 880 hero would set its 20px kicker under 12px. This card is shown at
+// its own size there, so 13px stays at least 12 down to a 294 column (a 360px phone).
+const PP = face(NR26, 26, -0.52), PPL = 26 * 1.15;
+const PF = face(HK400, 15), PFL = 15 * 1.45, PCODE = face(JB400, 13);
+const PKICK = face(HK500, 13, 1.04), PFOOT = face(HK400, 13), PFOOTM = face(JB400, 13), PLINE = 20;
+const PW = 318, PX = 21, PCW = PW - 2 * PX;
+const prunsOf = (s: string, f: Face, ink: Run["ink"]): Run[] =>
+  runs(s, f, ink).map(x => (x.code ? { ...x, f: PCODE } : x));
+
+function heroPhone(L: Lang, t: (typeof T)["light"], gl: Glyphs) {
+  let body = "", y = 1 + 20;
+  body += icon("book-open", PX, y + 2, 16, t.accent);
+  body += `<g fill="${t.textDim}">${gl.ink(PKICK, L.kicker, PX + 16 + 8, y + baseline(PKICK, PLINE))}</g>`;
+  y += PLINE + 12;
+  for (const [a, b] of L.rows) {
+    body += `<rect x="${PX}" y="${y}" width="${PCW}" height="1" fill="${t.separator}"/>`;
+    y += 1 + 14;
+    const pl = wrap(prunsOf(a, PP, "text"), PCW), fl = wrap(prunsOf(b, PF, "textDim"), PCW);
+    pl.forEach((l, i) => (body += drawLine(l, PX, y + baseline(PP, PPL) + i * PPL, t, gl)));
+    y += pl.length * PPL + 6;
+    fl.forEach((l, i) => (body += drawLine(l, PX, y + baseline(PF, PFL) + i * PFL, t, gl)));
+    y += fl.length * PFL + 14;
   }
+  body += `<rect x="${PX}" y="${y}" width="${PCW}" height="1" fill="${t.separator}"/>`;
+  y += 1 + 12;
+  body += `<g fill="${t.textDim}">${gl.ink(PFOOT, L.foot, PX, y + baseline(PFOOT, PLINE))}</g>`;
+  y += PLINE;
+  const footR: Run[] = [
+    { t: "prompt hook ", f: PFOOT, ink: "textDim" }, { t: dec(L, "~17.8 ms"), f: PFOOTM, ink: "text" },
+    { t: " · guard ", f: PFOOT, ink: "textDim" }, { t: dec(L, "~24.9 ms"), f: PFOOTM, ink: "text" },
+  ];
+  wrap(footR, PCW).forEach((l, i) => (body += drawLine(l, PX, y + baseline(PFOOT, PLINE) + i * PLINE, t, gl)));
+  y += PLINE;
+  const H = Math.round(y + 20 + 1);
+  return { tags: L.tags, w: PW, h: H, body:
+    `<rect width="${PW}" height="${H}" rx="12" fill="${t.cardBorder}"/><rect x="1" y="1" width="${PW - 2}" height="${H - 2}" rx="11" fill="${t.card}"/>` + body };
 }
+
+// hero-<theme>.svg holds every language (README.md); hero-<lang>-<theme>.svg one (i18n/README.<lang>.md).
+// The phone cards follow the same split: hero-phone-<theme>.svg and hero-<lang>-phone-<theme>.svg.
+const en = LANGS.at(-1)!;
+for (const [suffix, draw] of [["", hero], ["-phone", heroPhone]] as const)
+  for (const th of themes) {
+    const gl = new Glyphs(), all = LANGS.map(L => draw(L, T[th], gl));
+    await write(`hero${suffix}-${th}.svg`, switched(all, heroAlt(en), `${gl}`));
+    for (const L of LANGS.slice(0, -1)) {
+      const one = new Glyphs(), h = draw(L, T[th], one);
+      await write(`hero-${L.id}${suffix}-${th}.svg`, svg(h.w, h.h, heroAlt(L), `${one}` + h.body));
+    }
+  }
 
 // ---------- pills: 13px Hanken labels, values in Hanken 500 or JetBrains Mono 500 at 12.5 ----------
 const LABEL = face(HK400, 13), VAL = face(HK500, 13), MONO = face(JB500, 12.5);
@@ -259,7 +303,7 @@ const text = (f: Face, s: string) => ({ w: adv(f, s), body: ink(f, s, 0, 1 + bas
 type Val = [kind: string, f: Face, s: string];
 const pillsOf = (L: Lang): Record<string, [icon: string, label: string, vals: Val[]]> => ({
   harnesses: ["bot", L.pills.harnesses, ["Claude Code", "Codex", "opencode", L.pills.claudeApp].map((s): Val => ["ok", VAL, s])],
-  platforms: ["monitor", L.pills.platforms, [["soft", VAL, "Windows"], ["warn", VAL, L.pills.pending]]],
+  platforms: ["monitor", L.pills.platforms, [["soft", VAL, "Windows"], ["soft", VAL, "Arch"]]],
   "prompt-hook": ["zap", "prompt hook", [["soft", MONO, dec(L, "~17.8 ms")]]],
   guard: ["zap", "guard", [["soft", MONO, dec(L, "~24.9 ms")]]],
   tokens: ["gauge", L.pills.tokens, [["soft", MONO, L.pills.lower]]],

@@ -134,7 +134,7 @@ check "no user doc, skill or template note names a bun command" '[ -z "$bun" ]'
 fences() { awk '/^```/ { print; f = !f; next } f' "$1"; }
 targets() {
   grep -oE '\]\([^)]*\)|(src|srcset|href)="[^"]*"' "$1" | sed -E 's/^\]\(//; s/\)$//; s/^[a-z]+="//; s/"$//; s#^\.\./##' |
-    sed -E 's/-(tr|es|pt|fr|de)-(light|dark)\.svg$/-\2.svg/' | grep -vE '^((i18n/)?README(\.[a-z]+)?\.md|#)' | sort
+    sed -E 's/-(tr|es|pt|fr|de)(-phone)?-(light|dark)\.svg$/\2-\3.svg/' | grep -vE '^((i18n/)?README(\.[a-z]+)?\.md|#)' | sort
 }
 fences "$ROOT/README.md" > "$TMP/en.fences"; targets "$ROOT/README.md" > "$TMP/en.targets"
 tr_bad=""

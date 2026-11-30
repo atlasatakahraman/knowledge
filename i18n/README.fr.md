@@ -13,7 +13,7 @@
 </p>
 <p align="center">
   <a href="#agents"><picture><source media="(prefers-color-scheme: dark)" srcset="../assets/badges/harnesses-fr-dark.svg"><img alt="agents : Claude Code, Codex, opencode, app Claude" src="../assets/badges/harnesses-fr-light.svg" height="28"></picture></a>
-  <a href="#prérequis"><picture><source media="(prefers-color-scheme: dark)" srcset="../assets/badges/platforms-fr-dark.svg"><img alt="plateformes : Windows, Arch en attente" src="../assets/badges/platforms-fr-light.svg" height="28"></picture></a>
+  <a href="#prérequis"><picture><source media="(prefers-color-scheme: dark)" srcset="../assets/badges/platforms-fr-dark.svg"><img alt="plateformes : Windows, Arch" src="../assets/badges/platforms-fr-light.svg" height="28"></picture></a>
 </p>
 <p align="center">
   <a href="../docs/benchmark.md"><picture><source media="(prefers-color-scheme: dark)" srcset="../assets/badges/prompt-hook-fr-dark.svg"><img alt="prompt hook : ~17,8 ms" src="../assets/badges/prompt-hook-fr-light.svg" height="28"></picture></a>
@@ -27,8 +27,10 @@ Mémoire et règles pour les agents de code. Qui vous êtes, ce que vous avez ex
 ce que vous avez décidé, chargés dans chaque session de chaque agent que vous utilisez.</p>
 
 <picture>
+  <source media="(max-width: 1011px) and (prefers-color-scheme: dark)" srcset="../assets/hero-fr-phone-dark.svg">
+  <source media="(max-width: 1011px)" srcset="../assets/hero-fr-phone-light.svg">
   <source media="(prefers-color-scheme: dark)" srcset="../assets/hero-fr-dark.svg">
-  <img alt="Les agents vous oublient. Qui vous êtes et votre façon de travailler se chargent d’abord, en entier, à chaque session. Ils ignorent vos règles. Un guard sur chaque appel d’outil refuse ce que vous avez exclu : git push attend votre oui. Personne ne note rien. Les sessions, les commits et les décisions s’enregistrent d’eux-mêmes. Chaque outil garde sa propre mémoire. Claude Code, Codex, opencode et l’app Claude lisent un seul vault." src="../assets/hero-fr-light.svg" width="100%">
+  <img alt="Les agents vous oublient. Qui vous êtes et votre façon de travailler se chargent d’abord, en entier, à chaque session. Ils ignorent vos règles. Un guard sur chaque appel d’outil refuse ce que vous avez exclu : git push attend votre oui. Personne ne note rien. Les sessions, les commits et les décisions s’enregistrent d’eux-mêmes. Chaque outil garde sa propre mémoire. Claude Code, Codex, opencode et l’app Claude partagent une seule mémoire, qui grandit à chaque session." src="../assets/hero-fr-light.svg">
 </picture>
 
 ## Démarrage rapide
@@ -119,9 +121,9 @@ vault, puis poussés vers votre propre remote pour vos autres machines.
 
 ## Agents
 
-« Vérifié » signifie une session réelle sur une vraie installation (Windows, 2026-11-23) ; les
-mêmes vérifications sur Arch attendent leur tour. Le code de chaque adaptateur tourne aussi en CI
-sur des installations de test.
+« Vérifié » signifie une session réelle sur une vraie installation : Windows (2026-11-23) et Arch
+(2026-11-25 ; Claude Code et opencode, Codex n'y est pas installé). Le code de chaque adaptateur
+tourne aussi en CI sur des installations de test.
 
 | Agent | Ce qu’il reçoit | Application | Statut |
 |---|---|---|---|

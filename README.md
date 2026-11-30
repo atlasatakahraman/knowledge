@@ -18,7 +18,7 @@
 </p>
 <p align="center">
   <a href="#harnesses"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/badges/harnesses-dark.svg"><img alt="harnesses: Claude Code, Codex, opencode, Claude app" src="assets/badges/harnesses-light.svg" height="28"></picture></a>
-  <a href="#requirements"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/badges/platforms-dark.svg"><img alt="platforms: Windows, Arch pending" src="assets/badges/platforms-light.svg" height="28"></picture></a>
+  <a href="#requirements"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/badges/platforms-dark.svg"><img alt="platforms: Windows, Arch" src="assets/badges/platforms-light.svg" height="28"></picture></a>
 </p>
 <p align="center">
   <a href="docs/benchmark.md"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/badges/prompt-hook-dark.svg"><img alt="prompt hook: ~17.8 ms" src="assets/badges/prompt-hook-light.svg" height="28"></picture></a>
@@ -31,9 +31,13 @@
 Memory and rules for coding agents. Who you are, what you ruled out and what you
 decided, loaded into every session of every harness you use.</p>
 
+<!-- Below GitHub's 1012px layout the README column is 294 to 634 wide, too narrow for the 880 hero's
+     text: the 318 phone card shows there, at its own size (no width here, or it would stretch). -->
 <picture>
+  <source media="(max-width: 1011px) and (prefers-color-scheme: dark)" srcset="assets/hero-phone-dark.svg">
+  <source media="(max-width: 1011px)" srcset="assets/hero-phone-light.svg">
   <source media="(prefers-color-scheme: dark)" srcset="assets/hero-dark.svg">
-  <img alt="Agents forget you. Who you are and how you work load first, whole, in every session. They ignore your rules. A guard on every tool call denies what you ruled out: git push waits for your yes. Nobody writes it down. Sessions, commits and decisions record themselves. Each tool keeps its own memory. Claude Code, Codex, opencode and the Claude app read one vault." src="assets/hero-light.svg" width="100%">
+  <img alt="Agents forget you. Who you are and how you work load first, whole, in every session. They ignore your rules. A guard on every tool call denies what you ruled out: git push waits for your yes. Nobody writes it down. Sessions, commits and decisions record themselves. Each tool keeps its own memory. Claude Code, Codex, opencode and the Claude app share one memory, and it grows with every session." src="assets/hero-light.svg">
 </picture>
 
 ## Quick start
@@ -121,8 +125,9 @@ vault, and pushed to your own remote for your other machines.
 
 ## Harnesses
 
-"Verified" means a live session on a real install (Windows, 2026-11-23); the same checks on Arch
-wait for its pass. Every adapter's code path also runs in CI on fixture installs.
+"Verified" means a live session on a real install: Windows (2026-11-23) and Arch (2026-11-25;
+Claude Code and opencode, Codex isn't installed there). Every adapter's code path also runs in CI
+on fixture installs.
 
 | Harness | What it gets | Enforcement | Status |
 |---|---|---|---|

@@ -12,8 +12,8 @@
   <a href="https://github.com/atlasatakahraman/knowledge/tags"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/atlasatakahraman/knowledge/badges/latest-tr-dark.svg"><img alt="son sürüm" src="https://raw.githubusercontent.com/atlasatakahraman/knowledge/badges/latest-tr-light.svg" height="28"></picture></a>
 </p>
 <p align="center">
-  <a href="#ajanlar"><picture><source media="(prefers-color-scheme: dark)" srcset="../assets/badges/harnesses-tr-dark.svg"><img alt="ajanlar: Claude Code, Codex, opencode, Claude uygulaması" src="../assets/badges/harnesses-tr-light.svg" height="28"></picture></a>
-  <a href="#gereksinimler"><picture><source media="(prefers-color-scheme: dark)" srcset="../assets/badges/platforms-tr-dark.svg"><img alt="platformlar: Windows, Arch bekliyor" src="../assets/badges/platforms-tr-light.svg" height="28"></picture></a>
+  <a href="#ajanlar"><picture><source media="(prefers-color-scheme: dark)" srcset="../assets/badges/harnesses-tr-dark.svg"><img alt="ajanlar: Claude Code, Codex, opencode, Claude Desktop" src="../assets/badges/harnesses-tr-light.svg" height="28"></picture></a>
+  <a href="#gereksinimler"><picture><source media="(prefers-color-scheme: dark)" srcset="../assets/badges/platforms-tr-dark.svg"><img alt="platformlar: Windows, Arch" src="../assets/badges/platforms-tr-light.svg" height="28"></picture></a>
 </p>
 <p align="center">
   <a href="../docs/benchmark.md"><picture><source media="(prefers-color-scheme: dark)" srcset="../assets/badges/prompt-hook-tr-dark.svg"><img alt="prompt hook: ~17,8 ms" src="../assets/badges/prompt-hook-tr-light.svg" height="28"></picture></a>
@@ -27,8 +27,10 @@ Coding ajanları için hafıza ve kurallar. Kim olduğun, neyi yasakladığın v
 verdiğin, kullandığın her ajanın her oturumuna yüklenir.</p>
 
 <picture>
+  <source media="(max-width: 1011px) and (prefers-color-scheme: dark)" srcset="../assets/hero-tr-phone-dark.svg">
+  <source media="(max-width: 1011px)" srcset="../assets/hero-tr-phone-light.svg">
   <source media="(prefers-color-scheme: dark)" srcset="../assets/hero-tr-dark.svg">
-  <img alt="Ajanlar seni unutur. Kim olduğun ve nasıl çalıştığın her oturumda önce, eksiksiz yüklenir. Kurallarını yok sayarlar. Her tool call'da bir guard, yasakladığın şeyi reddeder: git push senin onayını bekler. Kimse not almaz. Oturumlar, commit'ler ve kararlar kendiliğinden kaydedilir. Her aracın kendi hafızası var. Claude Code, Codex, opencode ve Claude uygulaması tek bir vault okur." src="../assets/hero-tr-light.svg" width="100%">
+  <img alt="Ajanlar seni unutur. Kim olduğun ve nasıl çalıştığın her oturumda önce, eksiksiz yüklenir. Kurallarını yok sayarlar. Her tool call'da bir guard, yasakladığın şeyi reddeder: git push senin onayını bekler. Kimse not almaz. Oturumlar, commit'ler ve kararlar kendiliğinden kaydedilir. Her aracın kendi hafızası var. Claude Code, Codex, opencode ve Claude Desktop tek bir hafızayı paylaşır; her oturumla büyür." src="../assets/hero-tr-light.svg">
 </picture>
 
 ## Hızlı başlangıç
@@ -117,8 +119,9 @@ için de kendi remote'una push edilir.
 
 ## Ajanlar
 
-"Doğrulandı", gerçek bir kurulumda canlı bir oturum demektir (Windows, 2026-11-23); aynı kontroller
-Arch'ta kendi turunu bekliyor. Her adapter'ın kod yolu CI'da fixture kurulumlar üzerinde de çalışır.
+"Doğrulandı", gerçek bir kurulumda canlı bir oturum demektir: Windows (2026-11-23) ve Arch
+(2026-11-25; Claude Code ve opencode, Codex orada kurulu değil). Her adapter'ın kod yolu CI'da
+fixture kurulumlar üzerinde de çalışır.
 
 | Ajan | Ne alır | Uygulama | Durum |
 |---|---|---|---|
