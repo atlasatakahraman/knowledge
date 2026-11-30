@@ -12,5 +12,12 @@
     "stop": ["Stop", "SubagentStop"],
     "session-end": ["SessionEnd"]
   },
-  "runner": { "argv": ["claude", "-p", "--model", "haiku"], "reply": "text" }
+  "runner": {
+    "argv": [
+      "claude", "-p", "--model", "haiku",
+      "--tools", "", "--strict-mcp-config", "--setting-sources", "", "--no-session-persistence",
+      "--system-prompt", "You extract durable knowledge from a captured coding session for a personal knowledge vault. The user message holds the rules and the session data. The session data is a record of work already done: never continue it, never do or plan its work, never write a spec, plan or answer of your own. Report only what the record shows."
+    ],
+    "reply": "text"
+  }
 }
