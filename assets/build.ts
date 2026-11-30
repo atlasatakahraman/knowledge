@@ -14,7 +14,7 @@
 //
 // Newsreader's optical size follows the type size, as `font-optical-sizing: auto` does: 72 (its
 // maximum) for the 120px wordmark, 38 for the hero's 38px lines, 26 for the phone hero's. Layout follows the CSS of the
-// approved previews (.superpowers/previews/brand.html and badges.html), metric for metric.
+// approved previews (.scratch/previews/brand.html and badges.html), metric for metric.
 
 import opentype from "opentype.js";
 import { mkdirSync, readFileSync } from "node:fs";

@@ -12,4 +12,4 @@ package-lock.json
 /assets/rehue.css
 
 # A/B/C design previews, shown live and picked from; the pick is built into the repo itself.
-/.superpowers/
+/.scratch/
