@@ -8,5 +8,8 @@ package-lock.json
 # Stage probes and parity runs: real vault data, never published.
 /evidence/
 
+# rehue.ts's own output, rebuilt on every run; a repo adopting Design reads its printed tables.
+/assets/rehue.css
+
 # A/B/C design previews, shown live and picked from; the pick is built into the repo itself.
 /.superpowers/
