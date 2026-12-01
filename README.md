@@ -13,6 +13,7 @@
      orphan `badges` branch; the rest are drawn by assets/build.ts. downloads joins row one once a
      release has assets. -->
 <p align="center">
+  [![M8ven Score](https://m8ven.ai/badge/mcp/atlasatakahraman-knowledge-skeleton-jsaepq?v=1cc925bc3ff0e267d59185667b7a2356)](https://m8ven.ai/mcp/atlasatakahraman-knowledge-skeleton-jsaepq?s=readme)
   <a href="https://github.com/atlasatakahraman/knowledge/stargazers"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/atlasatakahraman/knowledge/badges/stars-dark.svg"><img alt="stars" src="https://raw.githubusercontent.com/atlasatakahraman/knowledge/badges/stars-light.svg" height="28"></picture></a>
   <a href="https://github.com/atlasatakahraman/knowledge/tags"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/atlasatakahraman/knowledge/badges/latest-dark.svg"><img alt="latest version" src="https://raw.githubusercontent.com/atlasatakahraman/knowledge/badges/latest-light.svg" height="28"></picture></a>
 </p>
