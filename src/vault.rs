@@ -7,8 +7,10 @@ use std::fs;
 use std::path::Path;
 use std::time::UNIX_EPOCH;
 
-/// Directories never indexed and never counted as notes. brain-lib's INDEX_EXCLUDES, same list.
-pub const EXCLUDES: [&str; 9] = [
+/// Directories never indexed and never counted as notes. brain-lib's INDEX_EXCLUDES, plus
+/// `.scratch`: the gitignored working folder (previews, resume files) whose notes doctor's
+/// `frontmatter` and `reach` would otherwise fail on.
+pub const EXCLUDES: [&str; 10] = [
     "node_modules",
     "out",
     "target",
@@ -18,6 +20,7 @@ pub const EXCLUDES: [&str; 9] = [
     ".remember",
     ".claude",
     ".brain",
+    ".scratch",
 ];
 
 /// One file under the vault, by its stored form: vault-relative, forward slashes.
