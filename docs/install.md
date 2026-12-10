@@ -444,9 +444,12 @@ opencode service restart
 - **The guard** runs in `execute.before` on `shell`, `edit`, `write` and `patch`, and blocks by
   throwing. An ask rule is a deny, as in Codex.
 - **The flush** has no transcript file to read: it exports the session (`opencode session export
-  --standalone`) and runs `opencode run --standalone -m opencode/tidepool-alpha-free --format json`.
+  --standalone`) and runs `opencode run --standalone -m opencode/flint-v1.1-free --format json`.
   The model is free, and `--standalone` keeps the flush's marker out of the shared service, where it
-  would stand the plugin down in every live session.
+  would stand the plugin down in every live session. The model is pinned, not left to opencode's
+  default, so a paid default set in opencode's own config never runs on a flush. opencode retires
+  free models without notice (`tidepool-alpha-free` began answering "Model is unavailable" on
+  2026-12-02): when the flush fails that way, pin the default that `opencode run` uses now.
 
 ### Claude desktop app (Chat)
 

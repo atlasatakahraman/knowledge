@@ -260,7 +260,7 @@ check "the opencode plugin is pinned to the binary's version" 'grep -q "^const P
 check "the opencode plugin handles every event its adapter maps" \
   '(for e in $(tr -d "\n" < "$ROOT/adapters/opencode.json" | sed "s/.*\"events\": *{\([^}]*\)}.*/\1/" | grep -o "\[\"[a-z.]*\"\]" | tr -d "[]\""); do grep -qF "\"$e\"" "$OTS" || exit 1; done)'
 check "the opencode flush runner and export run a private server, on the free model" \
-  'grep -q "\"opencode\", \"run\", \"--standalone\", \"-m\", \"opencode/tidepool-alpha-free\"" "$ROOT/adapters/opencode.json" && grep -q "\"export\": \[\"opencode\", \"session\", \"export\", \"--standalone\"\]" "$ROOT/adapters/opencode.json"'
+  'grep -q "\"opencode\", \"run\", \"--standalone\", \"-m\", \"opencode/flint-v1.1-free\"" "$ROOT/adapters/opencode.json" && grep -q "\"export\": \[\"opencode\", \"session\", \"export\", \"--standalone\"\]" "$ROOT/adapters/opencode.json"'
 # opencode prints a failed run's cause as a JSON error event on stdout, after a step_start, with
 # stderr empty: the flush's log names it ("Free usage limit reached", Arch, 2026-11-25).
 # The stand-in also records which knowledge its PATH finds: the binary puts its own folder on its

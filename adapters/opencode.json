@@ -14,7 +14,7 @@
     "session-end": ["session.deleted"]
   },
   "runner": {
-    "argv": ["opencode", "run", "--standalone", "-m", "opencode/tidepool-alpha-free", "--format", "json"],
+    "argv": ["opencode", "run", "--standalone", "-m", "opencode/flint-v1.1-free", "--format", "json"],
     "reply": "opencode-json"
   },
   "export": ["opencode", "session", "export", "--standalone"]
