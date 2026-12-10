@@ -150,6 +150,7 @@ fn plans(cfg: &Config, today: &str) -> Result<(), Fault> {
 }
 
 fn ops(cfg: &Config, today: &str) -> Result<(), Fault> {
+    crate::recorder::write_indexes(cfg);
     let root = cfg.vault.join(OPS);
     let hub = root.join("00-MOC-Ops.md");
     let mut out = fm("ops", &hub, today);

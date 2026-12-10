@@ -8,7 +8,7 @@
 //! has no note is recorded, so how or from where a commit was made does not matter.
 use crate::config::Config;
 use crate::linkcheck::LinkCheck;
-use crate::state::{self, OPS, SESSIONS};
+use crate::state::{self, J, OPS, SESSIONS};
 use crate::{Args, Fault, emit, vault};
 use std::collections::{BTreeSet, HashMap, HashSet};
 use std::fs;
@@ -495,10 +495,49 @@ fn write_index(cfg: &Config, month: &str) {
         }
         out.push(format!("- [[{}|{repo} · {title}]]", &f[..f.len() - 3]));
     }
-    let _ = fs::write(
-        root.join(format!("commits-{month}.md")),
-        format!("{}\n", out.join("\n")),
-    );
+    let path = root.join(format!("commits-{month}.md"));
+    // A failed write was silent, so a lost index could not say why (see write_indexes).
+    if let Err(e) = fs::write(&path, format!("{}\n", out.join("\n"))) {
+        state::log_event(
+            cfg,
+            vec![
+                ("hook".into(), J::s("record")),
+                ("outcome".into(), J::s("index-failed")),
+                ("month".into(), J::s(month)),
+                ("error".into(), J::s(e.to_string())),
+            ],
+        );
+    }
+}
+
+/// Re-index each month holding a note its index does not link. A record run cut off between its
+/// notes and its index leaves those notes unlinked, and `reach` fails: 2026-12-01's x37–x39 were
+/// written at 04:55:58 and the index last at 04:49:00. The hubs call this, so `doctor --repair`
+/// heals it. A complete month is left as it is, so the older indexes keep their original header.
+pub fn write_indexes(cfg: &Config) {
+    let root = cfg.vault.join(OPS).join("Commits");
+    let Ok(months) = fs::read_dir(&root) else {
+        return;
+    };
+    for m in months.flatten() {
+        let month = m.file_name().to_string_lossy().into_owned();
+        if !m.path().is_dir() || !is_month(&month) {
+            continue;
+        }
+        let index = state::read(&root.join(format!("commits-{month}.md")));
+        let missing = fs::read_dir(m.path())
+            .into_iter()
+            .flatten()
+            .flatten()
+            .any(|f| {
+                let name = f.file_name().to_string_lossy().into_owned();
+                note_name(&name).is_some()
+                    && !index.contains(&format!("[[{}|", &name[..name.len() - 3]))
+            });
+        if missing {
+            write_index(cfg, &month);
+        }
+    }
 }
 
 /// `localeCompare(b, undefined, { numeric: true })` for these names: digit runs compare as numbers.
