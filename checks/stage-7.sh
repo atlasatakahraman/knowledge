@@ -482,5 +482,40 @@ check "all: --remove --apply changes exactly the files its plan lists" \
 check "all: --remove takes knowledge out of the desktop config and keeps the rest" \
   '! grep -q "knowledge\|mcpServers" "$DC" && grep -q "\"fixture\": true" "$DC"'
 
+# --- usage: each message once, each logical day in its own month -----------------------------------
+# One message an hour around the last two month boundaries. Each is written twice, as Claude Code
+# does per content block (the first row with a partial count), and copied to a second file, as a
+# resumed session does.
+U="$TMP/usage"
+mkdir -p "$U/home/.claude/projects/p" "$U/kh"
+cp -R "$ROOT/template" "$U/vault"
+printf '{"vault": "%s", "devRoot": "%s"}\n' "$(native "$U/vault")" "$(native "$U")" > "$U/kh/config.json"
+u() { KNOWLEDGE_HOME="$U/kh" HOME="$U/home" USERPROFILE="$U/home" "$BIN" "$@"; }
+y=$(date +%Y); m=$((10#$(date +%m)))
+back() { m=$((m - 1)); [ "$m" = 0 ] && { m=12; y=$((y - 1)); }; }
+M0=$(printf '%d-%02d' "$y" "$m"); back; M1=$(printf '%d-%02d' "$y" "$m"); back; M2=$(printf '%d-%02d' "$y" "$m")
+for d in "$M0-02" "$M0-01" "$M1-28" "$M1-02" "$M1-01" "$M2-28"; do
+  for h in 00 01 02 03 04 05 06 07 08 09 10 11 12 13 14 15 16 17 18 19 20 21 22 23; do for out in 1 10; do
+    printf '{"timestamp":"%sT%s:30:00.000Z","message":{"id":"msg_%s_%s","model":"claude-fixture","usage":{"input_tokens":1,"output_tokens":%s}}}\n' "$d" "$h" "$d" "$h" "$out"
+  done; done
+done > "$U/home/.claude/projects/p/a.jsonl"
+cp "$U/home/.claude/projects/p/a.jsonl" "$U/home/.claude/projects/p/b.jsonl"
+# The Out column, summed over the day rows.
+outs() { awk -F'|' '/^\| 20/{s+=$5} END{print s+0}' "$@"; }
+all=$(u usage --days 400)
+check "usage: 144 messages count once each, at their largest count" \
+  'printf "%s" "$all" | grep -q " 144 assistant messages " && [ "$(printf "%s\n" "$all" | outs)" = 1440 ]'
+# An empty session id, so the hook starts no flush; compile finds no finished log.
+printf '{"hook_event_name":"PreCompact","session_id":"","cwd":"/"}' | u hook capture --harness claude >/dev/null 2>&1
+D="$U/vault/50-Ops/Usage"
+written() { ls "$D"/usage-20*.md 2>/dev/null | wc -l | tr -d ' '; }
+for _ in $(seq 50); do [ "$(written)" = 2 ] && break; sleep 0.2; done
+sleep 1 # the two runs finish writing
+check "usage: a month's first run writes the month that ended too" '[ "$(written)" = 2 ]'
+for M in "$M0" "$M1" "$M2"; do u usage --month "$M" >/dev/null; done
+check "usage: a month's digest holds that month's logical days only" \
+  '[ "$(written)" = 3 ] && ! for M in "$M0" "$M1" "$M2"; do grep -h "^| 20" "$D"/usage-"$M"-*.md | grep -v "^| $M-"; done | grep -q .'
+check "usage: no message is lost between months" '[ "$(outs "$D"/usage-20*.md)" = 1440 ]'
+
 rm -rf "$TMP"
 if [ "$fails" -eq 0 ]; then echo "stage 7: all checks pass"; else echo "stage 7: $fails check(s) FAIL"; exit 1; fi

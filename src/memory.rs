@@ -9,7 +9,7 @@
 use crate::config::Config;
 use crate::harness::{Event, Payload};
 use crate::linkcheck::LinkCheck;
-use crate::state::{self, J, OPS, obj};
+use crate::state::{self, J, obj};
 use crate::{Args, Fault, emit, ev, vault};
 use serde_json::Value;
 use std::fs;
@@ -90,12 +90,7 @@ fn squash(s: &str) -> String {
 
 /// The digest of this month on this boot is stale when it was not written on this logical day.
 fn usage_stale(cfg: &Config, month: &str, now: i64) -> bool {
-    let file = cfg
-        .vault
-        .join(OPS)
-        .join("Usage")
-        .join(format!("usage-{month}-{}.md", cfg.os));
-    let Some(mtime) = fs::metadata(file)
+    let Some(mtime) = fs::metadata(crate::usage::digest(cfg, month))
         .and_then(|m| m.modified())
         .ok()
         .and_then(|t| t.duration_since(std::time::UNIX_EPOCH).ok())
@@ -161,9 +156,20 @@ pub fn hook(p: &Payload, dry: bool) {
     if !is_stop {
         // A finished daily log is promoted by compile, detached: its `claude -p` runs for minutes.
         state::detach(&["compile".into()], "brain_compile");
-        let month = state::ym(&state::logical(&cfg, now));
+        let today = state::logical(&cfg, now);
+        let month = state::ym(&today);
         if usage_stale(&cfg, &month, now) {
-            state::detach(&["usage".into(), "--month".into(), month], "brain_usage");
+            let digest = |m: String| {
+                state::detach(&["usage".into(), "--month".into(), m], "brain_usage");
+            };
+            // A month's own last run misses the work after it, so the first run of the next month
+            // writes the finished one again.
+            if !crate::usage::digest(&cfg, &month).exists()
+                && let Ok(last) = today.first_of_month().and_then(|d| d.yesterday())
+            {
+                digest(state::ym(&last));
+            }
+            digest(month);
         }
     }
     if (tp.is_none() && !exported) || sid.is_empty() {

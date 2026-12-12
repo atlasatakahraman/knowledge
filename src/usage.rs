@@ -1,17 +1,22 @@
 //! The token, model and cost digest from Claude Code's transcripts (brain-usage.mjs, ported in
-//! Stage 6). It reads `~/.claude/projects/**/*.jsonl` and sums `message.usage` by logical day and
-//! model.
+//! Stage 6). It reads `~/.claude/projects/**/*.jsonl` and sums `message.usage`, once per message, by
+//! logical day and model.
 //!
 //!   knowledge usage [--days N]            last N days (30), to stdout
 //!   knowledge usage --month YYYY-MM       writes 50-Ops/Usage/usage-<month>-<os>.md
 //!   ... --projects | --blocks             by project; rolling 5-hour windows
-//! The capture hook runs `--month` once per logical day.
+//! The capture hook runs `--month` once per logical day, and once more for the month that just ended.
+use crate::config::Config;
 use crate::state::{self, OPS};
 use crate::{Args, Fault, emit};
+use serde::Deserialize;
 use serde_json::Value;
+use std::collections::hash_map::Entry;
 use std::collections::{BTreeMap, HashMap};
 use std::fs;
+use std::io::{BufRead, BufReader};
 use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicUsize, Ordering};
 
 /// USD per million tokens. Not authoritative: token counts are exact, these rates are not.
 /// Cache reads bill at 0.1x input, cache writes at 1.25x. Codex models (`gpt-*`) have no rate here:
@@ -191,57 +196,155 @@ fn read_codex(root: &Path) -> Vec<Ev> {
     events
 }
 
+/// The fields the digest needs from a transcript line; serde skips the rest of it unbuilt. The
+/// counts stay `Value`s, so a null or a missing one reads as 0 and never drops the line.
+#[derive(Deserialize)]
+struct Line {
+    timestamp: Option<String>,
+    message: Option<Message>,
+}
+
+#[derive(Deserialize)]
+struct Message {
+    id: Option<String>,
+    model: Option<String>,
+    usage: Option<Usage>,
+}
+
+#[derive(Default, Deserialize)]
+#[serde(default)]
+struct Usage {
+    input_tokens: Value,
+    output_tokens: Value,
+    cache_read_input_tokens: Value,
+    cache_creation_input_tokens: Value,
+    output_tokens_details: Value,
+}
+
+/// A usage row and the id of the message it belongs to.
+type Row = (Option<String>, Ev);
+
+/// One transcript's usage rows. Read a line at a time: a transcript can
+/// pass 400 MB, and several are read at once.
+fn read_transcript(path: &Path) -> Vec<Row> {
+    let project = path
+        .parent()
+        .and_then(Path::file_name)
+        .map(|n| n.to_string_lossy().into_owned())
+        .unwrap_or_default();
+    let mut rows = Vec::new();
+    let Ok(file) = fs::File::open(path) else {
+        return rows;
+    };
+    let mut file = BufReader::with_capacity(1 << 18, file);
+    let mut buf = Vec::new();
+    loop {
+        buf.clear();
+        if !matches!(file.read_until(b'\n', &mut buf), Ok(n) if n > 0) {
+            return rows;
+        }
+        let line = String::from_utf8_lossy(&buf);
+        if !line.contains("\"usage\"") {
+            continue;
+        }
+        let Ok(rec) = serde_json::from_str::<Line>(&line) else {
+            continue;
+        };
+        let (Some(ts), Some(msg)) = (rec.timestamp, rec.message) else {
+            continue;
+        };
+        let (Some(ms), Some(u)) = (state::parse_ms(&ts), msg.usage) else {
+            continue;
+        };
+        let n = |v: &Value| v.as_u64().unwrap_or(0);
+        rows.push((
+            msg.id.filter(|s| !s.is_empty()),
+            Ev {
+                ms,
+                project: project.clone(),
+                model: msg
+                    .model
+                    .filter(|s| !s.is_empty())
+                    .unwrap_or_else(|| "unknown".into()),
+                t: [
+                    n(&u.input_tokens),
+                    n(&u.output_tokens),
+                    n(&u.cache_read_input_tokens),
+                    n(&u.cache_creation_input_tokens),
+                    n(&u.output_tokens_details["thinking_tokens"]),
+                ],
+            },
+        ));
+    }
+}
+
+/// Claude Code writes a row per content block, each repeating the whole message's usage, and a
+/// resumed session copies earlier rows into its own file. So a message id counts once: at its
+/// first row's time, model and project, with the largest of each count, because a row written
+/// while the answer streams can carry a partial one.
 fn read_events(root: &Path) -> Vec<Ev> {
     let mut files = Vec::new();
     jsonl_files(root, &mut files);
-    let mut events = Vec::new();
-    for path in files {
-        let project = path
-            .parent()
-            .and_then(Path::file_name)
-            .map(|n| n.to_string_lossy().into_owned())
-            .unwrap_or_default();
-        let Ok(bytes) = fs::read(&path) else { continue };
-        let text = String::from_utf8_lossy(&bytes);
-        for line in text.split('\n') {
-            if !line.contains("\"usage\"") {
-                continue;
+    // Listing order differs by file system, and it settles which of two equal rows comes first.
+    files.sort();
+    let next = AtomicUsize::new(0);
+    let threads = std::thread::available_parallelism().map_or(4, |n| n.get());
+    let mut read: Vec<(usize, Vec<Row>)> = std::thread::scope(|s| {
+        let workers: Vec<_> = (0..threads.min(files.len()))
+            .map(|_| {
+                s.spawn(|| {
+                    let mut mine = Vec::new();
+                    loop {
+                        let i = next.fetch_add(1, Ordering::Relaxed);
+                        let Some(path) = files.get(i) else {
+                            return mine;
+                        };
+                        mine.push((i, read_transcript(path)));
+                    }
+                })
+            })
+            .collect();
+        workers
+            .into_iter()
+            .flat_map(|w| w.join().unwrap_or_default())
+            .collect()
+    });
+    read.sort_unstable_by_key(|(i, _)| *i);
+    let mut events: Vec<Ev> = Vec::new();
+    let mut at: HashMap<String, usize> = HashMap::new();
+    for (id, ev) in read.into_iter().flat_map(|(_, rows)| rows) {
+        let Some(id) = id else {
+            events.push(ev);
+            continue;
+        };
+        match at.entry(id) {
+            Entry::Vacant(v) => {
+                v.insert(events.len());
+                events.push(ev);
             }
-            let Ok(rec) = serde_json::from_str::<Value>(line) else {
-                continue;
-            };
-            let msg = &rec["message"];
-            let u = &msg["usage"];
-            if !u.is_object() {
-                continue;
+            Entry::Occupied(o) => {
+                let kept = &mut events[*o.get()];
+                let mut t = ev.t;
+                for (a, b) in t.iter_mut().zip(kept.t) {
+                    *a = b.max(*a);
+                }
+                if ev.ms < kept.ms {
+                    *kept = ev;
+                }
+                kept.t = t;
             }
-            let Some(ms) = rec["timestamp"]
-                .as_str()
-                .filter(|s| !s.is_empty())
-                .and_then(state::parse_ms)
-            else {
-                continue;
-            };
-            let n = |v: &Value| v.as_u64().unwrap_or(0);
-            events.push(Ev {
-                ms,
-                project: project.clone(),
-                model: msg["model"]
-                    .as_str()
-                    .filter(|s| !s.is_empty())
-                    .unwrap_or("unknown")
-                    .to_string(),
-                t: [
-                    n(&u["input_tokens"]),
-                    n(&u["output_tokens"]),
-                    n(&u["cache_read_input_tokens"]),
-                    n(&u["cache_creation_input_tokens"]),
-                    n(&u["output_tokens_details"]["thinking_tokens"]),
-                ],
-            });
         }
     }
     events
+}
+
+/// Where a month's digest goes. One file per boot: each is built from this machine's transcripts
+/// only.
+pub fn digest(cfg: &Config, month: &str) -> PathBuf {
+    cfg.vault
+        .join(OPS)
+        .join("Usage")
+        .join(format!("usage-{month}-{}.md", cfg.os))
 }
 
 pub fn run(raw: &[String]) -> Result<u8, Fault> {
@@ -265,7 +368,7 @@ pub fn run(raw: &[String]) -> Result<u8, Fault> {
         return Ok(1);
     }
     match &month {
-        Some(m) => events.retain(|e| state::ym(&state::local(e.ms)) == *m),
+        Some(m) => events.retain(|e| state::ym(&state::logical(&cfg, e.ms)) == *m),
         None => {
             let cutoff = state::now_ms() - days * 86_400_000;
             events.retain(|e| e.ms >= cutoff);
@@ -430,12 +533,7 @@ pub fn run(raw: &[String]) -> Result<u8, Fault> {
         emit(&format!("{text}\n"));
         return Ok(0);
     };
-    // One file per boot: each digest is built from this machine's transcripts only.
-    let dest = cfg
-        .vault
-        .join(OPS)
-        .join("Usage")
-        .join(format!("usage-{month}-{}.md", cfg.os));
+    let dest = digest(&cfg, &month);
     let created = !dest.exists();
     if let Some(dir) = dest.parent() {
         fs::create_dir_all(dir).map_err(|e| Fault::io(dir, e))?;
