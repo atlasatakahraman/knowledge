@@ -78,7 +78,7 @@ knowledge doctor  PASS  2026-11-24T10:49:51.520Z
 
 | Verb | What it does | When, and why |
 |---|---|---|
-| `knowledge doctor [--pretty] [--repair] [--record] [--only <id,…>]` | retrieval health, zero tokens: the index, the vault's own questions, links, pointers, priming, rules, sync; `--repair` rebuilds what is derived | first, whenever something seems off, and after setup or an update: a pipeline like this fails by going quiet |
+| `knowledge doctor [--pretty] [--repair] [--record] [--only <id,…>]` | retrieval health, zero tokens: the index, the vault's own questions, links, pointers, priming, rules, sync, the tracked-file list; `--repair` rebuilds what is derived | first, whenever something seems off, and after setup or an update: a pipeline like this fails by going quiet |
 | `knowledge doctor --only portable [--json]` | names and paths that break on the other OS | before a commit meant for both boots |
 | `knowledge doctor budget [<transcript>] [--json]` | what a session's start cost, by source, and listings unused in 30 days | a session start feels heavy: it names what to trim |
 | `knowledge doctor profile <note>` | the per-project settings that leave unlisted connectors off | a project loads connectors it never uses |

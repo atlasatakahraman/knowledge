@@ -196,9 +196,10 @@ knowledge doctor budget [<transcript.jsonl>] [--json]
 knowledge doctor profile <note>
 
 Retrieval health at zero tokens: the index, the vault's own questions, links, pointers, priming,
-rules, sync and auth. --repair rebuilds what is derived; --record writes the result as a health
-line. portable: names and paths that break on the other OS. budget: what a session's start
-cost, by source. profile: the per-project settings that leave unlisted connectors off.
+rules, sync, auth and the tracked-file list. --repair rebuilds what is derived; --record writes
+the result as a health line. portable: names and paths that break on the other OS. budget: what a
+session's start cost, by source. profile: the per-project settings that leave unlisted connectors
+off.
 
 When: first, whenever something seems off; after setup or an update; on a new machine.
 Why:  a pipeline like this fails by going quiet; the doctor is the one place that says which

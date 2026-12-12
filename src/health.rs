@@ -15,7 +15,7 @@
 //! child processes and file reads, and none depends on another.
 use crate::config::Config;
 use crate::state::{self, J, META, OPS, SESSIONS, obj};
-use crate::{Fault, emit, index, linkcheck::LinkCheck, recorder, search, session, vault};
+use crate::{Fault, emit, index, linkcheck::LinkCheck, recorder, search, session, tree, vault};
 use std::collections::{HashMap, HashSet};
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -28,7 +28,7 @@ const HOOK_LIMIT: i64 = 10_000;
 /// What a vault session loads whole: the merge left 64,691 bytes (spec item 21), plus 15%.
 const PRIMING_CEILING: i64 = 74_395;
 
-pub const IDS: [&str; 19] = [
+pub const IDS: [&str; 20] = [
     "vault-index",
     "retrieval",
     "sessions",
@@ -48,6 +48,7 @@ pub const IDS: [&str; 19] = [
     "pull-trust",
     "codex-trust",
     "portable",
+    "tracked",
 ];
 
 struct Check {
@@ -352,6 +353,43 @@ fn check_portable(cfg: &Config) -> Result<Check, Fault> {
         found.is_empty(),
         obj([("files", n(files)), ("findings", findings)]),
     ))
+}
+
+/// `knowledge grep`, `files` and the code map read git's index themselves. A git that writes it in a
+/// way the reader misreads would leave files out of every answer without a word, so its list is held
+/// against git's own, in the two checkouts every machine has.
+fn check_tracked(cfg: &Config) -> Result<Check, Fault> {
+    let set = |l: Vec<tree::Tracked>| -> HashSet<(String, bool)> {
+        l.into_iter().map(|t| (t.path, t.regular)).collect()
+    };
+    let mut differ = Vec::new();
+    let mut detail = J::Obj(Vec::new());
+    let skeleton = session::skeleton_root(cfg);
+    for (name, root) in [("vault", Some(&cfg.vault)), ("skeleton", skeleton.as_ref())] {
+        // No engine checkout is `skeleton-version`'s to report.
+        let Some(root) = root.filter(|r| r.join(".git").exists()) else {
+            continue;
+        };
+        // Read on both sides of git's answer: a pull or an add in between is no fault.
+        let before = tree::index(root).map(set);
+        let git = set(tree::listed(root)?);
+        detail.set(name, n(git.len()));
+        let after = tree::index(root).map(set);
+        // What the reader declines (a worktree, a split index), every caller asks git for.
+        if let (Some(a), Some(b)) = (before, after)
+            && a != git
+            && b != git
+        {
+            differ.extend(
+                b.symmetric_difference(&git)
+                    .map(|(p, _)| format!("{name}: {p}")),
+            );
+        }
+    }
+    differ.sort_unstable();
+    detail.set("differ", n(differ.len()));
+    detail.set("first", strs(&first(&differ, 5)));
+    Ok(fail("tracked", differ.is_empty(), detail))
 }
 
 /// Pull trust (0039): unset is a WARN, the rollout's last step; set, every piece must be there.
@@ -987,7 +1025,8 @@ fn run_check(cfg: &Config, v: &Vault, id: &'static str) -> Check {
         "hygiene" => Ok(check_hygiene(cfg)),
         "pull-trust" => Ok(check_pull_trust(cfg)),
         "codex-trust" => Ok(check_codex_trust()),
-        _ => check_portable(cfg),
+        "portable" => check_portable(cfg),
+        _ => check_tracked(cfg),
     };
     r.unwrap_or_else(|e| fail(id, false, obj([("error", J::s(e.to_string()))])))
 }

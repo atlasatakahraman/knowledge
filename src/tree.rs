@@ -37,6 +37,7 @@ pub fn index(root: &Path) -> Option<Vec<Tracked>> {
     if !git.is_dir()
         || fs::read_to_string(git.join("config"))
             .ok()?
+            .to_ascii_lowercase()
             .contains("objectformat")
     {
         return None;
