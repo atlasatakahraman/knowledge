@@ -146,12 +146,19 @@ if command -v bun >/dev/null 2>&1; then
   ms=$(bun -e '
     const [bin, p] = process.argv.slice(1);
     const input = require("fs").readFileSync(p);
+    // Windows starts an exe in half the time while a copy of it runs, and a session has the MCP
+    // server running: one is held open, so this times what a session pays, not a first start.
+    const held = Bun.spawn([bin, "mcp"], { stdin: "pipe", stdout: "ignore", stderr: "ignore" });
+    await Bun.sleep(500);
     const t = [];
     for (let i = 0; i < 21; i++) {
       const s = performance.now();
       Bun.spawnSync([bin, "hook", "pre-tool", "--harness", "claude"], { stdin: input });
       t.push(performance.now() - s);
     }
+    if (held.exitCode !== null) throw new Error("the server did not stay open");
+    held.stdin.end();
+    await held.exited;
     t.sort((a, b) => a - b);
     console.log(t[10].toFixed(1));
   ' "$(native "$BIN")" "$(native "$P")")
