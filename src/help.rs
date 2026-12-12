@@ -38,6 +38,35 @@ reading or grepping files into the agent's context.
 ",
     ),
     (
+        &["grep"],
+        "knowledge grep <regex> [path...] [--glob <glob>]... [--context N] [--count | --files]
+               [--limit N] [--all] [--json]
+
+The lines that match, as `path:line: text`, in a checkout's tracked files or in a folder. Any case
+unless the pattern has a capital. --glob keeps the files it matches, or leaves them out with a ! in
+front; --count and --files print one line per file. 200 lines unless --limit says more (0 for all);
+--all adds untracked and ignored files. Exit 0 found, 1 nothing found, 2 a fault. `--` ends the
+switches.
+
+When: text in a checkout that is no symbol: a string, a config key, a message. For where a symbol is
+defined or used, `find --code` and `graph --code`.
+Why:  it reads git's file list itself, so build output is never searched, never waits on stdin, and
+says on stderr what it left out. In Git Bash, write a pattern that starts with /c/ as [/]c/.
+",
+    ),
+    (
+        &["files"],
+        "knowledge files <glob> [path...] [--size] [--mtime] [--limit N] [--all] [--json]
+
+The files whose name matches, from the set `grep` searches, sorted. Without a / the glob is the name
+in any folder, with one the path: `*` stays in one folder, `**` crosses, {a,b} and [a-z] work.
+--size (bytes) and --mtime (local time) go before the path, a tab between.
+
+When: where a file is, or what a folder holds.
+Why:  the tracked files come from git's index, so there is no walk through node_modules or target.
+",
+    ),
+    (
         &["keep"],
         "knowledge keep <label> [--q <query>]... [--budget N] < input
 

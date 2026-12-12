@@ -228,6 +228,8 @@ Ausgabe: [docs/verbs.md](../docs/verbs.md).
 |---|---|---|
 | `find <query>` | du wissen willst, was der Vault über X sagt, und die MOCs nicht geantwortet haben; `--captures`, `--repo` und `--code` durchsuchen gespeicherte Ausgaben, Repo-Docs und Symbole | ein Aufruf liefert die Notiz und die passende Passage, statt Dateien in den Kontext zu lesen |
 | `graph <note> [<note>]` | du wissen willst, wie zwei Notizen zusammenhängen, oder was ein Symbol nutzt (`--code`) | ~25 ms aus dem Index, keine Datei wird gelesen |
+| `grep <regex> [<path>]` | du Text in einem Checkout oder Ordner suchst; `--glob`, `--context`, `--count`, `--files` und `--json` formen die Ausgabe | die von git verfolgten Dateien des Checkouts, also kein `target/` und kein `node_modules/`; höchstens 200 Zeilen, und es sagt, was es ausgelassen hat |
+| `files <glob> [<path>]` | du die Dateien willst, deren Name passt; `--size` und `--mtime` ergänzen je eine Spalte | dieselben Dateien, die `grep` durchsucht, sortiert, ohne git zu starten |
 | `keep <label> --q <query>` | die Ausgabe eines Befehls über ~2.000 Zeichen liegt und du einen Teil brauchst | nur die passenden Abschnitte erreichen den Kontext; der Rest bleibt durchsuchbar |
 | `fetch <url> --q <query>` | du eine Seite liest, deren Adresse du hast | Markdown, auf deine Anfrage gekürzt; private Adressen werden abgelehnt |
 | `code index` · `code duplicate` | du alle Code-Maps auf einmal angleichst oder einen Monorepo-Commit auf Kopien prüfst | Symbol-Antworten ohne Tokens; eine Kopie wird gefunden, bevor sie zwei Dinge zum Pflegen ist |

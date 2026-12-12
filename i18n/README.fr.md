@@ -230,6 +230,8 @@ réelle : [docs/verbs.md](../docs/verbs.md).
 |---|---|---|
 | `find <query>` | vous voulez ce que le vault dit de X et les MOC n'ont pas répondu ; `--captures`, `--repo` et `--code` cherchent dans les sorties gardées, les docs des repos et les symboles | un appel renvoie la note et le passage trouvé, au lieu de fichiers lus dans le contexte |
 | `graph <note> [<note>]` | vous voulez savoir comment deux notes sont liées, ou ce qui utilise un symbole (`--code`) | ~25 ms depuis l'index, aucun fichier n'est lu |
+| `grep <regex> [<path>]` | vous cherchez du texte dans un checkout ou un dossier ; `--glob`, `--context`, `--count`, `--files` et `--json` règlent la sortie | les fichiers suivis du checkout, donc ni `target/` ni `node_modules/` ; 200 lignes au plus, et il dit ce qu'il a laissé de côté |
+| `files <glob> [<path>]` | vous voulez les fichiers dont le nom correspond ; `--size` et `--mtime` ajoutent une colonne | les mêmes fichiers que `grep`, triés, sans lancer git |
 | `keep <label> --q <query>` | la sortie d'une commande dépasse ~2 000 caractères et il vous en faut une partie | seules les sections trouvées entrent dans le contexte ; le reste reste cherchable |
 | `fetch <url> --q <query>` | vous lisez une page dont vous avez l'adresse | du Markdown coupé selon votre requête ; les adresses privées sont refusées |
 | `code index` · `code duplicate` | vous remettez à niveau toutes les cartes de code, ou cherchez des copies dans un commit de monorepo | des réponses sur les symboles à zéro token ; une copie est repérée avant de devenir deux choses à maintenir |

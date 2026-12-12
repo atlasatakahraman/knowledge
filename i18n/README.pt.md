@@ -226,6 +226,8 @@ verbo, quando usá-lo e por quê, e não executa nada. Cada flag, com saída rea
 |---|---|---|
 | `find <query>` | você quer o que o vault diz sobre X e os MOCs não responderam; `--captures`, `--repo` e `--code` buscam em saídas guardadas, docs de repos e símbolos | uma chamada devolve a nota e o trecho que casou, em vez de arquivos lidos para o contexto |
 | `graph <note> [<note>]` | você quer saber como duas notas se ligam, ou o que usa um símbolo (`--code`) | ~25 ms a partir do índice, sem ler nenhum arquivo |
+| `grep <regex> [<path>]` | você busca texto em um checkout ou em uma pasta; `--glob`, `--context`, `--count`, `--files` e `--json` dão forma ao resultado | os arquivos que o checkout rastreia, sem `target/` nem `node_modules/`; 200 linhas no máximo, e diz o que deixou de fora |
+| `files <glob> [<path>]` | você quer os arquivos cujo nome casa; `--size` e `--mtime` acrescentam uma coluna | os mesmos arquivos em que o `grep` busca, em ordem, sem iniciar o git |
 | `keep <label> --q <query>` | a saída de um comando passa de ~2.000 caracteres e você precisa de uma parte | só as seções que casam chegam ao contexto; o resto continua pesquisável |
 | `fetch <url> --q <query>` | você está lendo uma página cujo endereço tem | Markdown cortado para a sua consulta; endereços privados são recusados |
 | `code index` · `code duplicate` | você nivela todos os mapas de código de uma vez, ou procura cópias num commit de monorepo | respostas sobre símbolos a zero tokens; uma cópia é pega antes de virar duas coisas para manter |

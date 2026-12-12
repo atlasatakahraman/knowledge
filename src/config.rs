@@ -321,7 +321,7 @@ pub fn run(raw: &[String]) -> Result<u8, Fault> {
 
 /// The path with its on-disk case, when it exists. Windows' canonical form starts `\\?\`, which
 /// no other tool prints, so it is dropped.
-fn canonical(p: &Path) -> PathBuf {
+pub fn canonical(p: &Path) -> PathBuf {
     match fs::canonicalize(p) {
         Ok(c) => {
             let s = c.to_string_lossy();

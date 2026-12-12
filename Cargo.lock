@@ -290,6 +290,8 @@ version = "0.13.2"
 dependencies = [
  "htmd",
  "jiff",
+ "memchr",
+ "regex",
  "ring",
  "rusqlite",
  "rustls",

@@ -3,8 +3,9 @@
 #![deny(unsafe_code)]
 
 use knowledge::{
-    Fault, capture, compile, config, doctor, emit, events, fetch, graph, help, hook, hubs, index,
-    ledger, mcp, memory, note, recorder, records, report, rules, search, setup, update, usage,
+    Fault, capture, compile, config, doctor, emit, events, fetch, files, graph, grep, help, hook,
+    hubs, index, ledger, mcp, memory, note, recorder, records, report, rules, search, setup,
+    update, usage,
 };
 use std::process::{Command, ExitCode};
 
@@ -15,6 +16,9 @@ const USAGE: &str = "usage:
   knowledge index --repo <checkout>
   knowledge find <query> [--limit N] [--kind K|all] [--json]
   knowledge find <query> --captures [--budget N] | --repo [<name>]
+  knowledge grep <regex> [path...] [--glob <glob>]... [--context N] [--count | --files] [--limit N]
+                 [--all] [--json]
+  knowledge files <glob> [path...] [--size] [--mtime] [--limit N] [--all] [--json]
   knowledge keep <label> [--q <query>]... [--budget N] < input
   knowledge fetch <url> [--q <query>]... [--budget N] [--allow-private]
   knowledge events <transcript.jsonl> [--json]
@@ -99,8 +103,12 @@ fn main() -> ExitCode {
         .map_or(("", &[][..]), |(v, r)| (v.as_str(), r));
     let code = rest.iter().any(|a| a == "--code");
     // Checked before any verb runs: without it `records --help` synced and `setup --apply x --help`
-    // would have applied, since unknown switches are ignored (S9.8).
-    let asks_help = argv.iter().any(|a| a == "--help" || a == "-h");
+    // would have applied, since unknown switches are ignored (S9.8). After `--` it is a word:
+    // `grep -- --help` searches for it.
+    let asks_help = argv
+        .iter()
+        .take_while(|a| *a != "--")
+        .any(|a| a == "--help" || a == "-h");
     report(match verb {
         "--help" | "-h" | "help" => print_help(rest.first().map(String::as_str)),
         _ if asks_help => print_help(Some(verb)),
@@ -108,6 +116,8 @@ fn main() -> ExitCode {
         "find" | "graph" if code => hand_off(&argv),
         "index" => index::run(rest),
         "find" => search::run_find(rest),
+        "grep" => grep::run(rest),
+        "files" => files::run(rest),
         "keep" => capture::run_keep(rest),
         "fetch" => fetch::run(rest),
         "events" => events::run(rest),

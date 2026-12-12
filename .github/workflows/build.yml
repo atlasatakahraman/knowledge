@@ -53,6 +53,8 @@ jobs:
         shell: bash
       - run: bash checks/stage-8.sh target/${{ matrix.target }}/release/knowledge
         shell: bash
+      - run: bash checks/verbs.sh target/${{ matrix.target }}/release/knowledge
+        shell: bash
 
   deny:
     runs-on: ubuntu-latest

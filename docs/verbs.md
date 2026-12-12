@@ -32,11 +32,46 @@ linked from (7): 00-MOC-Root, Conventions, Hook-Lifecycle, Identity, Retrieval-P
 | `knowledge graph <symbol> [<symbol>] --code [--repo <name>]` | what uses a symbol and what it uses, or the chain of uses between two (at most 4 hops) | what a change would touch, before you make it |
 | `knowledge code index [<repo>\|--all] [--rebuild]` | brings a checkout's code map level by hand: only changed files are parsed | to level every map at once or rebuild a broken one; `find` and `graph --code` level a map on their own |
 | `knowledge code duplicate [--staged] [<repo>]` | a new or changed definition whose body matches another's, or whose name a sibling app under `apps/` defines; warns, exits 0 | before a commit in a monorepo: a copy is caught before it is two things to maintain |
+| `knowledge grep <regex> [<path>…] [--glob <glob>]… [--context n] [--count \| --files] [--limit n] [--all] [--json]` | the lines that match in a checkout's tracked files, or in a folder: `path:line: text`, sorted ([how it decides](#search-a-checkout)) | any text a symbol search does not cover: a string, a config key, a pattern in a log |
+| `knowledge files <glob> [<path>…] [--size] [--mtime] [--limit n] [--all] [--json]` | the files whose name matches, from the same set | where a file is, or what a folder holds, without `find` walking `node_modules/` |
 | `knowledge keep <label> [--q <words>]…` | stores stdin and prints only the sections the queries match, 2,000 chars at most | output over ~2,000 chars when you need part of it; shorter output is cheaper read whole |
 | `knowledge fetch <url> [--q <words>]…` | one page as Markdown, stored and answered the way `keep` answers; what it refuses: [security.md](security.md) | a page whose address you have: Markdown cut to your query, and no request to your own network |
 | `knowledge inject <prompt>` | what the prompt hook would add to a prompt | a prompt brought the wrong notes: the hook's own path, run by hand |
 | `knowledge events <transcript.jsonl> [--json]` | a session's decisions, constraints, plans and refusals | what a past session decided, without opening a transcript of megabytes |
 | `knowledge mcp` | an MCP server on stdio with four tools: `find`, `graph`, `read` (read-only) and `note`; `find` and `graph` take `code: true` for the code map | an app that speaks MCP but runs no hooks; `setup` registers it |
+
+## Search a checkout
+
+```
+$ knowledge grep "enum Fault" src --context 1
+src/lib.rs-53- #[derive(Debug)]
+src/lib.rs:54: pub enum Fault {
+src/lib.rs-55-     Io(String, std::io::Error),
+
+$ knowledge files "[uv]*.rs" --size
+7581	src/update.rs
+19279	src/usage.rs
+13481	src/vault.rs
+```
+
+- **Which files.** In a checkout, the files git tracks. A new file is found once it is added, or with
+  `--all`, which reads everything but `.git`. A named folder that holds no tracked file (`target/`) is
+  walked, as a folder outside any checkout is, without `node_modules`, `target`, `.next` and `dist`
+  inside it. A checkout met on such a walk gives its own tracked files. Symlinks are not followed.
+- **Case.** A pattern or glob with no capital letter matches any case, and one with a capital that
+  case only. `(?i)` and `(?-i)` in front of a pattern force it. A letter after `\` does not count.
+- **A match is inside one line.** The syntax is Rust's `regex`: no backreference, no look-around.
+- **Globs.** `*` and `?` stay inside one folder, `**` crosses folders, and `[a-z]`, `[!a]` and `{a,b}`
+  work. Without a `/` the glob is the file's name in any folder, with one it is the path under the named
+  folder. `--glob '!x'` leaves `x` out, and when `x` is a folder, everything in it.
+- **Limits.** 200 lines, or `--limit n`, with 0 for all. How many more there are goes to stderr, so
+  `$(knowledge files …)` holds only paths. A line is cut to 200 characters around its match. Text
+  files over 64 MB are read only when named.
+- **Exit code.** 0 found, 1 nothing found, 2 a fault: a bad pattern, an unknown switch, a missing path.
+  `--` ends the switches: `knowledge grep -- --json`.
+- **Git Bash on Windows** rewrites an argument that starts with `/` into Git's own folder, for every
+  program. `/repos/` gets its `/` back. `//x` arrives as `/x`, and `/c/x` as `C:/x`: write those as
+  `[/]c/x`.
 
 ## Write back
 

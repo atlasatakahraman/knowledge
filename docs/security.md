@@ -103,6 +103,24 @@ follows at most 5 redirects and checks each one again, stops at 20 s and 5 MB, r
 the environment, and stores only HTML (converted), other text and JSON. `--allow-private` lifts the
 address check and nothing else. TLS uses the OS certificate store, with no bundled root list.
 
+## What `grep` and `files` read
+
+A cloned repository's files, file names, index and git config are all someone else's input:
+
+- **It cannot lead out of its folder.** A symlink is not followed, in a file's place or a folder's,
+  and an index entry that climbs out (`../x`) is dropped. What you name yourself is read as named.
+- **It cannot start a program.** The index is read without git. Where git is asked, it runs with
+  `core.fsmonitor=false`, the setting a checkout's own config could name a program in.
+- **It cannot write to your terminal.** A control character in a line or a file name prints as
+  `U+FFFD`, and JSON escapes it, so no escape sequence comes through and no line can be faked.
+- **It cannot fill the memory.** A text file over 64 MB is left out unless you name it, a printed
+  line is at most 200 characters, and the patterns run in linear time (no backtracking).
+
+Files that could not be opened, files over the size and a binary file you named are counted on
+stderr; a binary file found in a folder is left out without a word. A tracked search that finds
+nothing says that `--all` reads untracked and ignored files too. Neither verb reads stdin, writes a
+file or uses the network.
+
 ## Secrets in commits
 
 Every commit in the vault, the skeleton clone and each checkout `setup` set runs `gitleaks git

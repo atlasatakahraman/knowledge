@@ -13,7 +13,10 @@ pub mod config;
 pub mod doctor;
 pub mod events;
 pub mod fetch;
+pub mod files;
+pub mod glob;
 pub mod graph;
+pub mod grep;
 pub mod guard;
 pub mod harness;
 pub mod health;
@@ -41,7 +44,6 @@ pub mod vault;
 #[cfg(windows)]
 mod win;
 
-use std::collections::HashMap;
 use std::fmt;
 use std::io::Write;
 use std::path::Path;
@@ -91,13 +93,13 @@ impl From<serde_json::Error> for Fault {
 /// that take a value; any other `--x` is a switch.
 pub struct Args {
     pub words: Vec<String>,
-    flags: HashMap<String, String>,
+    flags: Vec<(String, String)>,
 }
 
 impl Args {
     pub fn parse(raw: &[String], valued: &[&str]) -> Result<Args, Fault> {
         let mut words = Vec::new();
-        let mut flags = HashMap::new();
+        let mut flags = Vec::new();
         let mut it = raw.iter();
         while let Some(a) = it.next() {
             match a.strip_prefix("--") {
@@ -105,23 +107,64 @@ impl Args {
                     let v = it
                         .next()
                         .ok_or_else(|| Fault::Usage(format!("--{name} needs a value")))?;
-                    flags.insert(name.to_string(), v.clone());
+                    flags.push((name.to_string(), v.clone()));
                 }
-                Some(name) => {
-                    flags.insert(name.to_string(), String::new());
-                }
+                Some(name) => flags.push((name.to_string(), String::new())),
                 None => words.push(a.clone()),
             }
         }
         Ok(Args { words, flags })
     }
 
-    pub fn has(&self, name: &str) -> bool {
-        self.flags.contains_key(name)
+    /// `parse` for a verb that takes a pattern: a switch it does not know is a fault, one dash
+    /// included, so `-n` is never searched for; `--name=value` works; `--` ends the switches.
+    pub fn strict(raw: &[String], valued: &[&str], switches: &[&str]) -> Result<Args, Fault> {
+        let (mut words, mut flags) = (Vec::new(), Vec::new());
+        let mut it = raw.iter();
+        while let Some(a) = it.next() {
+            if a == "--" {
+                words.extend(it.by_ref().cloned());
+                break;
+            }
+            if !a.starts_with('-') {
+                words.push(a.clone());
+                continue;
+            }
+            let name = a.strip_prefix("--").unwrap_or_default();
+            let (name, value) = name
+                .split_once('=')
+                .map_or((name, None), |(n, v)| (n, Some(v.to_string())));
+            let value = if valued.contains(&name) {
+                value
+                    .or_else(|| it.next().cloned())
+                    .ok_or_else(|| Fault::Usage(format!("--{name} needs a value")))?
+            } else if switches.contains(&name) && value.is_none() {
+                String::new()
+            } else {
+                return Err(Fault::Usage(format!(
+                    "unknown switch {a} (a pattern that starts with - goes after --)"
+                )));
+            };
+            flags.push((name.to_string(), value));
+        }
+        Ok(Args { words, flags })
     }
 
+    pub fn has(&self, name: &str) -> bool {
+        self.flags.iter().any(|(n, _)| n == name)
+    }
+
+    /// An option's value: the last one given.
     pub fn get(&self, name: &str) -> Option<&str> {
-        self.flags.get(name).map(String::as_str)
+        self.all(name).last()
+    }
+
+    /// Every value of a repeated option, in order.
+    pub fn all(&self, name: &str) -> impl Iterator<Item = &str> {
+        self.flags
+            .iter()
+            .filter(move |(n, _)| n == name)
+            .map(|(_, v)| v.as_str())
     }
 
     /// A numeric option, or `default` when absent.

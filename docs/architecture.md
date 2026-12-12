@@ -46,12 +46,12 @@ background (the flush, compile, the records push, the usage digest, the reindex)
 again, detached. Its crates: `rusqlite` (SQLite built in, with FTS5), `serde`, `serde_json`, `jiff`
 (local time for the 05:00 rollover), `ring` (SHA-256 for compile's state), and for `fetch` only
 `ureq` with `rustls` on `ring`, the OS trust store (`rustls-platform-verifier`, no bundled root
-list) and `htmd` (HTML to Markdown). `checks/crates.txt` lists every crate in the tree; CI fails on
-any other.
+list) and `htmd` (HTML to Markdown). `regex` and `memchr` do the matching for `grep` and `files`.
+`checks/crates.txt` lists every crate in the tree; CI fails on any other.
 
 The code map is a second binary from the same crate, `knowledge-code`, installed beside it by the
 same `cargo install`. Every hook spawns `knowledge`, so the tree-sitter grammars stay out of it:
-`knowledge` hands its code verbs to `knowledge-code` (8.4 MB beside its 6.3 MB, a Windows release
+`knowledge` hands its code verbs to `knowledge-code` (8.5 MB beside its 7.8 MB, a Windows release
 build). Its crates: `tree-sitter` (the parser and query engine, C compiled by the same compiler
 SQLite needs) and one grammar per language: `tree-sitter-typescript` (`.ts`, `.tsx`),
 `tree-sitter-javascript` (`.js`, `.mjs`, `.cjs`, `.jsx`), `tree-sitter-rust` and
@@ -65,6 +65,14 @@ so a repo doc never reaches the prompt hook or the vault's link checks) and `cap
 `code/<checkout>.db` holds one checkout's code map. Each is built by the first code query that names
 the checkout and brought level before every one after: a file whose size and mtime are unchanged
 is not read, and git's tracked files are the only ones mapped.
+
+`grep` and `files` search a checkout's tracked files, which `src/tree.rs` reads from `.git/index`
+itself: starting git costs more than the search. What that reader does not know (a worktree, a split
+or sparse index, SHA-256) is asked of `git ls-files`, and the doctor's `tracked` check holds the
+reader's list against git's, because a wrong one would only show as files missing from an answer.
+The code map takes its file list from the same place. A folder that is no checkout is walked on every
+core. Each thread keeps the text of as many lines as will be printed and counts the rest, so a
+pattern that matches everything takes the memory of one that matches little.
 
 What `fetch` refuses before it connects: [security.md](security.md#what-fetch-refuses).
 
@@ -110,9 +118,10 @@ makes it, so `git log v<pin>..` lists what changed since the vault's pin.
 
 ## CI
 
-Every target in CI builds the binary and runs `checks/stage-3.sh` to `checks/stage-7.sh` on the
-template vault (x64 and ARM64: Windows, macOS, Linux glibc and musl), and every adapter's code path
-on fixture installs (`checks/stage-7.sh`). A target counts as verified once that run passes; until
+Every target in CI builds the binary and runs `checks/stage-3.sh` to `checks/stage-8.sh` on the
+template vault (x64 and ARM64: Windows, macOS, Linux glibc and musl), every adapter's code path
+on fixture installs (`checks/stage-7.sh`), and `grep` and `files` on fixture checkouts
+(`checks/verbs.sh`). A target counts as verified once that run passes; until
 then it is built, not verified.
 
 `badges.yml` redraws the README's live pills daily and on every tag push, and force-pushes them as

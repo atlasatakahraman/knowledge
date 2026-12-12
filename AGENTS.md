@@ -196,7 +196,7 @@ grammars). Layout:
 | `skills/` | the vault-writing skill and the slash-only `knowledge-*` skills; they run only `knowledge` |
 | `template/` | the empty vault `setup --from-template` copies, with its generic rules and lock |
 | `githooks/` | the pre-commit backstop `setup` points every clone at |
-| `checks/stage-N.sh` | the runnable checks, one per stage; CI runs them on every target |
+| `checks/stage-N.sh`, `checks/verbs.sh` | the runnable checks, one per stage, and `grep` and `files` on a fixture; CI runs them on every target. `checks/verbs-bench.sh` holds the speed and memory limits of those two, run by hand |
 | `docs/` | one file per task: install, verify, update, remove, verbs, security, troubleshooting, release |
 | `allowed_signers` | the release key; `update --plan` builds it in (docs/release.md) |
 
@@ -208,6 +208,7 @@ cargo clippy --all-targets --locked -- -D warnings
 cargo build --release --locked
 cargo deny check
 for n in 3 4 5 6 7 8 9; do bash checks/stage-$n.sh target/release/knowledge || break; done
+bash checks/verbs.sh target/release/knowledge
 gitleaks git --staged
 ```
 

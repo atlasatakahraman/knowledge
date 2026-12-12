@@ -225,6 +225,8 @@ usage, when to use it and why, and runs nothing. Every flag, with real output:
 |---|---|---|
 | `find <query>` | you want what the vault says about X and the MOCs did not answer; `--captures`, `--repo` and `--code` search kept output, repo docs and symbols | one call returns the note and the passage that matched, instead of files read into context |
 | `graph <note> [<note>]` | you want how two notes connect, or what uses a symbol (`--code`) | ~25 ms from the index, and no file is read |
+| `grep <regex> [<path>]` | you search a checkout or a folder for text; `--glob`, `--context`, `--count`, `--files` and `--json` shape it | a checkout's tracked files, so no `target/` or `node_modules/`; 200 lines at most, and it says what it left out |
+| `files <glob> [<path>]` | you want the files whose name matches; `--size` and `--mtime` add a column | the same files `grep` searches, sorted, without starting git |
 | `keep <label> --q <query>` | a command's output is over ~2,000 chars and you need part of it | only the matching sections reach the context; the rest stays searchable |
 | `fetch <url> --q <query>` | you are reading a page whose address you have | Markdown cut to your query; private addresses are refused |
 | `code index` · `code duplicate` | you level every code map at once, or check a monorepo commit for copies | symbol answers at zero tokens; a copy is caught before it is two things to maintain |
