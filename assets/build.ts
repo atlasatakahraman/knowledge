@@ -321,11 +321,14 @@ for (const th of themes)
       await write(`badges/${file}${suffix(L)}-${th}.svg`, svg(p.w, p.h, p.alt, `${gl}` + p.body));
     }
 
-// ---------- the language row: a button per language, lit when the reader's browser lists it ----------
+// ---------- the language row: a button per language, one lit when the reader's browser lists it ----------
 // A README cannot see its reader's language, but an image can: a <switch> draws its first child that
 // matches any language the browser lists, whatever the order. So lang-<lang>-<theme>.svg invites the
-// reader, in their own words, to the README in their language. English has no tags and never lights
-// up: nearly every browser lists it. here-<lang>-<theme>.svg names the page the reader is on.
+// reader, in their own words, to the README in their language. Some browsers list many languages (a
+// Chrome with 150 lit three buttons), so a button stays dim when a language before it in the row
+// matches too: one lights at most, the first in LANGS' order, since the browser's own order is not
+// visible. English has no tags and never lights up: nearly every browser lists it.
+// here-<lang>-<theme>.svg names the page the reader is on.
 // Both states say the same, since an image keeps one width: only the colours and the icon change.
 // Each button is drawn inside a clear margin, because GitHub strips spacing from a README: without it
 // the rows sit 6px apart on a phone, too close to tap.
@@ -339,13 +342,17 @@ const button = (w: number, ground: string, border: string, ink: string, f: Face,
     `<g fill="${ink}" transform="translate(${r(x + lead)} 0)">${text(f, s).body}</g>`;
 };
 for (const th of themes)
-  for (const L of LANGS) {
+  for (const [i, L] of LANGS.entries()) {
+    const before = LANGS.slice(0, i).flatMap(b => b.tags ?? []).join();
     const t = T[th], here = Math.ceil(adv(VAL, L.name)) + 22;
     await write(`badges/here${suffix(L)}-${th}.svg`, spaced(here, L.name, button(here, t.card, t.cardBorder, t.text, VAL, L.name)));
     const w = Math.ceil(adv(VAL, L.read)) + (L.tags ? 15 + 6 : 0) + 22;
     const unlit = button(w, t.chrome, t.cardBorder, t.textDim, LABEL, L.read);
     await write(`badges/lang${suffix(L)}-${th}.svg`, spaced(w, L.read, !L.tags ? unlit :
-      `<switch><g systemLanguage="${L.tags}">${button(w, t.accentSoft, t.accent, t.accentText, VAL, L.read, t.accent)}</g><g>${unlit}</g></switch>`));
+      `<defs><g id="unlit">${unlit}</g></defs><switch>` +
+      (before && `<use systemLanguage="${before}" href="#unlit"/>`) +
+      `<g systemLanguage="${L.tags}">${button(w, t.accentSoft, t.accent, t.accentText, VAL, L.read, t.accent)}</g>` +
+      `<use href="#unlit"/></switch>`));
   }
 
 // The live pills (stars, latest) are drawn from this table by assets/live.mjs in the badges workflow:

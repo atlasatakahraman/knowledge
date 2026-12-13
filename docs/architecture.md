@@ -179,7 +179,8 @@ matches any language in its list, by exact tag or by prefix (`pt` matches `pt-BR
 match `pt`). It ignores the list's order, so a reader with English first and Turkish second matches
 Turkish too. That is too loose to choose the page's language and right for an invitation, so only the
 language row uses it: `lang-<id>-<theme>.svg` is a link to that language's README and lights up when
-the browser lists it. `here-<id>-<theme>.svg` names the page the reader is on.
+the browser lists it. One button lights at most, the first in `LANGS`' order: each one stays dim when a
+language before it matches too, because some browsers list many languages. `here-<id>-<theme>.svg` names the page the reader is on.
 
 The fonts are Latin only, so a language in another script needs fonts that cover it first; the
 build stops on any letter a font lacks. To add a language: add its entry to `i18n.mjs` (`read` is
