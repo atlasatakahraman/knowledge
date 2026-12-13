@@ -142,7 +142,7 @@ knowledge doctor  PASS  2026-11-24T10:49:51.520Z
 | `knowledge flush <session-id>` | a session's new turns into the daily log, once (a headless run of the harness's model) | the end-of-session hook runs it; by hand when the flush canary says a session never reached the log |
 | `knowledge compile [--force] [--dry-run]` | a finished daily log into notes, once | the session hook runs it; by hand after a missed day |
 | `knowledge records` | commits the records the hooks wrote, and pushes when every unpushed commit is a record | the hooks run it; by hand when the doctor's `auth` check names a failed run |
-| `knowledge hubs` | regenerates the hub MOCs | a new note is not yet reachable from `00-MOC-Root`; never edit a hub by hand |
+| `knowledge hubs` | regenerates the hub MOCs | a new note is not yet reachable from `00-MOC-Root`: a plan or daily note an agent's edit or a flush writes is linked at once, one written by hand is not; never edit a hub by hand |
 | `knowledge usage [--month <YYYY-MM>] [--days N]` | the monthly token, model and cost digest | what a month cost, by project (`--projects`) or 5-hour window (`--blocks`); read locally, sent nowhere |
 | `knowledge post-bash [--backfill <since>]` | one note per commit, for commits made outside a session | you committed in a terminal with no agent |
 | `knowledge --version` | the version, and whether SQLite's FTS5 is on | after an install or update, and in a bug report |

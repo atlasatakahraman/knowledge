@@ -550,8 +550,9 @@ fn health_alarm(cfg: &Config) -> Option<String> {
     }
     if last.contains("**FAIL**") {
         let what = last.split('·').nth(1).map_or("undefined", str::trim);
+        let at = last.get(2..18).unwrap_or(day);
         return Some(format!(
-            "!! VAULT HEALTH FAIL ({day}): {what}. Details: knowledge doctor --pretty. Explain the failure to the user in the first reply."
+            "!! VAULT HEALTH FAIL (swept {at}): {what}. It may be fixed since: run knowledge doctor --pretty first, then explain to the user in the first reply what it says now."
         ));
     }
     None
@@ -560,11 +561,15 @@ fn health_alarm(cfg: &Config) -> Option<String> {
 /// The health sweep, once per logical day on each boot (spec item 28): `doctor --repair --record`,
 /// detached, so the session start does not wait for its 22 checks. It replaced the desktop task
 /// `vault-health`, a whole agent session a day to run a zero-token script. The day marker is
-/// written before the spawn, so two sessions starting together sweep once.
-fn health_sweep(cfg: &Config) {
+/// written before the spawn, so two sessions starting together sweep once. A day that failed is
+/// swept again at each session start, ten minutes apart at least: a fixed failure kept alarming
+/// until the next day's sweep (2026-12-12).
+fn health_sweep(cfg: &Config, failed: bool) {
+    const AGAIN_MS: i64 = 10 * 60_000;
     let marker = state::state_dir().join("health-sweep.day");
     let today = state::ymd(&state::logical(cfg, state::now_ms()));
-    if state::read(&marker).trim() == today {
+    let recent = || mtime_ms(&marker).is_some_and(|t| state::now_ms() - t < AGAIN_MS);
+    if state::read(&marker).trim() == today && (!failed || recent()) {
         return;
     }
     let _ = fs::create_dir_all(state::state_dir());
@@ -710,7 +715,7 @@ pub fn hook(dry: bool, instructions: Option<(&str, Form)>) -> Option<String> {
     let health = health_alarm(&cfg);
     if live {
         reflush_orphans(&cfg);
-        health_sweep(&cfg);
+        health_sweep(&cfg, health.is_some());
     }
     let pending = state::ledger_read(&cfg)
         .iter()

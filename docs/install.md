@@ -371,7 +371,9 @@ Then the rules interview: `knowledge rules list` shows the packs, and `knowledge
 `gh repo create knowledge-vault --private --source <vault> --remote origin --push`.
 
 Each session start runs the full doctor once per logical day, detached, with `--repair --record`;
-a FAIL opens the next session with a `!! VAULT HEALTH FAIL` line. No scheduled task is needed.
+a FAIL opens the next session with a `!! VAULT HEALTH FAIL` line that names the note or file it found.
+While the last sweep failed, each session start sweeps again, at most every ten minutes, so a fixed
+failure stops alarming. No scheduled task is needed.
 
 ## Other harnesses
 

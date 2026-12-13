@@ -1118,11 +1118,24 @@ fn write_record(cfg: &Config, checks: &[Check], ok: bool) -> String {
     let d = state::logical(cfg, now);
     let month = state::ym(&d);
     let day = state::ymd(&d);
+    // A failing check with the first thing it found: "reach" alone could not say later which note
+    // it was, and five December sweeps were misread for it.
+    let named = |c: &Check| -> String {
+        let found: Vec<String> = match c.detail.get("samples") {
+            Some(J::Arr(a)) if c.level == "fail" => a.iter().map(show).collect(),
+            _ => Vec::new(),
+        };
+        match &found[..] {
+            [] => c.id.to_string(),
+            [one] => format!("{} ({one})", c.id),
+            [one, rest @ ..] => format!("{} ({one}, and {} more)", c.id, rest.len()),
+        }
+    };
     let ids = |level: &str| -> String {
-        let v: Vec<&str> = checks
+        let v: Vec<String> = checks
             .iter()
             .filter(|c| c.level == level && !c.ok)
-            .map(|c| c.id)
+            .map(named)
             .collect();
         if v.is_empty() {
             "none".into()
@@ -1169,8 +1182,11 @@ fn write_record(cfg: &Config, checks: &[Check], ok: bool) -> String {
         .position(|l| l.starts_with(&format!("- {day} ")))
     {
         let old = lines[at].clone();
+        // A sweep that found the same failures again is no news, only a later time.
+        let failing = |l: &str| l.split(" · ").nth(1).map(str::to_string);
+        let same = failing(&old) == failing(&line);
         let mut with = vec![line];
-        if old.contains("**FAIL**") {
+        if old.contains("**FAIL**") && !same {
             with.push(format!("  - replaced: {}", &old[2..]));
         }
         lines.splice(at..=at, with);

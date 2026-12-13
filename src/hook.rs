@@ -154,6 +154,8 @@ fn post_edit_one(cfg: &Config, path: &std::path::Path) -> Result<Option<String>,
     if !index::one(&mut conn, cfg, &rel)? {
         return Ok(None);
     }
+    // A hub that cannot be written must not cost the note its validation.
+    let _ = crate::hubs::link(cfg, &mut conn, &rel);
     validate(&conn, cfg, &rel)
 }
 

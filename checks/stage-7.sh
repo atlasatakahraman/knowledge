@@ -350,7 +350,7 @@ n=$(wc -l < "$LEDGER")
 k note decision "x" --promoted 60-Decisions/none.md >/dev/null 2>&1; code=$?
 check "note decision: --promoted to a missing note is refused, nothing written" '[ "$code" = 2 ] && [ "$(wc -l < "$LEDGER")" = "$n" ]'
 k note log "tried  the note verb" >/dev/null 2>&1
-DAY=$(find "$VAULT/30-Sessions" -name '*.md' -newer "$LEDGER" | head -n 1)
+DAY=$(find "$VAULT/30-Sessions" -name '[0-9]*-[0-9]*-*.md' -newer "$LEDGER" | head -n 1)
 check "note log: a bullet under its own heading in the day's note" \
   '[ -n "$DAY" ] && grep -q "^### [0-9][0-9]:[0-9][0-9] · note · " "$DAY" && grep -q "^- tried the note verb$" "$DAY"'
 mcp=$( { rpc 1 tools/call '{"name":"read","arguments":{"note":"Hard-Rules"}}'

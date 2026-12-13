@@ -101,6 +101,38 @@ check "a hooksPath naming our githooks in another spelling reads ok" \
 check "no Claude Code session yet: the budget check passes with nothing to measure" \
   'k doctor --json --only budget | grep -q "\"ok\":true.*\"transcript\":null"'
 
+# --- The health record names what failed, and a fixed failure stops alarming (2026-12-12) ---------
+edited() { printf '{"tool_name":"Write","tool_input":{"file_path":"%s"}}' "$(native "$T/$1")" | k hook post-edit --harness claude; }
+note() { mkdir -p "$(dirname "$T/$1")"; printf -- '---\ntype: plan\ncreated: 2026-12-12\n---\n\n# Note\n' > "$T/$1"; }
+reached() { k doctor --json --only reach | grep -q '"ok":true'; }
+for n in 40-Plans/2026-12-12-x/2026-12-12-x.md 40-Plans/2026-12-12-x/stages/x-stage-1.md 30-Sessions/2026/12/2026-12-12.md; do
+  note "$n"
+  check "a new note is linked from its hub when it is written: $n" '! reached && edited "$n" > /dev/null 2>&1 && reached'
+done
+note 90-Inbox/loose-note.md
+k doctor --record > /dev/null 2>&1
+health=$(ls "$T"/50-Ops/Health/health-*.md)
+check "the health record names the note that failed" 'grep -qE "FAIL.*reach \(90-Inbox.loose-note\.md\)" "$health"'
+k doctor --record > /dev/null 2>&1
+check "the same failure swept again leaves one line" '[ "$(grep -c loose-note "$health")" = 1 ]'
+export KNOWLEDGE_HOME="$TMP/sweephome"
+mkdir -p "$KNOWLEDGE_HOME/state"
+printf '{"vault": "%s", "devRoot": "%s"}\n' "$(native "$T")" "$(native "$TMP/nodev")" > "$KNOWLEDGE_HOME/config.json"
+mark="$KNOWLEDGE_HOME/state/health-sweep.day"
+printf '%s' "$(sed -n 's/^- \([0-9-]*\) .*/\1/p' "$health" | tail -n 1)" > "$mark"
+rm "$T/90-Inbox/loose-note.md"
+out=$(k hook session --harness claude < /dev/null 2>&1)
+check "the alarm names the note, when it was swept, and that it may be fixed" \
+  'printf "%s" "$out" | grep -qE "VAULT HEALTH FAIL \(swept [0-9-]+ [0-9:]+\): failing: .*loose-note.*may be fixed since"'
+sleep 3
+check "a failed day is not swept again within ten minutes" '! grep -q "replaced:" "$health"'
+touch -d "20 minutes ago" "$mark" 2>/dev/null || touch -t "$(date -v-20M +%Y%m%d%H%M)" "$mark"
+k hook session --harness claude < /dev/null > /dev/null 2>&1
+for _ in $(seq 60); do grep -q "replaced:" "$health" && break; sleep 1; done
+check "after that the session start sweeps again, and the fixed failure is gone" \
+  'grep -q "replaced:.*loose-note" "$health" && ! grep -E "^- .*loose-note" "$health"'
+unset KNOWLEDGE_HOME
+
 # --- No folder name in src/ outside config.rs (comment lines left out) ---------------------------
 hits=$(grep -nE '"[^"]*(00-Meta|10-Repos|20-Knowledge|30-Sessions|40-Plans|50-Ops|60-Decisions|80-Assets|90-Inbox)' "$ROOT"/src/*.rs |
   grep -v '/src/config\.rs:' | grep -vE '^[^:]+:[0-9]+:[[:space:]]*//')

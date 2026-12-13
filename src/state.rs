@@ -134,6 +134,7 @@ pub fn append_note(cfg: &Config, file: &Path, ms: i64, block: &str) -> std::io::
         && let Ok(mut conn) = crate::index::open_rw(cfg)
     {
         let _ = crate::index::one(&mut conn, cfg, &rel);
+        let _ = crate::hubs::link(cfg, &mut conn, &rel);
     }
     Ok(())
 }

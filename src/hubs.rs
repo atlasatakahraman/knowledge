@@ -5,7 +5,8 @@
 //!   knowledge hubs
 use crate::config::Config;
 use crate::state::{self, OPS, PLANS, SESSIONS};
-use crate::{Fault, emit};
+use crate::{Fault, emit, index, vault};
+use rusqlite::Connection;
 use std::fs;
 use std::path::Path;
 
@@ -184,6 +185,27 @@ pub fn write(cfg: &Config) -> Result<(), Fault> {
     sessions(cfg, &today)?;
     plans(cfg, &today)?;
     ops(cfg, &today)
+}
+
+/// Link a new plan or daily note from its hub at once. Until something ran the hubs, nothing linked
+/// it, so `reach` failed on it (2026-12-12). Only a name its hub lacks rewrites the hub.
+pub fn link(cfg: &Config, conn: &mut Connection, rel: &str) -> Result<(), Fault> {
+    type Hub = fn(&Config, &str) -> Result<(), Fault>;
+    let (hub, rewrite): (String, Hub) = match rel.split('/').collect::<Vec<_>>()[..] {
+        [d, _, _] | [d, _, "stages" | "evidence", _] if d == PLANS.name() => {
+            (format!("{PLANS}/00-MOC-Plans.md"), plans)
+        }
+        [d, _, _, _] if d == SESSIONS.name() => {
+            (format!("{SESSIONS}/00-MOC-Sessions.md"), sessions)
+        }
+        _ => return Ok(()),
+    };
+    let linked = format!("[[{}]]", vault::name_of(rel));
+    if state::read(&cfg.abs_of(&hub)).contains(&linked) {
+        return Ok(());
+    }
+    rewrite(cfg, &state::iso(state::now_ms())[..10])?;
+    index::one(conn, cfg, &hub).map(|_| ())
 }
 
 pub fn run(_: &[String]) -> Result<u8, Fault> {
