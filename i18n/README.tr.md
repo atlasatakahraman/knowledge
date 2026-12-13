@@ -29,7 +29,7 @@
   <a href="../docs/benchmark.md"><picture><source media="(prefers-color-scheme: dark)" srcset="../assets/badges/find-tr-dark.svg"><img alt="knowledge find: 33/33, ~33 ms" src="../assets/badges/find-tr-light.svg" height="28"></picture></a>
 </p>
 
-<p align="center"><b>Seninle ve ajanlarınla birlikte büyüyen bilgi.</b><br>
+<p align="center"><b>Seninle ve ajanlarınla birlikte büyüyen bilgi deposu.</b><br>
 Coding ajanları için hafıza ve kurallar. Kim olduğun, neyi yasakladığın ve neye karar
 verdiğin, kullandığın her ajanın her oturumuna yüklenir.</p>
 
