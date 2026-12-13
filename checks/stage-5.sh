@@ -122,11 +122,18 @@ check "guard: git push asks" 'decides "$(bash_p "\"git -C x push origin main\"")
 # Wrapped pushes: `timeout 120 git push` once passed as a `timeout` command (2026-11-24).
 for w in "timeout 120 git push origin main" "cd x && timeout -k 5 60 git push" "timeout --signal=KILL 9 git push" \
   "nice -n 5 git push" "sudo -u me git push" "env -u X A=1 git reset --hard" "bash -lc 'git push'" \
-  "sh -c \\\"timeout 30 git push\\\""; do
+  "sh -c \\\"timeout 30 git push\\\"" \
+  "/usr/bin/env git push" "/usr/bin/timeout.exe 9 git push" "/usr/bin/env -u X time git push" \
+  "knowledge time -- git push origin main" "knowledge time -n 3 --warmup 2 --json -- git push" \
+  "/c/bin/knowledge.exe time -- timeout 9 git push" "timeout 60 knowledge time -- bash -c 'git push'" \
+  "knowledge time -- git status --vs git push" "knowledge time -- git status --vs sh -c 'cd x && git push'" \
+  "knowledge time -- git push --vs git status" "knowledge time -- sed -i s/a/b/ 00-Meta/Hard-Rules.md"; do
   check "guard: $w asks" 'decides "$(bash_p "\"$w\"")" ask'
 done
 check "guard: pwsh -Command 'git push' asks" 'decides "{\"tool_name\":\"PowerShell\",\"tool_input\":{\"command\":\"pwsh -NoProfile -Command \\\"git push\\\"\"},\"cwd\":\"$V\"}" ask'
 check "guard: timeout 60 git log prints nothing" '[ -z "$(pre "$(bash_p "\"timeout 60 git log --oneline\"")")" ]'
+check "guard: knowledge time -- git log prints nothing" '[ -z "$(pre "$(bash_p "\"knowledge time -n 3 -- git log --vs git status\"")")" ]'
+check "guard: PowerShell: knowledge time -- git push asks" 'decides "{\"tool_name\":\"PowerShell\",\"tool_input\":{\"command\":\"& C:/bin/knowledge.exe time -- git push\"},\"cwd\":\"$V\"}" ask'
 check "guard: an MCP apply_migration asks" 'decides "{\"tool_name\":\"mcp__db__apply_migration\",\"tool_input\":{},\"cwd\":\"$V\"}" ask'
 check "guard: a Write under F: is denied" 'decides "{\"tool_name\":\"Write\",\"tool_input\":{\"file_path\":\"F:/x.txt\"},\"cwd\":\"$V\"}" deny'
 check "guard: git log prints nothing" '[ -z "$(pre "$(bash_p "\"git log --oneline\"")")" ]'

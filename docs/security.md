@@ -79,6 +79,7 @@ the text cannot: each rule's kind, enforcement points and hash, and the guards.
 
 - **The guard** (`hook pre-tool`, on each harness's pre-tool event for shell, edit and MCP calls)
   splits a shell line into segments and words, and answers `deny` or `ask` with the rule's id. It
+  judges the command behind one that runs another (`timeout`, `env`, `bash -c`, `knowledge time`). It
   reads only `rules.lock`. It prints nothing when it allows, and on a missing or broken lock it
   allows with one stderr line. Codex and opencode cannot ask, so an ask rule is a deny there.
 - **The backstop** is `githooks/pre-commit`. It runs the repo's own hook, gitleaks, then

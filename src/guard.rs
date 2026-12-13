@@ -113,10 +113,19 @@ fn judge_shell<'a>(
 /// The segments a line runs: its own, plus those of a line handed to a shell inside it
 /// (`bash -c '…'`, `pwsh -Command '…'`, `cmd /c …`), three levels deep, so `bash -c 'git push'`
 /// is judged as `git push`. Extra words after the line are joined in: that can only add a match.
+/// `knowledge time` runs the words after its `--`, and a second command after `--vs`: both are
+/// judged.
 fn segments(line: &str, ps: bool, depth: u8) -> Vec<Vec<String>> {
     let mut out = Vec::new();
-    for seg in split(line, ps) {
+    let mut left = split(line, ps);
+    while let Some(seg) = left.pop() {
         let (cmd, rest) = command(&seg, ps);
+        if cmd == "knowledge"
+            && rest.first().is_some_and(|w| w == "time")
+            && let Some(at) = rest.iter().position(|w| w == "--")
+        {
+            left.extend(rest[at + 1..].split(|w| w == "--vs").map(<[_]>::to_vec));
+        }
         let after = |flag: &dyn Fn(&str) -> bool| {
             rest.iter()
                 .position(|w| flag(&w.to_lowercase()))
@@ -280,7 +289,9 @@ fn command(seg: &[String], ps: bool) -> (String, Vec<String>) {
             i += 1;
             continue;
         }
-        let Some((_, valued, operands)) = WRAPPERS.iter().find(|(n, ..)| w == n) else {
+        // By file name: `/usr/bin/env git push` passed while only the bare word was known (2026-12-12).
+        let name = program(w);
+        let Some((_, valued, operands)) = WRAPPERS.iter().find(|(n, ..)| name == *n) else {
             break;
         };
         i += 1;
@@ -293,17 +304,21 @@ fn command(seg: &[String], ps: bool) -> (String, Vec<String>) {
     let Some(first) = seg.get(i) else {
         return (String::new(), Vec::new());
     };
-    let base = first
+    (program(first), seg[i + 1..].to_vec())
+}
+
+/// A program's file name, lower case, without `.exe`, `.cmd`, `.bat` or `.ps1`.
+fn program(word: &str) -> String {
+    let base = word
         .rsplit(['/', '\\'])
         .next()
-        .unwrap_or(first)
+        .unwrap_or(word)
         .to_lowercase();
-    let base = [".exe", ".cmd", ".bat", ".ps1"]
+    [".exe", ".cmd", ".bat", ".ps1"]
         .iter()
         .find_map(|x| base.strip_suffix(x))
         .unwrap_or(&base)
-        .to_string();
-    (base, seg[i + 1..].to_vec())
+        .to_string()
 }
 
 /// `seq[0]` is the command; the rest appear among its words in order, `*` matching any one word.
