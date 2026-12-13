@@ -41,6 +41,9 @@ bar() {
   [ "$2" -le "$3" ] || { word=FAIL; fails=$((fails + 1)); }
   echo "$word  $1: $(ms "$2") ms, limit $(ms "$3")"
 }
+# near <time>: the limit against another program, the larger of 10% and 5 ms over its time. Where a
+# program starts in one or two ms, as on Linux, 10% is less than one run differs from the next.
+near() { echo $(($1 + ($1 > 500 ? $1 / 10 : 50))); }
 
 # peak <limit in MB> <arguments...>: the most memory a run in this folder takes. What it left out, on
 # stderr, is printed too, so a run that stopped early shows.
@@ -65,14 +68,15 @@ cd "$ROOT" || exit 2
 start=$(best "$BIN" --version)
 echo "      knowledge --version: $(ms "$start") ms"
 for p in 'fn main' '\bfault\w*' 'let '; do
-  bar "grep '$p', this checkout (rg $(ms "$(best rg -n "$p" .)"))" "$(best "$BIN" grep "$p" .)" 1250
+  rg=$(best rg -n "$p" .)
+  bar "grep '$p', this checkout (rg $(ms "$rg"))" "$(best "$BIN" grep "$p" .)" "$(near "$rg")"
 done
 bar "grep 'fn main' src" "$(best "$BIN" grep 'fn main' src)" $((start + 150))
 fd=$(best fd -e rs . .)
-bar "files '*.rs' (fd $(ms "$fd"))" "$(best "$BIN" files '*.rs' .)" $((fd * 11 / 10))
+bar "files '*.rs' (fd $(ms "$fd"))" "$(best "$BIN" files '*.rs' .)" "$(near "$fd")"
 bar "size, this checkout" "$(best "$BIN" size)" 1250
 wc=$(best wc -l src/*.rs)
-bar "size --each src/*.rs (wc -l $(ms "$wc"))" "$(best "$BIN" size --each src/*.rs)" $((wc * 11 / 10))
+bar "size --each src/*.rs (wc -l $(ms "$wc"))" "$(best "$BIN" size --each src/*.rs)" "$(near "$wc")"
 if command -v bun >/dev/null; then
   # Ten runs each, in turn, against a clock that is not this binary's.
   read -r ours buns < <(bun -e '
@@ -96,15 +100,15 @@ if [ -n "$BIG" ]; then
   cd "$BIG" || exit 2
   for p in 'useState' 'import .* from' 'classname'; do
     rg=$(best rg -n "$p" .)
-    bar "grep '$p', $(basename "$BIG") (rg $(ms "$rg"))" "$(best "$BIN" grep "$p" .)" $((rg * 11 / 10))
+    bar "grep '$p', $(basename "$BIG") (rg $(ms "$rg"))" "$(best "$BIN" grep "$p" .)" "$(near "$rg")"
   done
   fd=$(best fd -e tsx . .)
-  bar "files '*.tsx', $(basename "$BIG") (fd $(ms "$fd"))" "$(best "$BIN" files '*.tsx' .)" $((fd * 11 / 10))
+  bar "files '*.tsx', $(basename "$BIG") (fd $(ms "$fd"))" "$(best "$BIN" files '*.tsx' .)" "$(near "$fd")"
   grep=$(best "$BIN" grep '^' --count)
-  bar "size, $(basename "$BIG") (grep '^' --count $(ms "$grep"))" "$(best "$BIN" size)" $((grep * 11 / 10))
+  bar "size, $(basename "$BIG") (grep '^' --count $(ms "$grep"))" "$(best "$BIN" size)" "$(near "$grep")"
   files=$(best "$BIN" files '*' --all)
   bar "size --all --bytes, $(basename "$BIG") (files '*' --all $(ms "$files"))" \
-    "$(best "$BIN" size --all --bytes)" $((files * 11 / 10))
+    "$(best "$BIN" size --all --bytes)" "$(near "$files")"
   # Every line of every file matches: what is kept must not grow with what is found.
   peak 300 grep . --all
   peak 100 size --all
