@@ -15,8 +15,6 @@ pub const USAGE: &str = "knowledge grep <regex> [path...] [--glob <glob>]... [--
 const CUT: usize = 200;
 /// How much of a long line is kept before its match.
 const LEAD: usize = 60;
-/// A NUL in the first bytes makes a file binary, as git and rg have it.
-const HEAD: usize = 8192;
 /// A text file over this is left out unless it is named: every thread holds one file whole.
 const LARGE: u64 = 64 << 20;
 /// A read buffer that grew past this is let go after its file.
@@ -88,6 +86,7 @@ pub fn run(raw: &[String]) -> Result<u8, Fault> {
     let shares = tree::each(
         paths,
         args.has("all"),
+        false,
         &globs,
         &notes,
         // A clone has its own scratch space, so the threads never wait for one another's.
@@ -275,7 +274,7 @@ impl Share {
                 Err(e) if e.kind() == std::io::ErrorKind::Interrupted => continue,
                 n => n?,
             };
-            if len < HEAD && memchr::memchr(0, &buf[len..(len + n).min(HEAD)]).is_some() {
+            if tree::binary(len, &buf[len..len + n]) {
                 if f.named {
                     self.binary.push(f.path.clone());
                 }
@@ -285,7 +284,7 @@ impl Share {
             if n == 0 {
                 return Ok(Some(len));
             }
-            if len >= HEAD && f.size > LARGE && !f.named {
+            if len >= tree::HEAD && f.size > LARGE && !f.named {
                 self.large.push(f.path.clone());
                 return Ok(None);
             }

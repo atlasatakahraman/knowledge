@@ -101,6 +101,13 @@ gives "nor listed" 1 '' files inside.txt
 gives "nor by --all" 1 '' grep hornbeam --all
 gives "a folder in the checkout" 0 'src/deep/tree.rs:1: alder' grep alder src
 gives "two paths, in path order" 0 'Cargo.toml:2: name = "alder"\nsrc/deep/tree.rs:1: alder' grep alder src Cargo.toml
+gives "a folder inside another named one counts once" 0 'src/deep/tree.rs\nsrc/lib.rs' files '*.rs' src src/deep
+gives "in either order" 0 'src/deep/tree.rs\nsrc/lib.rs' files '*.rs' src/deep src
+gives "for grep too" 0 'src/deep/tree.rs:1' grep alder src src/deep --count
+gives "and when both are walked" 0 'out/deep/built.txt:1' grep maple out out/deep --count
+gives "one folder spelled two ways counts once" 0 'src/deep/tree.rs\nsrc/lib.rs' files '*.rs' src ./src
+gives "a file beside its folder too" 0 "./src/lib.rs:2" grep fault src ./src/lib.rs src/lib.rs --count
+gives "a glob is matched from each folder named" 0 'src/deep/tree.rs' files 'deep/*.rs' src src/deep
 cd src/deep || exit 2
 gives "'..' from a folder inside" 0 '../lib.rs:1: Fault here' grep 'Fault here' ..
 gives "'../..' reaches the checkout's top" 0 '../../main.rs:1: fn main() {' grep 'fn main' ../..
@@ -124,6 +131,18 @@ gives "a folder that is no checkout is walked, a checkout in it by its own index
 gives "--all walks all of it" 0 \
   'inner/kept.txt:1: oak\ninner/out.log:1: oak\nnode_modules/dep.js:1: oak\nplain.txt:1: oak' grep oak --all
 gives "--all leaves .git out" 1 '' files HEAD --all
+gives "a walk leaves a build folder out" 0 'plain.txt' files plain.txt
+says "and says so" '1 left out (--all or its own name takes it in): node_modules/'
+mkdir node_modules/dist; echo oak >node_modules/dist/built.js
+gives "its own name takes all of it in" 0 'node_modules/dep.js\nnode_modules/dist/built.js' files '*.js' . node_modules
+check "with nothing left to say" '[ -z "$ERR" ]'
+
+# A checkout kept under a folder of such a name: what is new in it is walked as anywhere else.
+mkdir -p "$TMP/dist/app/new/target" && cd "$TMP/dist/app" || exit 2
+echo aspen >new/a.txt; echo aspen >new/target/b.txt; echo aspen >own.txt
+g init -q . && g add own.txt
+gives "a checkout under a dist folder keeps its own build folders out" 0 'new/a.txt' files '*.txt' new
+says "and says so there too" 'left out'
 
 # An index git would never write: a path that climbs out. And a checkout that names a program for
 # git to start; its split index is one only git reads.

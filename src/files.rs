@@ -18,6 +18,7 @@ pub fn run(raw: &[String]) -> Result<u8, Fault> {
     let found = tree::each(
         paths,
         args.has("all"),
+        false,
         &globs,
         &notes,
         &Vec::new,

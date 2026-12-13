@@ -3,6 +3,7 @@
 use crate::glob::Globs;
 use crate::state::J;
 use crate::{Args, Fault, config, state, vault};
+use std::borrow::Cow;
 use std::collections::{HashMap, HashSet, VecDeque};
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -164,12 +165,16 @@ pub struct Item {
     pub mtime: i64,
     /// Named as an argument, not found in a folder.
     pub named: bool,
+    /// Which argument it was found through.
+    pub from: usize,
 }
 
 /// What a search could not do, for stderr: an empty answer must never hide it.
 #[derive(Default)]
 pub struct Notes {
     closed: Mutex<Vec<String>>,
+    /// Folders a walk left out (`SKIP`).
+    skipped: Mutex<Vec<String>>,
     said: Mutex<Vec<String>>,
     /// A checkout's tracked files were the ones looked at, so an untracked one was not.
     tracked: AtomicBool,
@@ -185,6 +190,10 @@ impl Notes {
             eprintln!("{}", safe(&line));
         }
         some("could not be opened", &mut self.closed.lock().unwrap());
+        some(
+            "left out (--all or its own name takes it in)",
+            &mut self.skipped.lock().unwrap(),
+        );
         if !found && self.tracked.load(Ordering::Relaxed) {
             eprintln!(
                 "nothing in the tracked files; --all searches untracked and ignored ones too"
@@ -216,6 +225,14 @@ pub fn some(what: &str, paths: &mut [String]) {
     eprintln!("{} {what}: {}{more}", paths.len(), names.join(", "));
 }
 
+/// How much of a file says whether it is text.
+pub const HEAD: usize = 8192;
+
+/// A NUL in the first bytes makes a file binary, as git and rg have it. `piece` starts at byte `at`.
+pub fn binary(at: usize, piece: &[u8]) -> bool {
+    at < HEAD && memchr::memchr(0, &piece[..piece.len().min(HEAD - at)]).is_some()
+}
+
 /// Text from a file or a file's name, safe on a terminal: a control character other than a tab
 /// prints as `U+FFFD`, so a file in a cloned repository cannot send an escape or fake a line.
 pub fn safe(s: &str) -> String {
@@ -244,13 +261,60 @@ pub fn json(v: J) -> String {
     out
 }
 
+/// What was named on the command line, by its place there.
+#[derive(Default)]
+struct Named {
+    /// How its files' paths start: `src/`, or nothing for the current folder.
+    prefix: String,
+    /// Walked whole: `--all`, or a folder that is, or is inside, one a walk leaves out.
+    whole: bool,
+    /// Other named folders inside this one, and named files, as paths from here are shown.
+    folders: Vec<String>,
+    files: HashSet<String>,
+}
+
+impl Named {
+    /// Whether a file found through this folder is taken here. The globs are matched from the folder
+    /// that was named, so a file in two of them is left to the inner one only if that takes it.
+    fn takes(&self, path: &str, globs: &Globs) -> bool {
+        globs.keeps(&path[self.prefix.len()..])
+            && !self
+                .folders
+                .iter()
+                .any(|f| inside(path, f).is_some_and(|rest| globs.keeps(rest)))
+            && (self.files.is_empty() || !self.files.contains(&*fold(path)))
+    }
+}
+
+/// Where a name's case says nothing, a path in one case.
+fn fold(path: &str) -> Cow<'_, str> {
+    if cfg!(any(windows, target_os = "macos")) {
+        Cow::Owned(path.to_ascii_lowercase())
+    } else {
+        Cow::Borrowed(path)
+    }
+}
+
+/// The path from `folder` (`/` at its end) on, when it is in there.
+fn inside<'a>(path: &'a str, folder: &str) -> Option<&'a str> {
+    let (head, rest) = path.split_at_checked(folder.len())?;
+    let same = if cfg!(any(windows, target_os = "macos")) {
+        head.eq_ignore_ascii_case(folder)
+    } else {
+        head == folder
+    };
+    same.then_some(rest)
+}
+
 /// Visit every file the named paths hold (the current folder when none is), each thread gathering
 /// into its own `A`. A folder in a checkout gives its tracked files; one with none, one outside a
 /// checkout, and everything under `all` is walked. A path that does not exist is a fault, before
-/// anything is read.
+/// anything is read. A file is visited once however many of the paths hold it, or with `apart` once
+/// for each.
 pub fn each<A: Send>(
     args: &[String],
     all: bool,
+    apart: bool,
     globs: &Globs,
     notes: &Notes,
     make: &(impl Fn() -> A + Sync),
@@ -262,9 +326,19 @@ pub fn each<A: Send>(
     let mut listed = Vec::new();
     let mut walks = Vec::new();
     let mut read: HashMap<PathBuf, Vec<Tracked>> = HashMap::new();
-    for arg in args {
+    let metas = args
+        .iter()
+        .map(|a| fs::metadata(a).map_err(|e| Fault::io(Path::new(a), e)))
+        .collect::<Result<Vec<_>, _>>()?;
+    let places = places(args, &metas);
+    let mut from_args: Vec<Named> = args.iter().map(|_| Named::default()).collect();
+    let mut seen = HashSet::new();
+    for (from, (arg, meta)) in args.iter().zip(&metas).enumerate() {
         let path = Path::new(arg);
-        let meta = fs::metadata(path).map_err(|e| Fault::io(path, e))?;
+        let place = &places[from];
+        if !apart && !seen.insert(fold(&place.to_string_lossy()).into_owned()) {
+            continue;
+        }
         let shown = if cfg!(windows) {
             arg.replace('\\', "/")
         } else {
@@ -275,8 +349,9 @@ pub fn each<A: Send>(
                 named.push(Item {
                     path: shown,
                     size: meta.len(),
-                    mtime: vault::mtime(&meta),
+                    mtime: vault::mtime(meta),
                     named: true,
+                    from,
                 });
             }
             continue;
@@ -285,7 +360,38 @@ pub fn each<A: Send>(
             "." => String::new(),
             s => format!("{s}/"),
         };
-        if !all && let Some((root, under)) = checkout(&config::canonical(path)) {
+        let home = if all { None } else { checkout(place) };
+        // In a checkout, by its own folders: one kept under a `dist` is like any other.
+        let part = home
+            .as_ref()
+            .and_then(|(root, _)| place.strip_prefix(root).ok())
+            .unwrap_or(place);
+        let mut it = Named {
+            whole: all || part.iter().any(|c| SKIP.iter().any(|s| c == *s)),
+            prefix,
+            ..Named::default()
+        };
+        if !apart {
+            for (other, meta) in places.iter().zip(&metas).filter(|(p, _)| *p != place) {
+                let Ok(rest) = other.strip_prefix(place) else {
+                    continue;
+                };
+                let rest = format!("{}{}", it.prefix, rest.to_string_lossy());
+                let rest = if cfg!(windows) {
+                    rest.replace('\\', "/")
+                } else {
+                    rest
+                };
+                if meta.is_dir() {
+                    it.folders.push(rest + "/");
+                } else if globs.keeps(rest.rsplit('/').next().unwrap_or(&rest)) {
+                    it.files.insert(fold(&rest).into_owned());
+                }
+            }
+        }
+        from_args[from] = it;
+        let it = &from_args[from];
+        if let Some((root, under)) = home {
             if !read.contains_key(&root) {
                 let list = tracked(&root).unwrap_or_else(|e| {
                     notes.say(format!("{e}: its folders are walked"));
@@ -296,8 +402,9 @@ pub fn each<A: Send>(
             let mut any = false;
             for rel in read[&root].iter().filter_map(|t| t.under(&under)) {
                 any = true;
-                if globs.keeps(rel) {
-                    listed.push((format!("{prefix}{rel}"), prefix.len()));
+                let path = format!("{}{rel}", it.prefix);
+                if it.takes(&path, globs) {
+                    listed.push((path, from));
                 }
             }
             if any {
@@ -305,34 +412,51 @@ pub fn each<A: Send>(
                 continue;
             }
         }
-        walks.push(Job::Dir(path.to_path_buf(), prefix.clone(), prefix.len()));
+        walks.push(Job::Dir(path.to_path_buf(), it.prefix.clone(), from));
     }
     let threads = std::thread::available_parallelism().map_or(4, |t| t.get());
-    named.extend(on_disk(listed, threads, notes));
+    named.extend(on_disk(listed, &from_args, threads, notes));
     // Path order: the first matches of each thread's share are the ones worth keeping text for.
-    // A file both named and found counts as named: it is read whatever its size.
-    named.sort_unstable_by(|a, b| a.path.cmp(&b.path).then(b.named.cmp(&a.named)));
-    named.dedup_by(|a, b| a.path == b.path);
+    named.sort_unstable_by(|a, b| a.path.cmp(&b.path));
     let mut got = spread(named.len(), threads, make, &|i, a| visit(&named[i], a));
     if !walks.is_empty() {
-        got.extend(walk(walks, all, globs, notes, threads, make, visit));
+        got.extend(walk(walks, &from_args, globs, notes, threads, make, visit));
     }
     Ok(got)
+}
+
+/// Where each argument really is. A file keeps its own name, and the folder it is in is looked up once:
+/// a shell's `src/*.rs` names hundreds in one.
+fn places(args: &[String], metas: &[fs::Metadata]) -> Vec<PathBuf> {
+    let mut known: HashMap<PathBuf, PathBuf> = HashMap::new();
+    let place = |(arg, meta): (&String, &fs::Metadata)| {
+        let path = Path::new(arg);
+        match (path.parent(), path.file_name()) {
+            (Some(dir), Some(name)) if !meta.is_dir() => {
+                let dir = if dir.as_os_str().is_empty() {
+                    Path::new(".")
+                } else {
+                    dir
+                };
+                known
+                    .entry(dir.to_path_buf())
+                    .or_insert_with(|| config::canonical(dir))
+                    .join(name)
+            }
+            _ => config::canonical(path),
+        }
+    };
+    args.iter().zip(metas).map(place).collect()
 }
 
 impl Tracked {
     /// The path under a folder of the checkout, for a regular file there. A crafted index may name
     /// a file outside (`../x`): git refuses to add one, so it is no file of this checkout.
     fn under(&self, folder: &str) -> Option<&str> {
-        let (head, rest) = self.path.split_at_checked(folder.len())?;
-        let same = if cfg!(any(windows, target_os = "macos")) {
-            head.eq_ignore_ascii_case(folder)
-        } else {
-            head == folder
-        };
-        let inside = !self.path.split('/').any(|c| matches!(c, "" | "." | ".."))
+        let rest = inside(&self.path, folder)?;
+        let sound = !self.path.split('/').any(|c| matches!(c, "" | "." | ".."))
             && !(cfg!(windows) && self.path.contains(['\\', ':']));
-        (same && self.regular && inside).then_some(rest)
+        (self.regular && sound).then_some(rest)
     }
 }
 
@@ -373,46 +497,57 @@ fn spread<A: Send>(
     })
 }
 
+/// Files found, by their place in the list, and folder links met, by their argument.
+type Seen = (Vec<(usize, Item)>, Vec<(usize, String)>);
+
 /// The listed files that are on disk as regular files, with no symlink on the way from the named
-/// folder (`(path, length of the named folder's part)`): the index says what was added, not what
-/// is there now. One read per folder, not one stat per file, for the reason `code::tracked` gives.
-fn on_disk(list: Vec<(String, usize)>, threads: usize, notes: &Notes) -> Vec<Item> {
+/// folder (`(path, its argument)`): the index says what was added, not what is there now. One read per
+/// folder, not one stat per file, for the reason `code::tracked` gives.
+fn on_disk(
+    list: Vec<(String, usize)>,
+    from_args: &[Named],
+    threads: usize,
+    notes: &Notes,
+) -> Vec<Item> {
     let folder = |p: &str| p.trim_end_matches('/').rfind('/').map_or(0, |i| i + 1);
-    let mut folders: HashMap<&str, HashMap<&str, usize>> = HashMap::new();
-    for (i, (path, base)) in list.iter().enumerate() {
+    let base = |from: usize| from_args[from].prefix.len();
+    // By argument too: with `apart` two of them can list one file.
+    let mut folders: HashMap<(usize, &str), HashMap<&str, usize>> = HashMap::new();
+    for (i, (path, from)) in list.iter().enumerate() {
         let (mut dir, name) = path.split_at(folder(path));
-        let new = !folders.contains_key(dir);
-        folders.entry(dir).or_default().insert(name, i);
+        let new = !folders.contains_key(&(*from, dir));
+        folders.entry((*from, dir)).or_default().insert(name, i);
         // The folders between, so that a symlink among them is seen.
-        while new && dir.len() > *base {
+        while new && dir.len() > base(*from) {
             dir = &dir[..folder(dir)];
-            if folders.contains_key(dir) {
+            if folders.contains_key(&(*from, dir)) {
                 break;
             }
-            folders.insert(dir, HashMap::new());
+            folders.insert((*from, dir), HashMap::new());
         }
     }
-    let order: Vec<&str> = folders.keys().copied().collect();
+    let order: Vec<(usize, &str)> = folders.keys().copied().collect();
     let item = |i: usize, m: &fs::Metadata| Item {
         path: list[i].0.clone(),
         size: m.len(),
         mtime: vault::mtime(m),
         named: false,
+        from: list[i].1,
     };
     let got = spread(
         order.len(),
         threads,
         &|| (Vec::new(), Vec::new()),
-        &|k, (items, links): &mut (Vec<(usize, Item)>, Vec<String>)| {
-            let dir = order[k];
-            let mut want = folders[dir].clone();
+        &|k, (items, links): &mut Seen| {
+            let (from, dir) = order[k];
+            let mut want = folders[&order[k]].clone();
             let at = if dir.is_empty() { "." } else { dir };
             for e in fs::read_dir(at).into_iter().flatten().flatten() {
                 let name = e.file_name();
                 let name = name.to_string_lossy();
                 let Ok(kind) = e.file_type() else { continue };
                 if kind.is_symlink() {
-                    links.push(format!("{dir}{name}/"));
+                    links.push((from, format!("{dir}{name}/")));
                     want.remove(&*name);
                 } else if kind.is_file()
                     && want.contains_key(&*name)
@@ -432,14 +567,16 @@ fn on_disk(list: Vec<(String, usize)>, threads: usize, notes: &Notes) -> Vec<Ite
             }
         },
     );
-    let links: HashSet<&str> = got
+    let links: HashSet<(usize, &str)> = got
         .iter()
-        .flat_map(|(_, l)| l.iter().map(String::as_str))
+        .flat_map(|(_, l)| l.iter().map(|(from, l)| (*from, l.as_str())))
         .filter(|l| folders.contains_key(l))
         .collect();
     let through_link = |i: usize| {
-        let (path, base) = &list[i];
-        links.iter().any(|l| l.len() > *base && path.starts_with(l))
+        let (path, from) = &list[i];
+        links
+            .iter()
+            .any(|(f, l)| f == from && l.len() > base(*from) && path.starts_with(l))
     };
     let dropped: HashSet<usize> = if links.is_empty() {
         HashSet::new()
@@ -454,7 +591,7 @@ fn on_disk(list: Vec<(String, usize)>, threads: usize, notes: &Notes) -> Vec<Ite
 }
 
 enum Job {
-    /// The folder, its shown path with `/` at the end, and the length of the named folder's part.
+    /// The folder, its shown path with `/` at the end, and the argument it was found through.
     Dir(PathBuf, String, usize),
     Files(Vec<Item>),
 }
@@ -464,7 +601,7 @@ enum Job {
 /// each other down (measured: 8.5 s against 5.8 s for 170k opens).
 fn walk<A: Send>(
     start: Vec<Job>,
-    all: bool,
+    from_args: &[Named],
     globs: &Globs,
     notes: &Notes,
     threads: usize,
@@ -501,8 +638,9 @@ fn walk<A: Send>(
         while let Some(job) = take(me) {
             let files = match job {
                 Job::Files(files) => files,
-                Job::Dir(dir, shown, base) => {
-                    let (mut files, mut more) = list_dir(&dir, &shown, base, all, globs, notes);
+                Job::Dir(dir, shown, from) => {
+                    let (mut files, mut more) =
+                        list_dir(&dir, &shown, from, from_args, globs, notes);
                     while files.len() > BATCH {
                         more.push(Job::Files(files.split_off(files.len() - BATCH)));
                     }
@@ -538,11 +676,12 @@ fn walk<A: Send>(
 fn list_dir(
     dir: &Path,
     shown: &str,
-    base: usize,
-    all: bool,
+    from: usize,
+    from_args: &[Named],
     globs: &Globs,
     notes: &Notes,
 ) -> (Vec<Item>, Vec<Job>) {
+    let it = &from_args[from];
     let (mut files, mut more) = (Vec::new(), Vec::new());
     let entries = match fs::read_dir(dir) {
         Ok(e) => e,
@@ -551,7 +690,7 @@ fn list_dir(
             return (files, more);
         }
     };
-    let mut git = false;
+    let (mut git, mut skipped) = (false, Vec::new());
     for e in entries.flatten() {
         let Ok(kind) = e.file_type() else { continue };
         let name = e.file_name();
@@ -559,13 +698,18 @@ fn list_dir(
         if name == ".git" {
             git = true;
         } else if kind.is_dir() {
-            let path = format!("{shown}{name}");
-            if (all || !SKIP.contains(&&*name)) && !globs.drops(&path[base..]) {
-                more.push(Job::Dir(e.path(), path + "/", base));
+            let path = format!("{shown}{name}/");
+            if globs.drops(&path[it.prefix.len()..path.len() - 1]) {
+                continue;
+            }
+            if it.whole || !SKIP.contains(&&*name) {
+                more.push(Job::Dir(e.path(), path, from));
+            } else if !it.folders.iter().any(|f| fold(f) == fold(&path)) {
+                skipped.push(path);
             }
         } else if kind.is_file() {
             let path = format!("{shown}{name}");
-            if globs.keeps(&path[base..])
+            if it.takes(&path, globs)
                 && let Ok(m) = e.metadata()
             {
                 files.push(Item {
@@ -573,26 +717,30 @@ fn list_dir(
                     size: m.len(),
                     mtime: vault::mtime(&m),
                     named: false,
+                    from,
                 });
             }
         }
     }
-    if git && !all {
+    if git && !it.whole {
         match tracked(&config::canonical(dir)) {
             Ok(list) if !list.is_empty() => {
                 notes.tracked.store(true, Ordering::Relaxed);
                 let list = list
                     .iter()
                     .filter_map(|t| t.under(""))
-                    .map(|rel| (format!("{shown}{rel}"), base))
-                    .filter(|(path, _)| globs.keeps(&path[base..]))
+                    .map(|rel| (format!("{shown}{rel}"), from))
+                    .filter(|(path, _)| it.takes(path, globs))
                     .collect();
-                return (on_disk(list, 1, notes), Vec::new());
+                return (on_disk(list, from_args, 1, notes), Vec::new());
             }
             // Nothing added yet: every file is new.
             Ok(_) => {}
             Err(e) => notes.say(format!("{e}: its folders are walked")),
         }
+    }
+    if !skipped.is_empty() {
+        notes.skipped.lock().unwrap().append(&mut skipped);
     }
     (files, more)
 }

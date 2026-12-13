@@ -55,9 +55,10 @@ $ knowledge files "[uv]*.rs" --size
 ```
 
 - **Which files.** In a checkout, the files git tracks. A new file is found once it is added, or with
-  `--all`, which reads everything but `.git`. A named folder that holds no tracked file (`target/`) is
-  walked, as a folder outside any checkout is, without `node_modules`, `target`, `.next` and `dist`
-  inside it. A checkout met on such a walk gives its own tracked files. Symlinks are not followed.
+  `--all`, which reads everything but `.git`. A named folder that holds no tracked file is walked, as a
+  folder outside any checkout is. The walk leaves out `node_modules`, `target`, `.next` and `dist`, and
+  says which on stderr; name one of them and it is read whole. A checkout met on a walk gives its own
+  tracked files. Symlinks are not followed. A file counts once, however many named folders hold it.
 - **Case.** A pattern or glob with no capital letter matches any case, and one with a capital that
   case only. `(?i)` and `(?-i)` in front of a pattern force it. A letter after `\` does not count.
 - **A match is inside one line.** The syntax is Rust's `regex`: no backreference, no look-around.
