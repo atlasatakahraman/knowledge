@@ -169,6 +169,19 @@ gives "a match does not cross a line" 1 '' grep 'fn main\(\)[^;]*argv'
 gives "and the lines after such a match are still searched" 0 'main.rs:5: fn other() {' grep 'fn main\(\)[^;]*argv|fn other\(\) \{$'
 gives "\\n finds nothing" 1 '' grep 'one = 1;\n'
 says "and says why" 'inside one line'
+# grep's "or" is a literal bar here: only an answer with nothing in it says so.
+BAR='"or" is a bare | here'
+gives "a\\|b with nothing found" 1 '' grep 'fn main\|fn other'
+says "says how or is written" "$BAR"
+gives "in JSON the answer stays the same" 1 '[]' grep 'fn main\|fn other' --json
+says "and stderr says it too" "$BAR"
+printf 'left|right\nback\\slash\n' >"$TMP/bar.txt"
+quiet() { gives "$@"; case $ERR in *"$BAR"*) fail "$1: no word about or" ;; *) pass "$1: no word about or" ;; esac; }
+quiet "a\\|b that is found" 0 "$(native "$TMP")/bar.txt:1: left|right" grep 'left\|right' "$(native "$TMP")/bar.txt"
+quiet "a|b" 0 'main.rs:1: fn main() {\nmain.rs:5: fn other() {' grep 'fn main|fn other'
+quiet "a|b with nothing found" 1 '' grep 'no such|nor this'
+quiet "a backslash, then or" 1 '' grep 'no such\\|nor this'
+quiet "a bar in [...]" 1 '' grep 'no such[\|]'
 gives "\$ is before the \\r of a CRLF line" 0 'docs/crlf.txt:1: one;\ndocs/crlf.txt:3: three;' grep ';$' docs/crlf.txt
 gives "^ is after a byte-order mark" 0 'docs/bom.txt:1: cedar first' grep '^cedar'
 gives "an empty line has its number" 0 'main.rs:4: ' grep '^$' main.rs
@@ -200,6 +213,24 @@ for bad in '[a' '{a,b' ''; do gives "the bad glob '$bad' is a fault" 2 '' files 
 # --- arguments -----------------------------------------------------------------------------------
 gives "-n is no pattern" 2 '' grep -n main
 says "and is named" 'unknown switch -n'
+# own <switch> <its own here>: a switch of grep's is refused with what does its work.
+own() { gives "grep's $1 is a fault" 2 '' grep main "$1"; says "and names its own" "$2"; }
+for s in -r -R -n -E --recursive --line-number; do own $s "here $s is always on"; done
+for s in -A -B -C -A3; do own $s "${s%3} is --context N"; done
+for s in -o -v -P --only-matching; do own $s "$s is only in rg"; done
+for s in --exclude='*.rs' --exclude-dir=src; do own "$s" "${s%%=*} is --glob '!<glob>'"; done
+own -i '-i is (?i) in front of the pattern'
+own -l '-l is --files'
+own -c '-c is --count'
+own --include='*.rs' '--include is --glob <glob>'
+gives "several at once" 2 '' grep -rn main --include='*.rs' -l src
+says "are named at once" 'here -r is always on, -n is always on, --include is --glob <glob>, -l is --files'
+gives "a switch that is not grep's" 2 '' grep main -rx
+check "has nothing named" '[ "$ERR" = "knowledge: unknown switch -rx (a pattern that starts with - goes after --)" ]'
+gives "a pattern after -- is no switch" 2 '' grep --foo -- -r
+check "so it is not named" '! grep -q "always on" "$TMP/err"'
+gives "another verb names nothing" 2 '' files '*.rs' -r
+check "and keeps its text" '[ "$ERR" = "knowledge: unknown switch -r (a pattern that starts with - goes after --)" ]'
 gives "--foo is a fault" 2 '' grep main --foo
 gives "in files too" 2 '' files '*.rs' --foo
 gives "-- ends the switches" 0 'docs/usage.txt:1: use --help for help' grep -- --help docs

@@ -64,6 +64,10 @@ $ knowledge files "[uv]*.rs" --size
 - **Case.** A pattern or glob with no capital letter matches any case, and one with a capital that
   case only. `(?i)` and `(?-i)` in front of a pattern force it. A letter after `\` does not count.
 - **A match is inside one line.** The syntax is Rust's `regex`: no backreference, no look-around.
+- **Coming from `grep -rn`.** "Or" is a bare `|`: `\|` is the character itself, and a search that finds
+  nothing with one in its pattern says so on stderr. `-r`, `-n` and `-E` are always on, `-i` is `(?i)`, `-l` is
+  `--files`, `-c` is `--count`, `-A`, `-B` and `-C` are `--context`, `--include` is `--glob`, and `--exclude`
+  is `--glob '!…'`. `-o`, `-v` and `-P` are only in `rg`. A refused switch names its own.
 - **Globs.** `*` and `?` stay inside one folder, `**` crosses folders, and `[a-z]`, `[!a]` and `{a,b}`
   work. Without a `/` the glob is the file's name in any folder, with one it is the path under the named
   folder. `--glob '!x'` leaves `x` out, and when `x` is a folder, everything in it.

@@ -48,6 +48,9 @@ front; --count and --files print one line per file. 200 lines unless --limit say
 --all adds untracked and ignored files. Exit 0 found, 1 nothing found, 2 a fault. `--` ends the
 switches.
 
+Coming from `grep -rn`: a bare | means or, and \\| is the character itself. -r, -n and -E are always on,
+-i is (?i) in front of the pattern, -A, -B and -C are --context, --include is --glob.
+
 When: text in a checkout that is no symbol: a string, a config key, a message. For where a symbol is
 defined or used, `find --code` and `graph --code`.
 Why:  it reads git's file list itself, so build output is never searched, never waits on stdin, and

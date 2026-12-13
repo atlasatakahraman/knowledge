@@ -54,7 +54,8 @@ pub fn run(raw: &[String]) -> Result<u8, Fault> {
         raw,
         &["glob", "context", "limit"],
         &["count", "files", "all", "json"],
-    )?;
+    )
+    .map_err(|fault| name_own(fault, raw))?;
     let Some((pattern, paths)) = args.words.split_first() else {
         return Err(Fault::Usage(USAGE.into()));
     };
@@ -126,7 +127,79 @@ pub fn run(raw: &[String]) -> Result<u8, Fault> {
     if found.is_empty() && pattern.contains(r"\n") {
         eprintln!(r"a match is inside one line: \n matches nothing");
     }
+    if found.is_empty() && escaped_bar(&pattern) {
+        eprintln!(r#""or" is a bare | here: \| is the character itself"#);
+    }
     Ok(u8::from(found.is_empty()))
+}
+
+/// Whether a pattern holds `\|` outside a `[...]`: how `grep` writes "or". Read as a literal bar it
+/// finds nothing, and that looks like a true answer.
+fn escaped_bar(pattern: &str) -> bool {
+    let mut class = 0;
+    let mut it = pattern.chars();
+    while let Some(c) = it.next() {
+        match c {
+            '\\' => {
+                if it.next() == Some('|') && class == 0 {
+                    return true;
+                }
+            }
+            '[' => class += 1,
+            ']' if class > 0 => class -= 1,
+            _ => {}
+        }
+    }
+    false
+}
+
+/// A refused switch that is `grep`'s, with what does its work here. All of them at once: `-rn`,
+/// `--include` and `-l` come together, and each fault on its own would cost another try.
+fn name_own(fault: Fault, raw: &[String]) -> Fault {
+    let own: Vec<String> = raw
+        .iter()
+        .take_while(|a| *a != "--")
+        .filter(|a| a.starts_with('-'))
+        .filter_map(|a| own(a))
+        .flatten()
+        .collect();
+    if own.is_empty() {
+        return fault;
+    }
+    Fault::Usage(format!("{fault}\nhere {}", own.join(", ")))
+}
+
+/// `None` for a switch, or a group like `-rn`, that is not all `grep`'s.
+fn own(switch: &str) -> Option<Vec<String>> {
+    let (dash, names) = match switch.strip_prefix("--") {
+        Some(long) => ("--", vec![long.split('=').next()?.to_string()]),
+        // `-A3`: the number is no switch.
+        None => (
+            "-",
+            switch[1..]
+                .chars()
+                .filter(|c| !c.is_ascii_digit())
+                .map(String::from)
+                .collect(),
+        ),
+    };
+    let name = |n: String| {
+        let does = match n.as_str() {
+            "r" | "R" | "recursive" | "n" | "line-number" | "E" | "extended-regexp" => "always on",
+            "i" | "ignore-case" => "(?i) in front of the pattern",
+            "l" | "files-with-matches" => "--files",
+            "c" => "--count",
+            "A" | "B" | "C" | "after-context" | "before-context" => "--context N",
+            "include" => "--glob <glob>",
+            "exclude" | "exclude-dir" => "--glob '!<glob>'",
+            "o" | "only-matching" | "v" | "invert-match" | "P" | "perl-regexp" => {
+                "only in rg (rg <pattern> .)"
+            }
+            _ => return None,
+        };
+        Some(format!("{dash}{n} is {does}"))
+    };
+    names.into_iter().map(name).collect()
 }
 
 fn print_files(found: &[Found], count: bool, json: bool) {
