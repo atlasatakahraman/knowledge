@@ -820,7 +820,7 @@ pub fn clear_failure(tag: &str) {
 /// {"message"}}`, Codex's `{"type":"error","message"}` or `turn.failed`'s `error.message`. It comes
 /// after a `step_start`, so the first line named nothing, and "Free usage limit reached" was lost
 /// (opencode 2.4.1, Arch, 2026-11-25).
-pub fn json_error(stdout: &str) -> Option<String> {
+fn json_error(stdout: &str) -> Option<String> {
     stdout
         .lines()
         .filter_map(|l| serde_json::from_str::<serde_json::Value>(l.trim()).ok())
@@ -837,18 +837,20 @@ pub fn json_error(stdout: &str) -> Option<String> {
         .next_back()
 }
 
-/// The reason a `claude -p` failed: a JSON-lines runner's error event; else its first meaningful
-/// line, stdout included (an auth failure prints there), hook chatter skipped; else `message`, the
-/// error's own first line.
+/// The reason a `claude -p` failed: a JSON-lines runner's error event; else the first line of
+/// stdout, where Claude Code says why it stopped (a limit, a login, a model); else of stderr, hook
+/// chatter and notices skipped; else `message`, the error's own first line. Stderr came first until
+/// a `Warning:` line that every run prints named a usage limit's failure (2.1.341, 2026-12-12).
 pub fn claude_reason(o: &Out, message: &str) -> String {
     if let Some(e) = json_error(&o.stdout) {
         return e;
     }
-    format!("{}\n{}", o.stderr, o.stdout)
-        .lines()
+    let said = o.stdout.lines().filter(|l| !l.trim().starts_with('{'));
+    said.chain(o.stderr.lines())
         .map(str::trim)
-        .find(|l| !l.is_empty() && !l.contains("hook ["))
-        .map_or_else(|| message.to_string(), str::to_string)
+        .find(|l| !l.is_empty() && !l.contains("hook [") && !l.starts_with("Warning:"))
+        .unwrap_or(message)
+        .to_string()
 }
 
 // ---- the event log -------------------------------------------------------------------------------

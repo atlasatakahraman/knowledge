@@ -279,6 +279,15 @@ fi
 printf '%s' '{"info":{"id":"ses_check"},"messages":[{"type":"user","id":"m1","text":"Which retrieval tier comes first?","time":{"created":1795581200000}},{"type":"assistant","id":"m2","content":[{"type":"text","text":"Tier 0, the injected note names."}],"time":{"created":1795581201000}}]}' > "$TMP/oc-export.json"
 check "an opencode flush that fails logs the runner's JSON error event" \
   'PATH="$TMP/ocfail:$PATH" k flush ses_check "$TMP" --harness opencode --transcript "$TMP/oc-export.json" --dry-run --from-start 2>&1 | grep -q "\"outcome\":\"failed\".*\"error\":\"Free usage limit reached.\""'
+# Claude Code says why it stopped in plain text on stdout, and prints a notice on stderr on every run:
+# the alarm showed the notice (2.1.341, 2026-12-12). The reason is read in one place for each runner.
+mkdir -p "$TMP/plainfail" && printf '#!/bin/sh\ncat >/dev/null\necho "Warning: a notice" >&2\necho "You have hit your limit"\nexit 1\n' > "$TMP/plainfail/opencode" \
+  && chmod +x "$TMP/plainfail/opencode"
+if command -v cygpath >/dev/null 2>&1; then
+  cp "$(command -v env)" "$TMP/plainfail/opencode.exe" && cp "$TMP/plainfail/opencode" "$TMP/plainfail/run"
+fi
+check "a flush that fails logs what the runner said on stdout, not its notice on stderr" \
+  'PATH="$TMP/plainfail:$PATH" k flush ses_check "$TMP" --harness opencode --transcript "$TMP/oc-export.json" --dry-run --from-start 2>&1 | grep -q "\"outcome\":\"failed\".*\"error\":\"You have hit your limit\""'
 check "a child of knowledge finds this knowledge on PATH when the caller's PATH lacks its folder" \
   'PATH="$TMP/ocfail:/usr/bin:/bin" "$(cd "$(dirname "$BIN")" && pwd)/$(basename "$BIN")" flush ses_check "$TMP" --harness opencode --transcript "$TMP/oc-export.json" --dry-run --from-start >/dev/null 2>&1; [ "$(sed "s/\.exe$//" "$TMP/oc-which")" = "$(cd "$(dirname "$BIN")" && pwd)/$(basename "$BIN" .exe)" ]'
 if command -v bun >/dev/null 2>&1; then

@@ -301,12 +301,7 @@ fn compile(cfg: &Config, force: bool, dry: bool) {
                     "Command failed: claude -p --model sonnet --permission-mode {mode} --allowedTools {tools}"
                 )
             };
-            // stdout went to the terminal in bun, so only stderr names the reason.
-            let quiet = state::Out {
-                stdout: String::new(),
-                ..o
-            };
-            state::record_failure("compile", &state::claude_reason(&quiet, &msg));
+            state::record_failure("compile", &state::claude_reason(&o, &msg));
         }
         return; // the claim stays until it goes stale; the next run retries
     }
