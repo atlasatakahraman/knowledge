@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# The runnable check of `knowledge grep` and `knowledge files` (agent shell plan, Stage 1), on fixture
-# checkouts in a temp folder. Builds nothing. Run from the repo root:
+# The runnable check of `knowledge grep`, `files`, `size` and `time` (agent shell plan, Stages 1 and 2),
+# on fixture checkouts in a temp folder. Builds nothing. Run from the repo root:
 #   bash checks/verbs.sh target/release/knowledge
 set -u
 BIN=$(cd "$(dirname "$1")" && pwd)/$(basename "$1")
@@ -254,6 +254,93 @@ gives "a text file over 64 MB is left out of a folder" 0 'small.txt:1: willow' g
 says "and named" '1 over 64 MB, searched only when named: large.txt'
 gives "and read when it is named" 0 'large.txt:1: willow' grep willow large.txt
 gives "even next to its folder" 0 'large.txt:1: willow\nsmall.txt:1: willow' grep willow . large.txt
+
+# --- size ----------------------------------------------------------------------------------------
+lines=$("$BIN" grep '^' large.txt --count | sed 's/.*://')
+check "size counts a file over 64 MB whole, its lines as grep numbers them" \
+  '"$BIN" size --json --glob large.txt | grep -qF "{\"rows\":[{\"type\":\".txt\",\"bytes\":$(wc -c <large.txt | tr -d " "),\"files\":1,\"lines\":$lines}]"'
+mkdir -p "$TMP/sizes/sub" "$TMP/sizes/none" && cd "$TMP/sizes" || exit 2
+printf 'one\ntwo' >a.TXT; printf 'x\r\ny\r\n' >b.txt; : >empty.txt
+printf 'a\n\0b\n' >c.bin; printf 'hi\n' >noext; printf 'z\n' >sub/d.md
+gives "size: by type in any case, largest first; a last line without a newline, CRLF, empty, binary" 0 \
+  'bytes  size  files  lines\n   13  13 B      3      4  .txt\n    5   5 B      1      0  .bin\n    3   3 B      1      1  (none)\n    2   2 B      1      1  .md\n   23  23 B      6      6  total' size
+gives "--each: a row for each path as it was named, no total" 0 \
+  'bytes  size  files  lines\n   23  23 B      6      6  .\n    7   7 B      1      2  a.TXT\n    2   2 B      1      1  sub\n    0   0 B      0      0  none' size --each sub . none a.TXT
+gives "--each: a path inside another is in both" 0 \
+  '{"rows":[{"path":".","bytes":2,"files":1},{"path":"sub","bytes":2,"files":1}]}' size --each . sub --glob '*.md' --bytes --json
+gives "without --each it counts once" 0 \
+  '{"rows":[{"type":".md","bytes":2,"files":1}],"total":{"bytes":2,"files":1}}' size . sub --glob '*.md' --bytes --json
+gives "--bytes: no lines" 0 'bytes  size  files\n    2   2 B      1  .md\n    2   2 B      1  total' size sub --bytes
+gives "--glob and --limit: the total is of every row" 0 \
+  'bytes  size  files  lines\n   13  13 B      3      4  .txt\n   18  18 B      4      4  total' size --glob '*.{txt,TXT,bin}' --limit 1
+says "and stderr says how many more" '+1 more rows'
+gives "nothing found" 1 '' size none
+gives "nothing found, in JSON" 1 '{"rows":[],"total":{"bytes":0,"files":0,"lines":0}}' size none --json
+gives "a path that is not there is a fault" 2 '' size nowhere
+cd "$R" || exit 2
+gives "--each in a checkout: one file through two folders" 0 \
+  '{"rows":[{"path":"src","bytes":6,"files":1},{"path":"src/deep","bytes":6,"files":1}]}' \
+  size --each src src/deep --glob tree.rs --bytes --json
+cd "$TMP/sizes" || exit 2
+echo x >"$(printf 'f.e\302\2332J')"
+gives "an escape in a type does not come through" 0 \
+  'bytes  size  files  lines\n    2   2 B      1      1  .e\0357\0277\02752j\n    2   2 B      1      1  total' size --glob 'f.*'
+
+# --- time ----------------------------------------------------------------------------------------
+mkdir "$TMP/times" && cd "$TMP/times" || exit 2
+# timed <arguments...>: stdout to got, stderr to err, the exit code in $code.
+timed() { "$BIN" time "$@" >"$TMP/got" 2>"$TMP/err" </dev/null; code=$?; }
+# ms <min|median|max> <at least> <under>: of the first command, from --json.
+ms() { sed -n "s/.*\"$1\":\([0-9.]*\).*/\1/p" "$TMP/got" | awk -v a="$2" -v b="$3" '{ exit !($1 >= a && $1 < b) }'; }
+timed -n 3 --warmup 2 -- sh -c 'echo run >>count'
+check "time: -n 3 --warmup 2 runs the command five times, one row" \
+  '[ "$code" = 0 ] && [ "$(wc -l <count | tr -d " ")" = 5 ] && [ "$(wc -l <"$TMP/got" | tr -d " ")" = 2 ]'
+timed -n 3 -- sh -c 'printf a >>turns' --vs sh -c 'printf b >>turns'
+check "--vs runs the two in turn, a row for each" \
+  '[ "$code" = 0 ] && [ "$(cat turns)" = abababab ] && [ "$(wc -l <"$TMP/got" | tr -d " ")" = 3 ]'
+timed -n 2 -- sh -c 'echo why not >&2; exit 3'
+check "a run that fails: exit 1, its code in the row, its stderr once" \
+  '[ "$code" = 1 ] && grep -qE " 2 +1 +3  " "$TMP/got" && [ "$(grep -c "^  why not$" "$TMP/err")" = 1 ]'
+timed -n 1 -- sh -c 'printf "\033]0;x\007" >&2; exit 1'
+check "an escape in its stderr does not come through" '! grep -q "$(printf "\033")" "$TMP/err"'
+timed -n 1 -- true --vs false
+check "exit 1 when only the second fails" '[ "$code" = 1 ]'
+printf 'x' | "$BIN" time -n 1 -- sh -c '[ -z "$(cat)" ]' >/dev/null 2>&1; code=$?
+check "stdin is closed" '[ "$code" = 0 ]'
+start=$SECONDS
+out=$("$BIN" time -n 1 --warmup 0 --json -- sh -c 'sleep 8 & exit 0' 2>/dev/null); printf '%s' "$out" >"$TMP/got"
+check "a program that leaves a child running delays neither the clock nor the caller" 'ms max 0 4000 && [ $((SECONDS - start)) -lt 6 ]'
+timed -n 1 -- sh -c 'yes | head -c 10000000; yes | head -c 10000000 >&2'
+check "10 MB of output blocks nothing" '[ "$code" = 0 ]'
+timed -n 3 --json -- sleep 0.2
+check "0.2 s of sleep takes 200 ms or more" 'ms min 200 2000'
+timed --warmup 0 -- sleep 3.4
+check "without -n it stops after 10 s, with three runs at least" 'grep -qE " 3 +0 +0  " "$TMP/got"'
+echo 'a b' >file; touch one.txt two.txt
+timed -n 1 --warmup 0 -- sh -c 'printf "%s|" "$@" >args' sh '*.txt' "it's" '{a,b}' '@file' 'a b' 'a"b' 'end\' 'two words\' '' '~' '$HOME'
+check "every argument arrives as it was given" '[ "$(cat args)" = "*.txt|it'"'"'s|{a,b}|@file|a b|a\"b|end\\|two words\\||~|\$HOME|" ]'
+for bad in "-- no-such-program" "-- $(native "$TMP/times")" "true" "-n 3 true" "--" "-- true --vs" "-- --vs true" \
+  "-- true --vs true --vs true" "-n 0 -- true" "-n x -- true" "-x -- true" "--n 3 -- true"; do
+  timed $bad
+  check "a fault, nothing run: time $bad" '[ "$code" = 2 ] && [ ! -s "$TMP/got" ] && [ -s "$TMP/err" ]'
+done
+if [ -n "$WINDOWS" ]; then
+  printf '@echo off\r\n' >batch.cmd; printf 'echo hi\n' >script; printf 'x' >fake.exe
+  for bad in ./batch.cmd ./batch ./script ./fake.exe; do
+    timed -- "$bad"
+    check "a fault on Windows: time -- $bad" '[ "$code" = 2 ] && [ ! -s "$TMP/got" ]'
+  done
+  timed -- ./batch.cmd
+  check "and a batch file says why" 'grep -q "runs only inside a shell" "$TMP/err"'
+  (mkdir here && cd here && cp "$(command -v true.exe)" onlyhere.exe && PATH="$PATH::" "$BIN" time -- onlyhere) >/dev/null 2>&1; code=$?
+  check "a program in the current folder is not found by its name" '[ "$code" = 2 ]'
+  timed -n 1 --json -- sort --version
+  check "sort is PATH's, not System32's" '[ "$code" = 0 ] && ! grep -qi system32 "$TMP/got"'
+else
+  printf 'echo hi\n' >script
+  timed -- ./script
+  check "a file that may not be run is a fault" '[ "$code" = 2 ]'
+fi
 
 # --- the doctor's list ---------------------------------------------------------------------------
 tracked() {

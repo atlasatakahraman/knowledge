@@ -67,6 +67,34 @@ Why:  the tracked files come from git's index, so there is no walk through node_
 ",
     ),
     (
+        &["size"],
+        "knowledge size [path...] [--each] [--bytes] [--glob <glob>]... [--limit N] [--all] [--json]
+
+Bytes, files and lines, from the set `grep` searches: a row per file type and a total, or with --each
+a row per named path. Largest first. --bytes counts no lines and opens no file; --all adds untracked
+and ignored files. A last line without a newline counts; a binary file has no lines.
+
+When: how big a folder is, or how many lines files have: `wc -l`, `wc -c`, `du -sh`.
+Why:  one process over every core, with exact numbers, and build output is never in the sum unless
+you ask for it.
+",
+    ),
+    (
+        &["time"],
+        "knowledge time [-n N] [--warmup W] [--json] -- <program> [argument...] [--vs <program> [argument...]]
+
+RUNS THE COMMAND, 11 times unless told otherwise: --warmup 1, then -n 10 for the clock. Without -n it
+stops after 10 seconds, once it has 3 runs. Prints the shortest, middle and longest run in
+milliseconds. --vs times a second command, the two in turn. The output is dropped; a failed run's
+stderr is shown once. Exit 0 every run ended with 0, 1 one did not, 2 a fault.
+
+When: how long a command takes, or which of two is faster. A pipe or a shell's own command:
+-- bash -c '...'.
+Why:  a shell's loop adds its own start to every run, three times what a short program takes on
+Windows, and two commands timed one after the other are compared across a drift in the load.
+",
+    ),
+    (
         &["keep"],
         "knowledge keep <label> [--q <query>]... [--budget N] < input
 

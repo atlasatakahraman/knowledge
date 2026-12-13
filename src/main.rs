@@ -4,8 +4,8 @@
 
 use knowledge::{
     Fault, capture, compile, config, doctor, emit, events, fetch, files, graph, grep, help, hook,
-    hubs, index, ledger, mcp, memory, note, recorder, records, report, rules, search, setup,
-    update, usage,
+    hubs, index, ledger, mcp, memory, note, recorder, records, report, rules, search, setup, size,
+    time, update, usage,
 };
 use std::process::{Command, ExitCode};
 
@@ -19,6 +19,8 @@ const USAGE: &str = "usage:
   knowledge grep <regex> [path...] [--glob <glob>]... [--context N] [--count | --files] [--limit N]
                  [--all] [--json]
   knowledge files <glob> [path...] [--size] [--mtime] [--limit N] [--all] [--json]
+  knowledge size [path...] [--each] [--bytes] [--glob <glob>]... [--limit N] [--all] [--json]
+  knowledge time [-n N] [--warmup W] [--json] -- <program> [argument...] [--vs <program> [argument...]]
   knowledge keep <label> [--q <query>]... [--budget N] < input
   knowledge fetch <url> [--q <query>]... [--budget N] [--allow-private]
   knowledge events <transcript.jsonl> [--json]
@@ -117,6 +119,8 @@ fn main() -> ExitCode {
         "index" => index::run(rest),
         "find" => search::run_find(rest),
         "grep" => grep::run(rest),
+        "size" => size::run(rest),
+        "time" => time::run(rest),
         "files" => files::run(rest),
         "keep" => capture::run_keep(rest),
         "fetch" => fetch::run(rest),

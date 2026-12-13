@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# The speed and memory bars of `knowledge grep` and `knowledge files` (agent shell plan, Stage 1).
+# The speed and memory bars of `knowledge grep`, `files`, `size` and `time` (agent shell plan, Stages
+# 1 and 2).
 # Run by hand on an idle desktop: CI has no rg, no fd and no second checkout.
 #   bash checks/verbs-bench.sh target/release/knowledge [<a larger checkout>] [<the installed build>]
 # Each time is the best of 9 after one warm-up. Windows starts an exe in half the time while a copy
@@ -41,6 +42,25 @@ bar() {
   echo "$word  $1: $(ms "$2") ms, limit $(ms "$3")"
 }
 
+# peak <limit in MB> <arguments...>: the most memory a run in this folder takes. What it left out, on
+# stderr, is printed too, so a run that stopped early shows.
+peak() {
+  local limit=$1 top word=PASS
+  shift
+  if command -v powershell.exe >/dev/null; then
+    top=$(powershell.exe -NoProfile -Command "
+      \$p = Start-Process -FilePath '$(cygpath -w "$BIN")' -ArgumentList '$*' \
+        -NoNewWindow -PassThru -RedirectStandardOutput '$(cygpath -w "$OUT")' -RedirectStandardError '$(cygpath -w "$OUT.err")'
+      \$h = \$p.Handle; \$top = 0
+      while (-not \$p.HasExited) { \$p.Refresh(); \$top = [Math]::Max(\$top, \$p.PeakWorkingSet64); Start-Sleep -Milliseconds 50 }
+      [int](\$top / 1MB)" | tr -d '\r')
+  else
+    top=$(($(/usr/bin/time -o "$OUT.peak" -f %M "$BIN" "$@" >"$OUT" 2>"$OUT.err"; cat "$OUT.peak") / 1024))
+  fi
+  [ "$top" -le "$limit" ] || { word=FAIL; fails=$((fails + 1)); }
+  echo "$word  $*, $(basename "$PWD"): peak $top MB, limit $limit ($(tail -n 1 "$OUT") $(grep more "$OUT.err"))"
+}
+
 cd "$ROOT" || exit 2
 start=$(best "$BIN" --version)
 echo "      knowledge --version: $(ms "$start") ms"
@@ -50,6 +70,27 @@ done
 bar "grep 'fn main' src" "$(best "$BIN" grep 'fn main' src)" $((start + 150))
 fd=$(best fd -e rs . .)
 bar "files '*.rs' (fd $(ms "$fd"))" "$(best "$BIN" files '*.rs' .)" $((fd * 11 / 10))
+bar "size, this checkout" "$(best "$BIN" size)" 1250
+wc=$(best wc -l src/*.rs)
+bar "size --each src/*.rs (wc -l $(ms "$wc"))" "$(best "$BIN" size --each src/*.rs)" $((wc * 11 / 10))
+if command -v bun >/dev/null; then
+  # Ten runs each, in turn, against a clock that is not this binary's.
+  read -r ours buns < <(bun -e '
+    const bin = process.argv[1], a = [], b = [];
+    for (let i = 0; i < 10; i++) {
+      const t = Bun.spawnSync([bin, "time", "-n", "10", "--json", "--", bin, "--version"], { stdin: "ignore" });
+      a.push(...JSON.parse(t.stdout.toString()).commands[0].runs.map((r) => r.ms));
+      for (let j = 0; j < 11; j++) {
+        const s = performance.now();
+        Bun.spawnSync([bin, "--version"], { stdin: "ignore" });
+        if (j) b.push(performance.now() - s);
+      }
+    }
+    const mid = (v) => Math.round(v.sort((x, y) => x - y)[50] * 10);
+    console.log(mid(a), mid(b));
+  ' "$(command -v cygpath >/dev/null && cygpath -m "$BIN" || echo "$BIN")")
+  bar "time, the median of 100 (bun's clock $(ms "$buns"))" "$ours" $((buns + 10))
+fi
 
 if [ -n "$BIG" ]; then
   cd "$BIG" || exit 2
@@ -59,21 +100,14 @@ if [ -n "$BIG" ]; then
   done
   fd=$(best fd -e tsx . .)
   bar "files '*.tsx', $(basename "$BIG") (fd $(ms "$fd"))" "$(best "$BIN" files '*.tsx' .)" $((fd * 11 / 10))
-  # Every line of every file matches: what is kept must not grow with what is found. The last line of
-  # stderr says how many matches were left out, so a run that stopped early shows.
-  if command -v powershell.exe >/dev/null; then
-    peak=$(powershell.exe -NoProfile -Command "
-      \$p = Start-Process -FilePath '$(cygpath -w "$BIN")' -ArgumentList 'grep . --all' \
-        -NoNewWindow -PassThru -RedirectStandardOutput '$(cygpath -w "$OUT")' -RedirectStandardError '$(cygpath -w "$OUT.err")'
-      \$h = \$p.Handle; \$top = 0
-      while (-not \$p.HasExited) { \$p.Refresh(); \$top = [Math]::Max(\$top, \$p.PeakWorkingSet64); Start-Sleep -Milliseconds 50 }
-      [int](\$top / 1MB)" | tr -d '\r')
-  else
-    peak=$(($(/usr/bin/time -o "$OUT.peak" -f %M "$BIN" grep . --all >/dev/null 2>"$OUT.err"; cat "$OUT.peak") / 1024))
-  fi
-  word=PASS
-  [ "$peak" -le 300 ] || { word=FAIL; fails=$((fails + 1)); }
-  echo "$word  grep . --all, $(basename "$BIG"): peak $peak MB, limit 300 ($(grep more "$OUT.err"))"
+  grep=$(best "$BIN" grep '^' --count)
+  bar "size, $(basename "$BIG") (grep '^' --count $(ms "$grep"))" "$(best "$BIN" size)" $((grep * 11 / 10))
+  files=$(best "$BIN" files '*' --all)
+  bar "size --all --bytes, $(basename "$BIG") (files '*' --all $(ms "$files"))" \
+    "$(best "$BIN" size --all --bytes)" $((files * 11 / 10))
+  # Every line of every file matches: what is kept must not grow with what is found.
+  peak 300 grep . --all
+  peak 100 size --all
 fi
 
 # The guard runs before every tool call, so a larger binary must not slow its start.

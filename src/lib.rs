@@ -36,7 +36,9 @@ pub mod rules;
 pub mod search;
 pub mod session;
 pub mod setup;
+pub mod size;
 pub mod state;
+pub mod time;
 pub mod tree;
 pub mod update;
 pub mod usage;
@@ -117,7 +119,8 @@ impl Args {
     }
 
     /// `parse` for a verb that takes a pattern: a switch it does not know is a fault, one dash
-    /// included, so `-n` is never searched for; `--name=value` works; `--` ends the switches.
+    /// included, so `-n` is never searched for; `--name=value` works; `--` ends the switches. A
+    /// switch of one letter has one dash.
     pub fn strict(raw: &[String], valued: &[&str], switches: &[&str]) -> Result<Args, Fault> {
         let (mut words, mut flags) = (Vec::new(), Vec::new());
         let mut it = raw.iter();
@@ -130,14 +133,18 @@ impl Args {
                 words.push(a.clone());
                 continue;
             }
-            let name = a.strip_prefix("--").unwrap_or_default();
-            let (name, value) = name
+            let (name, value) = a
                 .split_once('=')
-                .map_or((name, None), |(n, v)| (n, Some(v.to_string())));
+                .map_or((a.as_str(), None), |(n, v)| (n, Some(v.to_string())));
+            let name = match name.strip_prefix("--") {
+                Some(n) if n.len() > 1 => n,
+                None if name.len() == 2 => &name[1..],
+                _ => "",
+            };
             let value = if valued.contains(&name) {
                 value
                     .or_else(|| it.next().cloned())
-                    .ok_or_else(|| Fault::Usage(format!("--{name} needs a value")))?
+                    .ok_or_else(|| Fault::Usage(format!("{a} needs a value")))?
             } else if switches.contains(&name) && value.is_none() {
                 String::new()
             } else {
@@ -171,9 +178,10 @@ impl Args {
     pub fn num<T: std::str::FromStr>(&self, name: &str, default: T) -> Result<T, Fault> {
         match self.get(name) {
             None => Ok(default),
-            Some(v) => v
-                .parse()
-                .map_err(|_| Fault::Usage(format!("--{name}: not a number: {v}"))),
+            Some(v) => v.parse().map_err(|_| {
+                let dash = if name.len() == 1 { "-" } else { "--" };
+                Fault::Usage(format!("{dash}{name}: not a number: {v}"))
+            }),
         }
     }
 }

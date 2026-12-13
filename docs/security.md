@@ -104,7 +104,7 @@ follows at most 5 redirects and checks each one again, stops at 20 s and 5 MB, r
 the environment, and stores only HTML (converted), other text and JSON. `--allow-private` lifts the
 address check and nothing else. TLS uses the OS certificate store, with no bundled root list.
 
-## What `grep` and `files` read
+## What `grep`, `files` and `size` read
 
 A cloned repository's files, file names, index and git config are all someone else's input:
 
@@ -114,13 +114,18 @@ A cloned repository's files, file names, index and git config are all someone el
   `core.fsmonitor=false`, the setting a checkout's own config could name a program in.
 - **It cannot write to your terminal.** A control character in a line or a file name prints as
   `U+FFFD`, and JSON escapes it, so no escape sequence comes through and no line can be faked.
-- **It cannot fill the memory.** A text file over 64 MB is left out unless you name it, a printed
-  line is at most 200 characters, and the patterns run in linear time (no backtracking).
+- **It cannot fill the memory.** `size` reads in 64 KB pieces. `grep` leaves out a text file over 64 MB
+  unless you name it and prints at most 200 characters of a line, and the patterns run in linear time
+  (no backtracking).
 
 Files that could not be opened, files over the size and a binary file you named are counted on
 stderr; a binary file found in a folder is left out without a word. A tracked search that finds
-nothing says that `--all` reads untracked and ignored files too. Neither verb reads stdin, writes a
-file or uses the network.
+nothing says that `--all` reads untracked and ignored files too. A folder a walk leaves out is named.
+No verb of the three reads stdin, writes a file, starts another program or uses the network.
+
+**`time` is the exception: it runs the command you give it,** as many times as it says, with your rights.
+It starts no shell, so nothing in an argument is expanded or run, and a batch file is refused for the
+same reason. The guard judges the command, and the one after `--vs`, as if each stood alone.
 
 ## Secrets in commits
 

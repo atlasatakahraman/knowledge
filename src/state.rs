@@ -667,6 +667,56 @@ pub fn invoked() -> bool {
         .any(|k| std::env::var_os(k).is_some_and(|v| !v.is_empty()))
 }
 
+/// A program by its full path, as the shell would find it: a name on PATH (PATHEXT on Windows), or a
+/// path.
+pub fn which(name: &str) -> Option<PathBuf> {
+    let exts: Vec<String> = if cfg!(windows) {
+        let mut exts: Vec<String> = std::env::var("PATHEXT")
+            .unwrap_or_else(|_| ".EXE;.CMD;.BAT".into())
+            .split(';')
+            .filter(|e| !e.is_empty())
+            .map(str::to_lowercase)
+            .collect();
+        // `sort.exe` is a whole name already.
+        let lower = name.to_lowercase();
+        if exts.iter().any(|e| lower.ends_with(e)) {
+            exts.insert(0, String::new());
+        }
+        exts
+    } else {
+        vec![String::new()]
+    };
+    let found = |base: PathBuf| {
+        exts.iter()
+            .map(|e| {
+                let mut p = base.clone().into_os_string();
+                p.push(e);
+                PathBuf::from(p)
+            })
+            .find(|p| runs(p))
+            .and_then(|p| std::path::absolute(p).ok())
+    };
+    if name.contains('/') || (cfg!(windows) && name.contains('\\')) {
+        return found(PathBuf::from(name));
+    }
+    // An empty entry, or `.` as Git Bash hands one on, means the current folder: a `git.exe` in a
+    // cloned repository is never the one that is meant.
+    std::env::split_paths(&std::env::var_os("PATH")?)
+        .filter(|d| d.is_absolute())
+        .find_map(|d| found(d.join(name)))
+}
+
+/// A file, and on Unix one that may be run: a shell passes over any other.
+fn runs(p: &Path) -> bool {
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        fs::metadata(p).is_ok_and(|m| m.is_file() && m.permissions().mode() & 0o111 != 0)
+    }
+    #[cfg(not(unix))]
+    p.is_file()
+}
+
 /// The knowledge binary the bun hooks would name: $KNOWLEDGE_BIN, else cargo's, else this one.
 pub fn knowledge_bin() -> PathBuf {
     let exe = if cfg!(windows) {

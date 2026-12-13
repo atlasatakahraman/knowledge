@@ -196,7 +196,7 @@ grammars). Layout:
 | `skills/` | the vault-writing skill and the slash-only `knowledge-*` skills; they run only `knowledge` |
 | `template/` | the empty vault `setup --from-template` copies, with its generic rules and lock |
 | `githooks/` | the pre-commit backstop `setup` points every clone at |
-| `checks/stage-N.sh`, `checks/verbs.sh` | the runnable checks, one per stage, and `grep` and `files` on a fixture; CI runs them on every target. `checks/verbs-bench.sh` holds the speed and memory limits of those two, run by hand |
+| `checks/stage-N.sh`, `checks/verbs.sh` | the runnable checks, one per stage, and `grep`, `files`, `size` and `time` on a fixture; CI runs them on every target. `checks/verbs-bench.sh` holds the speed and memory limits of those four, run by hand |
 | `docs/` | one file per task: install, verify, update, remove, verbs, security, troubleshooting, release |
 | `allowed_signers` | the release key; `update --plan` builds it in (docs/release.md) |
 

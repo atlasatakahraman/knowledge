@@ -224,6 +224,8 @@ kullanımını, ne zaman ve neden kullanılacağını yazar ve hiçbir şey çal
 | `graph <note> [<note>]` | iki notun nasıl bağlandığını ya da bir sembolü neyin kullandığını (`--code`) istiyorsun | index'ten ~25 ms, hiçbir dosya okunmaz |
 | `grep <regex> [<path>]` | bir checkout'ta ya da klasörde metin arıyorsun; `--glob`, `--context`, `--count`, `--files` ve `--json` sonucu biçimler | checkout'un takip edilen dosyaları, yani `target/` ve `node_modules/` yok; en çok 200 satır, dışarıda bıraktığını söyler |
 | `files <glob> [<path>]` | adı eşleşen dosyaları istiyorsun; `--size` ve `--mtime` birer sütun ekler | `grep`'in aradığı dosyaların aynısı, sıralı, git başlatılmadan |
+| `size [<path>]` | bir klasörün ne kadar yer tuttuğunu ya da dosyaların kaç satır olduğunu merak ediyorsun; `--each` her yol için bir satır verir, `--bytes` satır saymayı atlar | `grep`'in aradığı dosyaların bayt, dosya ve satır sayısı, toplamda `target/` yok |
+| `time -- <program>` | bir komutun ne kadar sürdüğünü merak ediyorsun; `--vs <program>` ikincisini sırayla ölçer | komut 11 kez çalışır ve doğrudan başlatılır, shell'in eklediği süre olmadan |
 | `keep <label> --q <query>` | bir komutun çıktısı ~2.000 karakteri aşıyor ve bir kısmı lazım | context'e yalnızca eşleşen bölümler gelir; gerisi aranabilir kalır |
 | `fetch <url> --q <query>` | adresini bildiğin bir sayfayı okuyorsun | sorguna göre kesilmiş Markdown; özel adresler reddedilir |
 | `code index` · `code duplicate` | bütün code map'leri bir kerede güncelliyorsun ya da bir monorepo commit'inde kopya arıyorsun | sembol cevapları sıfır token; kopya, bakımı iki ayrı şey olmadan yakalanır |

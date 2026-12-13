@@ -229,6 +229,8 @@ del verbo, cuándo usarlo y por qué, y no ejecuta nada. Cada flag, con salida r
 | `graph <note> [<note>]` | quieres saber cómo se conectan dos notas, o qué usa un símbolo (`--code`) | ~25 ms desde el índice, sin leer ningún archivo |
 | `grep <regex> [<path>]` | buscas texto en un checkout o una carpeta; `--glob`, `--context`, `--count`, `--files` y `--json` dan forma al resultado | los archivos que el checkout sigue, sin `target/` ni `node_modules/`; 200 líneas como máximo, y dice lo que dejó fuera |
 | `files <glob> [<path>]` | quieres los archivos cuyo nombre coincide; `--size` y `--mtime` añaden una columna | los mismos archivos que busca `grep`, ordenados, sin iniciar git |
+| `size [<path>]` | quieres saber cuánto ocupa una carpeta o cuántas líneas tienen los archivos; `--each` da una fila por ruta, `--bytes` omite el recuento de líneas | bytes, archivos y líneas de los archivos en los que busca `grep`, sin `target/` en la suma |
+| `time -- <program>` | quieres saber cuánto tarda un comando; `--vs <program>` mide un segundo por turnos | ejecuta el comando 11 veces y lo inicia directamente, sin el tiempo que añade un shell |
 | `keep <label> --q <query>` | la salida de un comando pasa de ~2.000 caracteres y necesitas una parte | solo las secciones que coinciden llegan al contexto; el resto sigue siendo buscable |
 | `fetch <url> --q <query>` | lees una página cuya dirección tienes | Markdown recortado a tu consulta; las direcciones privadas se rechazan |
 | `code index` · `code duplicate` | nivelas todos los mapas de código a la vez, o revisas copias en un commit de un monorepo | respuestas de símbolos a cero tokens; una copia se detecta antes de ser dos cosas que mantener |

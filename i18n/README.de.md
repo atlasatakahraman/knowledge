@@ -230,6 +230,8 @@ Ausgabe: [docs/verbs.md](../docs/verbs.md).
 | `graph <note> [<note>]` | du wissen willst, wie zwei Notizen zusammenhängen, oder was ein Symbol nutzt (`--code`) | ~25 ms aus dem Index, keine Datei wird gelesen |
 | `grep <regex> [<path>]` | du Text in einem Checkout oder Ordner suchst; `--glob`, `--context`, `--count`, `--files` und `--json` formen die Ausgabe | die von git verfolgten Dateien des Checkouts, also kein `target/` und kein `node_modules/`; höchstens 200 Zeilen, und es sagt, was es ausgelassen hat |
 | `files <glob> [<path>]` | du die Dateien willst, deren Name passt; `--size` und `--mtime` ergänzen je eine Spalte | dieselben Dateien, die `grep` durchsucht, sortiert, ohne git zu starten |
+| `size [<path>]` | du wissen willst, wie groß ein Ordner ist oder wie viele Zeilen Dateien haben; `--each` gibt eine Zeile je Pfad, `--bytes` lässt das Zählen der Zeilen weg | Bytes, Dateien und Zeilen aus den Dateien, die `grep` durchsucht, ohne `target/` in der Summe |
+| `time -- <program>` | du wissen willst, wie lange ein Befehl dauert; `--vs <program>` misst abwechselnd einen zweiten | der Befehl läuft 11-mal und wird direkt gestartet, ohne die Zeit, die eine Shell dazugibt |
 | `keep <label> --q <query>` | die Ausgabe eines Befehls über ~2.000 Zeichen liegt und du einen Teil brauchst | nur die passenden Abschnitte erreichen den Kontext; der Rest bleibt durchsuchbar |
 | `fetch <url> --q <query>` | du eine Seite liest, deren Adresse du hast | Markdown, auf deine Anfrage gekürzt; private Adressen werden abgelehnt |
 | `code index` · `code duplicate` | du alle Code-Maps auf einmal angleichst oder einen Monorepo-Commit auf Kopien prüfst | Symbol-Antworten ohne Tokens; eine Kopie wird gefunden, bevor sie zwei Dinge zum Pflegen ist |

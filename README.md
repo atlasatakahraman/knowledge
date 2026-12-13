@@ -227,6 +227,8 @@ usage, when to use it and why, and runs nothing. Every flag, with real output:
 | `graph <note> [<note>]` | you want how two notes connect, or what uses a symbol (`--code`) | ~25 ms from the index, and no file is read |
 | `grep <regex> [<path>]` | you search a checkout or a folder for text; `--glob`, `--context`, `--count`, `--files` and `--json` shape it | a checkout's tracked files, so no `target/` or `node_modules/`; 200 lines at most, and it says what it left out |
 | `files <glob> [<path>]` | you want the files whose name matches; `--size` and `--mtime` add a column | the same files `grep` searches, sorted, without starting git |
+| `size [<path>]` | you want to know how big a folder is or how many lines files have; `--each` gives a row per path, `--bytes` skips the line count | bytes, files and lines from the files `grep` searches, without `target/` in the sum |
+| `time -- <program>` | you want to know how long a command takes; `--vs <program>` times a second one in turn | it runs the command 11 times and starts it directly, without the time a shell adds |
 | `keep <label> --q <query>` | a command's output is over ~2,000 chars and you need part of it | only the matching sections reach the context; the rest stays searchable |
 | `fetch <url> --q <query>` | you are reading a page whose address you have | Markdown cut to your query; private addresses are refused |
 | `code index` · `code duplicate` | you level every code map at once, or check a monorepo commit for copies | symbol answers at zero tokens; a copy is caught before it is two things to maintain |

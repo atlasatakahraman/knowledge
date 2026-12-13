@@ -34,6 +34,8 @@ linked from (7): 00-MOC-Root, Conventions, Hook-Lifecycle, Identity, Retrieval-P
 | `knowledge code duplicate [--staged] [<repo>]` | a new or changed definition whose body matches another's, or whose name a sibling app under `apps/` defines; warns, exits 0 | before a commit in a monorepo: a copy is caught before it is two things to maintain |
 | `knowledge grep <regex> [<path>…] [--glob <glob>]… [--context n] [--count \| --files] [--limit n] [--all] [--json]` | the lines that match in a checkout's tracked files, or in a folder: `path:line: text`, sorted ([how it decides](#search-a-checkout)) | any text a symbol search does not cover: a string, a config key, a pattern in a log |
 | `knowledge files <glob> [<path>…] [--size] [--mtime] [--limit n] [--all] [--json]` | the files whose name matches, from the same set | where a file is, or what a folder holds, without `find` walking `node_modules/` |
+| `knowledge size [<path>…] [--each] [--bytes] [--glob <glob>]… [--limit n] [--all] [--json]` | bytes, files and lines from the same set, a row per file type, or per named path with `--each` ([what it counts](#size-and-time)) | how big a folder is or how long files are: what `wc -l` and `du -sh` answer, without `target/` in the sum |
+| `knowledge time [-n n] [--warmup n] [--json] -- <program> [<argument>…] [--vs <program> [<argument>…]]` | **runs the command 11 times** and prints the shortest, middle and longest run ([how it runs](#size-and-time)) | how long a command takes, or which of two is faster: a shell's loop adds its own start to every run |
 | `knowledge keep <label> [--q <words>]…` | stores stdin and prints only the sections the queries match, 2,000 chars at most | output over ~2,000 chars when you need part of it; shorter output is cheaper read whole |
 | `knowledge fetch <url> [--q <words>]…` | one page as Markdown, stored and answered the way `keep` answers; what it refuses: [security.md](security.md) | a page whose address you have: Markdown cut to your query, and no request to your own network |
 | `knowledge inject <prompt>` | what the prompt hook would add to a prompt | a prompt brought the wrong notes: the hook's own path, run by hand |
@@ -73,6 +75,45 @@ $ knowledge files "[uv]*.rs" --size
 - **Git Bash on Windows** rewrites an argument that starts with `/` into Git's own folder, for every
   program. `/repos/` gets its `/` back. `//x` arrives as `/x`, and `/c/x` as `C:/x`: write those as
   `[/]c/x`.
+
+## Size and time
+
+```
+$ knowledge size --each src docs README.md
+ bytes      size  files  lines
+710399  693.7 KB     43  19253  src
+ 83984   82.0 KB     10   1424  docs
+ 20150   19.7 KB      1    282  README.md
+
+$ knowledge time -n 20 -- git --version --vs sort --version
+    min ms  median ms     max ms  runs  warm-ups  exit
+     32.32      33.68      37.65    20         1     0  C:\Program Files\Git\mingw64\bin\git.exe --version
+     16.91      17.82      21.68    20         1     0  C:\Program Files\Git\usr\bin\sort.exe --version
+```
+
+**`size`**
+
+- **What it counts.** The files `grep` and `files` see, largest row first, then a total. With `--each`
+  there is no total, since one named path can be inside another.
+- **Bytes** are the files' lengths, not the disk blocks `du` adds up, and 1 KB is 1,024. A file with two
+  names (a hard link) counts twice.
+- **Lines** are the ones `grep` numbers: a last line without a newline counts, so such a file has one
+  more than `wc -l` says. A binary file has none. `--bytes` leaves the column out and opens no file, about
+  ten times faster on a large tree.
+
+**`time`**
+
+- **The command really runs**, once to warm up and 10 times for the clock. Without `-n` it stops after 10
+  seconds, once it has 3 runs. It sets no time limit: put `timeout 60` in front for that.
+- **It is started directly,** with no shell and an empty stdin: the program your `PATH` names, whose full
+  path is printed. For a pipe or a shell's own command, time `bash -c '…'`. A batch file (`.cmd`, `.bat`) is
+  refused, because only a shell runs one.
+- **The clock** goes from before the start to the program's exit. The output is read and dropped; when a
+  run fails, the end of its stderr is shown once.
+- **`--vs`** times a second command, the two turn by turn, so a busy moment reaches both.
+- **Exit code.** 0 when every run ended with 0, 1 when one did not, 2 a fault: no such program.
+- **On Windows** a program starts in about half the time while a copy of it already runs. To compare two
+  builds, keep one copy of each open. An argument `\\*` reaches one of Git's programs as `\*`.
 
 ## Write back
 

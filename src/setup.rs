@@ -19,7 +19,7 @@
 //! detects, each under its own `found` line; `--remove` covers the same set.
 use crate::config::{self, Config};
 use crate::instructions::{self, Form};
-use crate::state::{self, J};
+use crate::state::{self, J, which};
 use crate::{Args, Fault, compile, emit, session};
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -221,23 +221,6 @@ fn real(p: &Path) -> Option<PathBuf> {
 
 fn same(a: &Path, b: &Path) -> bool {
     real(a).is_some_and(|x| real(b).is_some_and(|y| x == y))
-}
-
-/// A program on PATH, as the shell would find it (PATHEXT on Windows).
-fn which(name: &str) -> Option<PathBuf> {
-    let exts: Vec<String> = if cfg!(windows) {
-        std::env::var("PATHEXT")
-            .unwrap_or_else(|_| ".EXE;.CMD;.BAT".into())
-            .split(';')
-            .filter(|e| !e.is_empty())
-            .map(str::to_lowercase)
-            .collect()
-    } else {
-        vec![String::new()]
-    };
-    std::env::split_paths(&std::env::var_os("PATH")?)
-        .flat_map(|d| exts.iter().map(move |e| d.join(format!("{name}{e}"))))
-        .find(|p| p.is_file())
 }
 
 fn git_get(repo: &Path, key: &str) -> String {

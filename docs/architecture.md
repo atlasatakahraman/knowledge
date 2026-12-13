@@ -46,7 +46,7 @@ background (the flush, compile, the records push, the usage digest, the reindex)
 again, detached. Its crates: `rusqlite` (SQLite built in, with FTS5), `serde`, `serde_json`, `jiff`
 (local time for the 05:00 rollover), `ring` (SHA-256 for compile's state), and for `fetch` only
 `ureq` with `rustls` on `ring`, the OS trust store (`rustls-platform-verifier`, no bundled root
-list) and `htmd` (HTML to Markdown). `regex` and `memchr` do the matching for `grep` and `files`.
+list) and `htmd` (HTML to Markdown). `regex` and `memchr` do the matching for `grep`, `files` and `size`.
 `checks/crates.txt` lists every crate in the tree; CI fails on any other.
 
 The code map is a second binary from the same crate, `knowledge-code`, installed beside it by the
@@ -66,13 +66,18 @@ so a repo doc never reaches the prompt hook or the vault's link checks) and `cap
 the checkout and brought level before every one after: a file whose size and mtime are unchanged
 is not read, and git's tracked files are the only ones mapped.
 
-`grep` and `files` search a checkout's tracked files, which `src/tree.rs` reads from `.git/index`
+`grep`, `files` and `size` read a checkout's tracked files, which `src/tree.rs` reads from `.git/index`
 itself: starting git costs more than the search. What that reader does not know (a worktree, a split
 or sparse index, SHA-256) is asked of `git ls-files`, and the doctor's `tracked` check holds the
 reader's list against git's, because a wrong one would only show as files missing from an answer.
 The code map takes its file list from the same place. A folder that is no checkout is walked on every
 core. Each thread keeps the text of as many lines as will be printed and counts the rest, so a
-pattern that matches everything takes the memory of one that matches little.
+pattern that matches everything takes the memory of one that matches little. `size` reads each file in
+64 KB pieces.
+
+`time` starts the command itself, from the `PATH` a shell would use: left to itself, Windows looks in
+System32 first, where `sort` and `find` are other programs. It stops the clock when the program exits,
+not when its output closes, because a child the program left running can hold that open.
 
 What `fetch` refuses before it connects: [security.md](security.md#what-fetch-refuses).
 
@@ -120,8 +125,8 @@ makes it, so `git log v<pin>..` lists what changed since the vault's pin.
 
 Every target in CI builds the binary and runs `checks/stage-3.sh` to `checks/stage-8.sh` on the
 template vault (x64 and ARM64: Windows, macOS, Linux glibc and musl), every adapter's code path
-on fixture installs (`checks/stage-7.sh`), and `grep` and `files` on fixture checkouts
-(`checks/verbs.sh`). A target counts as verified once that run passes; until
+on fixture installs (`checks/stage-7.sh`), and `grep`, `files`, `size` and `time` on fixture
+checkouts (`checks/verbs.sh`). A target counts as verified once that run passes; until
 then it is built, not verified.
 
 `badges.yml` redraws the README's live pills daily and on every tag push, and force-pushes them as
