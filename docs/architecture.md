@@ -170,23 +170,20 @@ language: the hero's rows (`_…_` underlines, `` `…` `` is a code chip), its 
 labels and values, and the decimal mark. Names that are commands or features (`prompt hook`,
 `guard`, `knowledge find`) stay English in every language.
 
-Each image is written twice over:
+Each image holds one language, so a page's pictures always match its text: `<name>-<theme>.svg` is
+English, for `README.md`, and `<name>-<id>-<theme>.svg` is for `i18n/README.<id>.md`.
 
-| File | Holds | Used by |
-|---|---|---|
-| `<name>-<theme>.svg` | every language, in an SVG `<switch>` | `README.md` |
-| `<name>-<id>-<theme>.svg` | that language only | `i18n/README.<id>.md` |
-
-A README cannot see its reader's language, but an image can: in a `<switch>`, the browser draws the
-first child whose `systemLanguage` matches any language in its list, by exact tag or by prefix
-(`pt` matches `pt-BR`, `pt-BR` does not match `pt`). So English, with no tags, goes last as the
-fallback, and a reader with Turkish anywhere in their list sees Turkish even when English comes
-first. That is why each translated README names its own fixed files. The all-language file is as
-tall as its tallest language, so a shorter one leaves empty space under the hero card.
+GitHub sends every reader the same README, whatever their browser asks for, but an image can see the
+browser's languages: in an SVG `<switch>`, the browser draws the first child whose `systemLanguage`
+matches any language in its list, by exact tag or by prefix (`pt` matches `pt-BR`, `pt-BR` does not
+match `pt`). It ignores the list's order, so a reader with English first and Turkish second matches
+Turkish too. That is too loose to choose the page's language and right for an invitation, so only the
+language row uses it: `lang-<id>-<theme>.svg` is a link to that language's README and lights up when
+the browser lists it. `here-<id>-<theme>.svg` names the page the reader is on.
 
 The fonts are Latin only, so a language in another script needs fonts that cover it first; the
-build stops on any letter a font lacks. To add a language: add its entry to `i18n.mjs` (`tags`
-lists every regional tag to match, Spanish's `es-419` and `es-MX` among them), write
+build stops on any letter a font lacks. To add a language: add its entry to `i18n.mjs` (`read` is
+what its button says, and `tags` lists every regional tag to match, Spanish's `es-419` and `es-MX` among them), write
 `i18n/README.<id>.md` with README.md's code blocks and links unchanged (a `../` before each repo
 path), add the id to the language row
 of every README and to the list in `checks/stage-9.sh`, and run the build. The check fails a

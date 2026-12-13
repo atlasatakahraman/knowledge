@@ -5,14 +5,21 @@
   </picture>
 </p>
 
-<p align="center"><a href="../README.md">English</a> | <b>Türkçe</b> | <a href="README.es.md">Español</a> | <a href="README.pt.md">Português</a> | <a href="README.fr.md">Français</a> | <a href="README.de.md">Deutsch</a></p>
+<p align="center">
+  <a href="../README.md"><picture><source media="(prefers-color-scheme: dark)" srcset="../assets/badges/lang-dark.svg"><img alt="Read in English" src="../assets/badges/lang-light.svg" height="34"></picture></a>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../assets/badges/here-tr-dark.svg"><img alt="Türkçe" src="../assets/badges/here-tr-light.svg" height="34"></picture>
+  <a href="README.es.md"><picture><source media="(prefers-color-scheme: dark)" srcset="../assets/badges/lang-es-dark.svg"><img alt="Leer en español" src="../assets/badges/lang-es-light.svg" height="34"></picture></a>
+  <a href="README.pt.md"><picture><source media="(prefers-color-scheme: dark)" srcset="../assets/badges/lang-pt-dark.svg"><img alt="Ler em português" src="../assets/badges/lang-pt-light.svg" height="34"></picture></a>
+  <a href="README.fr.md"><picture><source media="(prefers-color-scheme: dark)" srcset="../assets/badges/lang-fr-dark.svg"><img alt="Lire en français" src="../assets/badges/lang-fr-light.svg" height="34"></picture></a>
+  <a href="README.de.md"><picture><source media="(prefers-color-scheme: dark)" srcset="../assets/badges/lang-de-dark.svg"><img alt="Auf Deutsch lesen" src="../assets/badges/lang-de-light.svg" height="34"></picture></a>
+</p>
 
 <p align="center">
   <a href="https://github.com/atlasatakahraman/knowledge/stargazers"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/atlasatakahraman/knowledge/badges/stars-tr-dark.svg"><img alt="yıldız" src="https://raw.githubusercontent.com/atlasatakahraman/knowledge/badges/stars-tr-light.svg" height="28"></picture></a>
   <a href="https://github.com/atlasatakahraman/knowledge/tags"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/atlasatakahraman/knowledge/badges/latest-tr-dark.svg"><img alt="son sürüm" src="https://raw.githubusercontent.com/atlasatakahraman/knowledge/badges/latest-tr-light.svg" height="28"></picture></a>
 </p>
 <p align="center">
-  <a href="#ajanlar"><picture><source media="(prefers-color-scheme: dark)" srcset="../assets/badges/harnesses-tr-dark.svg"><img alt="ajanlar: Claude Code, Codex, opencode, Claude Desktop" src="../assets/badges/harnesses-tr-light.svg" height="28"></picture></a>
+  <a href="#ajanlar"><picture><source media="(prefers-color-scheme: dark)" srcset="../assets/badges/harnesses-tr-dark.svg"><img alt="ajanlar: Claude Code, Codex, OpenCode, Claude Desktop" src="../assets/badges/harnesses-tr-light.svg" height="28"></picture></a>
   <a href="#gereksinimler"><picture><source media="(prefers-color-scheme: dark)" srcset="../assets/badges/platforms-tr-dark.svg"><img alt="platformlar: Windows, Arch" src="../assets/badges/platforms-tr-light.svg" height="28"></picture></a>
 </p>
 <p align="center">
@@ -30,14 +37,14 @@ verdiğin, kullandığın her ajanın her oturumuna yüklenir.</p>
   <source media="(max-width: 1011px) and (prefers-color-scheme: dark)" srcset="../assets/hero-tr-phone-dark.svg">
   <source media="(max-width: 1011px)" srcset="../assets/hero-tr-phone-light.svg">
   <source media="(prefers-color-scheme: dark)" srcset="../assets/hero-tr-dark.svg">
-  <img alt="Ajanlar seni unutur. Kim olduğun ve nasıl çalıştığın her oturumda önce, eksiksiz yüklenir. Kurallarını yok sayarlar. Her tool call'da bir guard, yasakladığın şeyi reddeder: git push senin onayını bekler. Kimse not almaz. Oturumlar, commit'ler ve kararlar kendiliğinden kaydedilir. Her aracın kendi hafızası var. Claude Code, Codex, opencode ve Claude Desktop tek bir hafızayı paylaşır; her oturumla büyür." src="../assets/hero-tr-light.svg">
+  <img alt="Ajanlar seni unutur. Kim olduğun ve nasıl çalıştığın her oturumda önce, eksiksiz yüklenir. Kurallarını yok sayarlar. Her tool call'da bir guard, yasakladığın şeyi reddeder: git push senin onayını bekler. Kimse not almaz. Oturumlar, commit'ler ve kararlar kendiliğinden kaydedilir. Her aracın kendi hafızası var. Claude Code, Codex, OpenCode ve Claude Desktop tek bir hafızayı paylaşır; her oturumla büyür." src="../assets/hero-tr-light.svg">
 </picture>
 
 ## Hızlı başlangıç
 
 ### Ajanına yaptır
 
-Bunu Claude Code, Codex ya da opencode'a yapıştır:
+Bunu Claude Code, Codex ya da OpenCode'a yapıştır:
 
 ```text
 Install knowledge for me from https://github.com/atlasatakahraman/knowledge.
@@ -120,14 +127,14 @@ için de kendi remote'una push edilir.
 ## Ajanlar
 
 "Doğrulandı", gerçek bir kurulumda canlı bir oturum demektir: Windows (2026-11-23) ve Arch
-(2026-11-25; Claude Code ve opencode, Codex orada kurulu değil). Her adapter'ın kod yolu CI'da
+(2026-11-25; Claude Code ve OpenCode, Codex orada kurulu değil). Her adapter'ın kod yolu CI'da
 fixture kurulumlar üzerinde de çalışır.
 
 | Ajan | Ne alır | Uygulama | Durum |
 |---|---|---|---|
 | Claude Code | `~/.claude/CLAUDE.md` içine bütün olarak import edilen Identity ve Hard-Rules; plugin'in dokuz event'teki hook'ları; `/knowledge`; kod haritası (`knowledge find --code`, `graph --code`) | `PreToolUse`'taki guard (shell, edit ve MCP çağrıları), deny ve ask ile; session-start restore; pre-commit backstop | Doğrulandı |
 | Codex CLI | `~/.codex/AGENTS.md` içine bütün olarak yazılan blok; plugin'in sekiz event'teki hook'ları, binary'nin sürümüne sabitlenmiş; `~/.agents/skills` üzerinden `/knowledge`; MCP üzerinden `knowledge`, kod haritası dahil | `PreToolUse`'taki guard (`Bash`, `apply_patch`, MCP çağrıları), yalnızca deny: Codex soramadığı için bir ask kuralı deny olur; hook'lar ancak sen onları gözden geçirince çalışır; restore ve backstop | Doğrulandı |
-| opencode | `~/.config/opencode/AGENTS.md` içindeki blok; sekiz event'te shim plugin, yedisi binary'yi çalıştırır; `/knowledge` | `execute.before` içindeki guard (`shell`, `edit`, `write`, `patch`), yalnızca deny; restore ve backstop | Doğrulandı; compaction ve session-delete event'leri yalnızca interaktif uygulamada çalışır ve onlara ulaşılmadı |
+| OpenCode | `~/.config/opencode/AGENTS.md` içindeki blok; sekiz event'te shim plugin, yedisi binary'yi çalıştırır; `/knowledge` | `execute.before` içindeki guard (`shell`, `edit`, `write`, `patch`), yalnızca deny; restore ve backstop | Doğrulandı; compaction ve session-delete event'leri yalnızca interaktif uygulamada çalışır ve onlara ulaşılmadı |
 | Claude masaüstü uygulaması, Chat | `knowledge mcp`: `find`, `graph`, `read` ve yazmadan önce soran `note` | Yok: shell yok, hook yok, dolayısıyla korunacak bir tool çağrımız da yok | Doğrulandı |
 | ChatGPT uygulamasının Codex'i | CLI'da güvenildikten sonra Codex plugin'inin hook'ları | Codex gibi; henüz güvenilmemiş hook'lar sessizce atlanır | Build edildi, doğrulanmadı |
 | Diğer herhangi biri (`generic`) | Senin belirttiğin bir dosyadaki blok, `knowledge find` ve `graph`, geri yazmak için `knowledge note` | Çalışma anında yok: kurallar yalnızca metin. Pre-commit backstop yine de `setup`'ın kurduğu her clone'da çalışır | Build edildi, doğrulanmadı |

@@ -5,14 +5,21 @@
   </picture>
 </p>
 
-<p align="center"><a href="../README.md">English</a> | <a href="README.tr.md">Türkçe</a> | <a href="README.es.md">Español</a> | <a href="README.pt.md">Português</a> | <a href="README.fr.md">Français</a> | <b>Deutsch</b></p>
+<p align="center">
+  <a href="../README.md"><picture><source media="(prefers-color-scheme: dark)" srcset="../assets/badges/lang-dark.svg"><img alt="Read in English" src="../assets/badges/lang-light.svg" height="34"></picture></a>
+  <a href="README.tr.md"><picture><source media="(prefers-color-scheme: dark)" srcset="../assets/badges/lang-tr-dark.svg"><img alt="Türkçe oku" src="../assets/badges/lang-tr-light.svg" height="34"></picture></a>
+  <a href="README.es.md"><picture><source media="(prefers-color-scheme: dark)" srcset="../assets/badges/lang-es-dark.svg"><img alt="Leer en español" src="../assets/badges/lang-es-light.svg" height="34"></picture></a>
+  <a href="README.pt.md"><picture><source media="(prefers-color-scheme: dark)" srcset="../assets/badges/lang-pt-dark.svg"><img alt="Ler em português" src="../assets/badges/lang-pt-light.svg" height="34"></picture></a>
+  <a href="README.fr.md"><picture><source media="(prefers-color-scheme: dark)" srcset="../assets/badges/lang-fr-dark.svg"><img alt="Lire en français" src="../assets/badges/lang-fr-light.svg" height="34"></picture></a>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../assets/badges/here-de-dark.svg"><img alt="Deutsch" src="../assets/badges/here-de-light.svg" height="34"></picture>
+</p>
 
 <p align="center">
   <a href="https://github.com/atlasatakahraman/knowledge/stargazers"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/atlasatakahraman/knowledge/badges/stars-de-dark.svg"><img alt="Sterne" src="https://raw.githubusercontent.com/atlasatakahraman/knowledge/badges/stars-de-light.svg" height="28"></picture></a>
   <a href="https://github.com/atlasatakahraman/knowledge/tags"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/atlasatakahraman/knowledge/badges/latest-de-dark.svg"><img alt="neueste Version" src="https://raw.githubusercontent.com/atlasatakahraman/knowledge/badges/latest-de-light.svg" height="28"></picture></a>
 </p>
 <p align="center">
-  <a href="#agenten"><picture><source media="(prefers-color-scheme: dark)" srcset="../assets/badges/harnesses-de-dark.svg"><img alt="Agenten: Claude Code, Codex, opencode, Claude-App" src="../assets/badges/harnesses-de-light.svg" height="28"></picture></a>
+  <a href="#agenten"><picture><source media="(prefers-color-scheme: dark)" srcset="../assets/badges/harnesses-de-dark.svg"><img alt="Agenten: Claude Code, Codex, OpenCode, Claude-App" src="../assets/badges/harnesses-de-light.svg" height="28"></picture></a>
   <a href="#voraussetzungen"><picture><source media="(prefers-color-scheme: dark)" srcset="../assets/badges/platforms-de-dark.svg"><img alt="Plattformen: Windows, Arch" src="../assets/badges/platforms-de-light.svg" height="28"></picture></a>
 </p>
 <p align="center">
@@ -30,14 +37,14 @@ was du entschieden hast, geladen in jede Sitzung jedes Agenten, den du nutzt.</p
   <source media="(max-width: 1011px) and (prefers-color-scheme: dark)" srcset="../assets/hero-de-phone-dark.svg">
   <source media="(max-width: 1011px)" srcset="../assets/hero-de-phone-light.svg">
   <source media="(prefers-color-scheme: dark)" srcset="../assets/hero-de-dark.svg">
-  <img alt="Agenten vergessen dich. Wer du bist und wie du arbeitest, lädt zuerst, vollständig, in jeder Sitzung. Sie ignorieren deine Regeln. Ein Guard bei jedem Tool-Aufruf verweigert, was du ausgeschlossen hast: git push wartet auf dein Ja. Niemand schreibt es auf. Sitzungen, Commits und Entscheidungen zeichnen sich selbst auf. Jedes Tool hat sein eigenes Gedächtnis. Claude Code, Codex, opencode und die Claude-App teilen ein Gedächtnis, und es wächst mit jeder Sitzung." src="../assets/hero-de-light.svg">
+  <img alt="Agenten vergessen dich. Wer du bist und wie du arbeitest, lädt zuerst, vollständig, in jeder Sitzung. Sie ignorieren deine Regeln. Ein Guard bei jedem Tool-Aufruf verweigert, was du ausgeschlossen hast: git push wartet auf dein Ja. Niemand schreibt es auf. Sitzungen, Commits und Entscheidungen zeichnen sich selbst auf. Jedes Tool hat sein eigenes Gedächtnis. Claude Code, Codex, OpenCode und die Claude-App teilen ein Gedächtnis, und es wächst mit jeder Sitzung." src="../assets/hero-de-light.svg">
 </picture>
 
 ## Schnellstart
 
 ### Lass es deinen Agenten machen
 
-Füge das in Claude Code, Codex oder opencode ein:
+Füge das in Claude Code, Codex oder OpenCode ein:
 
 ```text
 Install knowledge for me from https://github.com/atlasatakahraman/knowledge.
@@ -122,14 +129,14 @@ den Vault geschrieben und für deine anderen Rechner zu deinem eigenen Remote ge
 ## Agenten
 
 „Verifiziert“ heißt eine Live-Sitzung auf einer echten Installation: Windows (2026-11-23) und Arch
-(2026-11-25; Claude Code und opencode, Codex ist dort nicht installiert). Der Code jedes Adapters
+(2026-11-25; Claude Code und OpenCode, Codex ist dort nicht installiert). Der Code jedes Adapters
 läuft außerdem in der CI auf Test-Installationen.
 
 | Agent | Was er bekommt | Durchsetzung | Status |
 |---|---|---|---|
 | Claude Code | Identity und Hard-Rules vollständig in `~/.claude/CLAUDE.md` importiert; die Hooks des Plugins auf neun Events; `/knowledge`; die Code-Karte (`knowledge find --code`, `graph --code`) | Der Guard auf `PreToolUse` (Shell-, Edit- und MCP-Aufrufe) mit deny und ask; die Wiederherstellung beim Sitzungsstart; der Pre-Commit-Backstop | Verifiziert |
 | Codex CLI | Der Block vollständig in `~/.codex/AGENTS.md` geschrieben; die Hooks des Plugins auf acht Events, auf die Version des Binarys gepinnt; `/knowledge` über `~/.agents/skills`; `knowledge` über MCP, inklusive Code-Karte | Der Guard auf `PreToolUse` (`Bash`, `apply_patch`, MCP-Aufrufe), nur deny: Eine ask-Regel ist ein deny, da Codex nicht fragen kann; Hooks laufen erst, wenn du sie geprüft hast; Wiederherstellung und Backstop | Verifiziert |
-| opencode | Der Block in `~/.config/opencode/AGENTS.md`; das Shim-Plugin auf acht Events, von denen sieben das Binary starten; `/knowledge` | Der Guard in `execute.before` (`shell`, `edit`, `write`, `patch`), nur deny; Wiederherstellung und Backstop | Verifiziert; seine Compaction- und Session-Delete-Events laufen nur in der interaktiven App und wurden nicht erreicht |
+| OpenCode | Der Block in `~/.config/opencode/AGENTS.md`; das Shim-Plugin auf acht Events, von denen sieben das Binary starten; `/knowledge` | Der Guard in `execute.before` (`shell`, `edit`, `write`, `patch`), nur deny; Wiederherstellung und Backstop | Verifiziert; seine Compaction- und Session-Delete-Events laufen nur in der interaktiven App und wurden nicht erreicht |
 | Claude-Desktop-App, Chat | `knowledge mcp`: `find`, `graph`, `read` und `note`, das vor dem Schreiben fragt | Keine: keine Shell und keine Hooks, also kein Aufruf von uns zu bewachen | Verifiziert |
 | Codex in der ChatGPT-App | Die Hooks des Codex-Plugins, sobald sie in der CLI als vertrauenswürdig bestätigt sind | Wie Codex; noch nicht bestätigte Hooks werden stillschweigend übersprungen | Gebaut, nicht verifiziert |
 | Jeder andere (`generic`) | Der Block in einer Datei, die du angibst, `knowledge find` und `graph`, und `knowledge note` zum Zurückschreiben | Zur Laufzeit keine: Die Regeln sind nur Text. Der Pre-Commit-Backstop läuft trotzdem in jedem Clone, den `setup` eingerichtet hat | Gebaut, nicht verifiziert |

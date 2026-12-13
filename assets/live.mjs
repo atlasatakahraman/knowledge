@@ -2,12 +2,12 @@
 //
 //   bun --bun assets/live.mjs <stars> <tag> <out-dir>
 //
-// Writes stars-<theme>.svg and latest-<theme>.svg, every language in one file (README.md), and
+// Writes stars-<theme>.svg and latest-<theme>.svg in English (README.md), and
 // stars-<lang>-<theme>.svg and latest-<lang>-<theme>.svg for each translated README.
 
 import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { liveValue, pill, pillBody, switched } from "./draw.mjs";
+import { liveValue, pill } from "./draw.mjs";
 
 const [stars, tag, out] = process.argv.slice(2);
 if (!/^\d+$/.test(stars ?? "") || !tag || !out) throw new Error("usage: bun --bun assets/live.mjs <stars> <tag> <out-dir>");
@@ -21,17 +21,10 @@ const count = dec => {
   return n < 1e3 ? String(n) : n < 1e6 ? short(1e3, "k") : short(1e6, "M");
 };
 const value = (L, key) => (key === "stars" ? count(L.dec) : tag);
-const en = table.langs.at(-1);
 
 for (const theme of ["light", "dark"])
-  for (const key of ["stars", "latest"]) {
-    const variants = table.langs.map(L => {
-      const k = L.keys[key];
-      return { tags: L.tags, ...pillBody(theme, k.icon, k, [liveValue(table, value(L, key))], `i-${L.id}`) };
-    });
-    writeFileSync(join(out, `${key}-${theme}.svg`), switched(variants, `${en.keys[key].label}: ${value(en, key)}`));
-    for (const L of table.langs.slice(0, -1)) {
-      const k = L.keys[key], v = value(L, key);
-      writeFileSync(join(out, `${key}-${L.id}-${theme}.svg`), pill(theme, k.icon, k, [liveValue(table, v)], `${k.label}: ${v}`));
+  for (const key of ["stars", "latest"])
+    for (const L of table.langs) {
+      const k = L.keys[key], v = value(L, key), name = L.id === "en" ? key : `${key}-${L.id}`;
+      writeFileSync(join(out, `${name}-${theme}.svg`), pill(theme, k.icon, k, [liveValue(table, v)], `${k.label}: ${v}`));
     }
-  }

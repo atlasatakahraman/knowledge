@@ -37,7 +37,7 @@ export const svg = (w, h, label, body) =>
 // label) on chrome, then each value on its own ground, split by 1px rules in the border colour.
 // label and each value carry `body` (paths at x = 0, already on the pill's baseline) and `w`.
 // A value's kind: "soft" (accent ground), "ok" (card ground), "warn" (card ground, warning text).
-// `id` names its clip path, unique per variant when several share one file.
+// `id` names its clip path.
 export function pillBody(theme, iconName, label, vals, id = "i") {
   const t = T[theme];
   const keyW = 8 + 15 + 6 + label.w + 9;
@@ -66,17 +66,6 @@ export const pill = (theme, iconName, label, vals, alt) => {
   const p = pillBody(theme, iconName, label, vals);
   return svg(p.w, p.h, alt, p.body);
 };
-
-// Every language's variant of one image in one file. The viewer's browser picks through
-// systemLanguage: a <switch> draws its first child that matches any language the browser lists, not
-// the one listed first, so a non-English language anywhere in the list wins over English, which has
-// no tags and comes last as the fallback. Variants are centred on the widest and share its height.
-// variants: [{ tags, w, h, body }]; defs sits outside the switch, for every variant's <use>.
-export function switched(variants, alt, defs = "") {
-  const W = Math.max(...variants.map(v => v.w)), H = Math.max(...variants.map(v => v.h));
-  const g = v => `<g${v.tags ? ` systemLanguage="${v.tags}"` : ""}${v.w < W ? ` transform="translate(${r((W - v.w) / 2)} 0)"` : ""}>${v.body}</g>`;
-  return svg(W, H, alt, `${defs}<switch>${variants.map(g).join("")}</switch>`);
-}
 
 // A value drawn from the glyph table build.ts writes (assets/badges/live.json): JetBrains Mono has
 // one advance and no kerning, so a value is its glyphs side by side.

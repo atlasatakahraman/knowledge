@@ -5,19 +5,27 @@
   </picture>
 </p>
 
-<p align="center"><b>English</b> | <a href="i18n/README.tr.md">Türkçe</a> | <a href="i18n/README.es.md">Español</a> | <a href="i18n/README.pt.md">Português</a> | <a href="i18n/README.fr.md">Français</a> | <a href="i18n/README.de.md">Deutsch</a></p>
+<!-- A README cannot follow the reader's browser language, but a picture can: the button of a language
+     the browser lists lights up (assets/build.ts). here-* names this page's language. -->
+<p align="center">
+  <picture><source media="(prefers-color-scheme: dark)" srcset="assets/badges/here-dark.svg"><img alt="English" src="assets/badges/here-light.svg" height="34"></picture>
+  <a href="i18n/README.tr.md"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/badges/lang-tr-dark.svg"><img alt="Türkçe oku" src="assets/badges/lang-tr-light.svg" height="34"></picture></a>
+  <a href="i18n/README.es.md"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/badges/lang-es-dark.svg"><img alt="Leer en español" src="assets/badges/lang-es-light.svg" height="34"></picture></a>
+  <a href="i18n/README.pt.md"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/badges/lang-pt-dark.svg"><img alt="Ler em português" src="assets/badges/lang-pt-light.svg" height="34"></picture></a>
+  <a href="i18n/README.fr.md"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/badges/lang-fr-dark.svg"><img alt="Lire en français" src="assets/badges/lang-fr-light.svg" height="34"></picture></a>
+  <a href="i18n/README.de.md"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/badges/lang-de-dark.svg"><img alt="Auf Deutsch lesen" src="assets/badges/lang-de-light.svg" height="34"></picture></a>
+</p>
 
-<!-- Pills and hero: one SVG per theme, holding every language; the reader's browser languages pick
-     one (assets/i18n.mjs). i18n/README.<lang>.md uses the <name>-<lang>-<theme>.svg files instead. stars
-     and latest are rewritten daily and on each release by .github/workflows/badges.yml onto the
-     orphan `badges` branch; the rest are drawn by assets/build.ts. downloads joins row one once a
-     release has assets. -->
+<!-- Pills and hero: one SVG per theme and language. The unsuffixed files are English;
+     i18n/README.<lang>.md uses <name>-<lang>-<theme>.svg. stars and latest are rewritten daily and on
+     each release by .github/workflows/badges.yml onto the orphan `badges` branch; the rest are drawn
+     by assets/build.ts. downloads joins row one once a release has assets. -->
 <p align="center">
   <a href="https://github.com/atlasatakahraman/knowledge/stargazers"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/atlasatakahraman/knowledge/badges/stars-dark.svg"><img alt="stars" src="https://raw.githubusercontent.com/atlasatakahraman/knowledge/badges/stars-light.svg" height="28"></picture></a>
   <a href="https://github.com/atlasatakahraman/knowledge/tags"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/atlasatakahraman/knowledge/badges/latest-dark.svg"><img alt="latest version" src="https://raw.githubusercontent.com/atlasatakahraman/knowledge/badges/latest-light.svg" height="28"></picture></a>
 </p>
 <p align="center">
-  <a href="#harnesses"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/badges/harnesses-dark.svg"><img alt="harnesses: Claude Code, Codex, opencode, Claude app" src="assets/badges/harnesses-light.svg" height="28"></picture></a>
+  <a href="#harnesses"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/badges/harnesses-dark.svg"><img alt="harnesses: Claude Code, Codex, OpenCode, Claude App" src="assets/badges/harnesses-light.svg" height="28"></picture></a>
   <a href="#requirements"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/badges/platforms-dark.svg"><img alt="platforms: Windows, Arch" src="assets/badges/platforms-light.svg" height="28"></picture></a>
 </p>
 <p align="center">
@@ -37,14 +45,14 @@ decided, loaded into every session of every harness you use.</p>
   <source media="(max-width: 1011px) and (prefers-color-scheme: dark)" srcset="assets/hero-phone-dark.svg">
   <source media="(max-width: 1011px)" srcset="assets/hero-phone-light.svg">
   <source media="(prefers-color-scheme: dark)" srcset="assets/hero-dark.svg">
-  <img alt="Agents forget you. Who you are and how you work load first, whole, in every session. They ignore your rules. A guard on every tool call denies what you ruled out: git push waits for your yes. Nobody writes it down. Sessions, commits and decisions record themselves. Each tool keeps its own memory. Claude Code, Codex, opencode and the Claude app share one memory, and it grows with every session." src="assets/hero-light.svg">
+  <img alt="Agents forget you. Who you are and how you work load first, whole, in every session. They ignore your rules. A guard on every tool call denies what you ruled out: git push waits for your yes. Nobody writes it down. Sessions, commits and decisions record themselves. Each tool keeps its own memory. Claude Code, Codex, OpenCode and the Claude App share one memory, and it grows with every session." src="assets/hero-light.svg">
 </picture>
 
 ## Quick start
 
 ### Let your agent do it
 
-Paste this into Claude Code, Codex or opencode:
+Paste this into Claude Code, Codex or OpenCode:
 
 ```text
 Install knowledge for me from https://github.com/atlasatakahraman/knowledge.
@@ -126,14 +134,14 @@ vault, and pushed to your own remote for your other machines.
 ## Harnesses
 
 "Verified" means a live session on a real install: Windows (2026-11-23) and Arch (2026-11-25;
-Claude Code and opencode, Codex isn't installed there). Every adapter's code path also runs in CI
+Claude Code and OpenCode, Codex isn't installed there). Every adapter's code path also runs in CI
 on fixture installs.
 
 | Harness | What it gets | Enforcement | Status |
 |---|---|---|---|
 | Claude Code | Identity and Hard-Rules imported whole into `~/.claude/CLAUDE.md`; the plugin's hooks on nine events; `/knowledge`; the code map (`knowledge find --code`, `graph --code`) | The guard on `PreToolUse` (shell, edit and MCP calls) with deny and ask; the session-start restore; the pre-commit backstop | Verified |
 | Codex CLI | The block written whole into `~/.codex/AGENTS.md`; the plugin's hooks on eight events, pinned to the binary's version; `/knowledge` through `~/.agents/skills`; `knowledge` over MCP, the code map included | The guard on `PreToolUse` (`Bash`, `apply_patch`, MCP calls), deny only: an ask rule is a deny, since Codex cannot ask; hooks run only once you review them; restore and backstop | Verified |
-| opencode | The block in `~/.config/opencode/AGENTS.md`; the shim plugin on eight events, seven of which run the binary; `/knowledge` | The guard in `execute.before` (`shell`, `edit`, `write`, `patch`), deny only; restore and backstop | Verified; its compaction and session-delete events only run in the interactive app and were not reached |
+| OpenCode | The block in `~/.config/opencode/AGENTS.md`; the shim plugin on eight events, seven of which run the binary; `/knowledge` | The guard in `execute.before` (`shell`, `edit`, `write`, `patch`), deny only; restore and backstop | Verified; its compaction and session-delete events only run in the interactive app and were not reached |
 | Claude desktop app, Chat | `knowledge mcp`: `find`, `graph`, `read`, and `note`, which asks before it writes | None: no shell and no hooks, so no tool call of ours to guard | Verified |
 | ChatGPT app's Codex | The Codex plugin's hooks, once trusted in the CLI | As Codex; hooks not yet trusted are skipped silently | Built, not verified |
 | Any other (`generic`) | The block in a file you name, `knowledge find` and `graph`, and `knowledge note` to write back | None at run time: the rules are text only. The pre-commit backstop still runs in every clone `setup` set | Built, not verified |

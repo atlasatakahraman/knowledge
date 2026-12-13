@@ -19,7 +19,7 @@
 import opentype from "opentype.js";
 import { mkdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { T, icon, pillBody, r, svg, switched } from "./draw.mjs";
+import { T, icon, pillBody, r, svg } from "./draw.mjs";
 import { LANGS } from "./i18n.mjs";
 
 const fontsDir = process.argv[2];
@@ -240,7 +240,7 @@ function hero(L: Lang, t: (typeof T)["light"], gl: Glyphs) {
   const fr = wrap(footR, Infinity)[0], fw = fr.at(-1)!.x + fr.at(-1)!.w;
   body += drawLine(fr, X0 + CW - fw, fb, t, gl);
   const H = Math.round(y + BODYL + 28 + 1); // whole pixels keep the bottom border sharp
-  return { tags: L.tags, w: 880, h: H, body:
+  return { w: 880, h: H, body:
     `<rect width="880" height="${H}" rx="12" fill="${t.cardBorder}"/><rect x="1" y="1" width="878" height="${H - 2}" rx="11" fill="${t.card}"/>` + body };
 }
 
@@ -280,29 +280,27 @@ function heroPhone(L: Lang, t: (typeof T)["light"], gl: Glyphs) {
   wrap(footR, PCW).forEach((l, i) => (body += drawLine(l, PX, y + baseline(PFOOT, PLINE) + i * PLINE, t, gl)));
   y += PLINE;
   const H = Math.round(y + 20 + 1);
-  return { tags: L.tags, w: PW, h: H, body:
+  return { w: PW, h: H, body:
     `<rect width="${PW}" height="${H}" rx="12" fill="${t.cardBorder}"/><rect x="1" y="1" width="${PW - 2}" height="${H - 2}" rx="11" fill="${t.card}"/>` + body };
 }
 
-// hero-<theme>.svg holds every language (README.md); hero-<lang>-<theme>.svg one (i18n/README.<lang>.md).
-// The phone cards follow the same split: hero-phone-<theme>.svg and hero-<lang>-phone-<theme>.svg.
-const en = LANGS.at(-1)!;
-for (const [suffix, draw] of [["", hero], ["-phone", heroPhone]] as const)
-  for (const th of themes) {
-    const gl = new Glyphs(), all = LANGS.map(L => draw(L, T[th], gl));
-    await write(`hero${suffix}-${th}.svg`, switched(all, heroAlt(en), `${gl}`));
-    for (const L of LANGS.slice(0, -1)) {
-      const one = new Glyphs(), h = draw(L, T[th], one);
-      await write(`hero-${L.id}${suffix}-${th}.svg`, svg(h.w, h.h, heroAlt(L), `${one}` + h.body));
+// One language per file, so a README's pictures always match its text: hero-<theme>.svg is English
+// (README.md), hero-<lang>-<theme>.svg the rest (i18n/README.<lang>.md), and the phone cards are
+// hero-phone-<theme>.svg and hero-<lang>-phone-<theme>.svg.
+const suffix = (L: Lang) => (L.id === "en" ? "" : `-${L.id}`);
+for (const [phone, draw] of [["", hero], ["-phone", heroPhone]] as const)
+  for (const th of themes)
+    for (const L of LANGS) {
+      const gl = new Glyphs(), h = draw(L, T[th], gl);
+      await write(`hero${suffix(L)}${phone}-${th}.svg`, svg(h.w, h.h, heroAlt(L), `${gl}` + h.body));
     }
-  }
 
 // ---------- pills: 13px Hanken labels, values in Hanken 500 or JetBrains Mono 500 at 12.5 ----------
 const LABEL = face(HK400, 13), VAL = face(HK500, 13), MONO = face(JB500, 12.5);
 const text = (f: Face, s: string) => ({ w: adv(f, s), body: ink(f, s, 0, 1 + baseline(f, 26)) });
 type Val = [kind: string, f: Face, s: string];
 const pillsOf = (L: Lang): Record<string, [icon: string, label: string, vals: Val[]]> => ({
-  harnesses: ["bot", L.pills.harnesses, ["Claude Code", "Codex", "opencode", L.pills.claudeApp].map((s): Val => ["ok", VAL, s])],
+  harnesses: ["bot", L.pills.harnesses, ["Claude Code", "Codex", "OpenCode", L.pills.claudeApp].map((s): Val => ["ok", VAL, s])],
   platforms: ["monitor", L.pills.platforms, [["soft", VAL, "Windows"], ["soft", VAL, "Arch"]]],
   "prompt-hook": ["zap", "prompt hook", [["soft", MONO, dec(L, "~17.8 ms")]]],
   guard: ["zap", "guard", [["soft", MONO, dec(L, "~24.9 ms")]]],
@@ -314,17 +312,40 @@ const drawPill = (th: (typeof themes)[number], L: Lang, file: string, gl: Glyphs
   const [ic, label, vals] = pillsOf(L)[file];
   const at = (f: Face, s: string) => ({ w: adv(f, s), body: gl.ink(f, s, 0, 1 + baseline(f, 26)) });
   const alt = `${label}: ${vals.map(v => v[2]).join(", ")}`;
-  return { tags: L.tags, alt, ...pillBody(th, ic, at(LABEL, label), vals.map(([kind, f, s]) => ({ kind, ...at(f, s) })), `i-${L.id}`) };
+  return { alt, ...pillBody(th, ic, at(LABEL, label), vals.map(([kind, f, s]) => ({ kind, ...at(f, s) })), `i-${L.id}`) };
 };
-// badges/<pill>-<theme>.svg holds every language (README.md); <pill>-<lang>-<theme>.svg one.
-for (const file of Object.keys(pillsOf(en)))
-  for (const th of themes) {
-    const gl = new Glyphs(), all = LANGS.map(L => drawPill(th, L, file, gl));
-    await write(`badges/${file}-${th}.svg`, switched(all, all.at(-1)!.alt, `${gl}`));
-    for (const L of LANGS.slice(0, -1)) {
-      const one = new Glyphs(), p = drawPill(th, L, file, one);
-      await write(`badges/${file}-${L.id}-${th}.svg`, svg(p.w, p.h, p.alt, `${one}` + p.body));
+for (const th of themes)
+  for (const L of LANGS)
+    for (const file of Object.keys(pillsOf(L))) {
+      const gl = new Glyphs(), p = drawPill(th, L, file, gl);
+      await write(`badges/${file}${suffix(L)}-${th}.svg`, svg(p.w, p.h, p.alt, `${gl}` + p.body));
     }
+
+// ---------- the language row: a button per language, lit when the reader's browser lists it ----------
+// A README cannot see its reader's language, but an image can: a <switch> draws its first child that
+// matches any language the browser lists, whatever the order. So lang-<lang>-<theme>.svg invites the
+// reader, in their own words, to the README in their language. English has no tags and never lights
+// up: nearly every browser lists it. here-<lang>-<theme>.svg names the page the reader is on.
+// Both states say the same, since an image keeps one width: only the colours and the icon change.
+// Each button is drawn inside a clear margin, because GitHub strips spacing from a README: without it
+// the rows sit 6px apart on a phone, too close to tap.
+const MARGIN = { x: 1, y: 3 };
+const spaced = (w: number, label: string, body: string) =>
+  svg(w + 2 * MARGIN.x, 28 + 2 * MARGIN.y, label, `<g transform="translate(${MARGIN.x} ${MARGIN.y})">${body}</g>`);
+const button = (w: number, ground: string, border: string, ink: string, f: Face, s: string, accent?: string) => {
+  const lead = accent ? 15 + 6 : 0, x = (w - lead - adv(f, s)) / 2;
+  return `<rect x=".5" y=".5" width="${w - 1}" height="27" rx="5.5" fill="${ground}" stroke="${border}"/>` +
+    (accent ? icon("book-open", r(x), 6.5, 15, accent) : "") +
+    `<g fill="${ink}" transform="translate(${r(x + lead)} 0)">${text(f, s).body}</g>`;
+};
+for (const th of themes)
+  for (const L of LANGS) {
+    const t = T[th], here = Math.ceil(adv(VAL, L.name)) + 22;
+    await write(`badges/here${suffix(L)}-${th}.svg`, spaced(here, L.name, button(here, t.card, t.cardBorder, t.text, VAL, L.name)));
+    const w = Math.ceil(adv(VAL, L.read)) + (L.tags ? 15 + 6 : 0) + 22;
+    const unlit = button(w, t.chrome, t.cardBorder, t.textDim, LABEL, L.read);
+    await write(`badges/lang${suffix(L)}-${th}.svg`, spaced(w, L.read, !L.tags ? unlit :
+      `<switch><g systemLanguage="${L.tags}">${button(w, t.accentSoft, t.accent, t.accentText, VAL, L.read, t.accent)}</g><g>${unlit}</g></switch>`));
   }
 
 // The live pills (stars, latest) are drawn from this table by assets/live.mjs in the badges workflow:
@@ -335,7 +356,7 @@ const live = {
   adv: adv(MONO, "0"),
   glyphs,
   langs: LANGS.map(L => ({
-    id: L.id, tags: L.tags, dec: L.dec,
+    id: L.id, dec: L.dec,
     keys: {
       stars: { icon: "star", ...text(LABEL, L.pills.stars), label: L.pills.stars },
       latest: { icon: "package", ...text(LABEL, L.pills.latest), label: L.pills.latest },
