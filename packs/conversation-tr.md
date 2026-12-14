@@ -16,3 +16,5 @@ A message in English gets its answer in English, and none of this applies to it.
 - **Say what a thing does with a verb, not with a chain of nouns.**
   Not: "Yeni bağımlılık için karşılaştırmalı soru ve lisans kontrolü."
   But: "Yeni bir paket gerekince önce seçenekleri karşılaştırıp sana getiririm, lisansına da bakarım."
+  Not: "Kısa kod, sebebini düzeltme, commit'e önce sorma." ("sorma" also reads as "don't ask")
+  But: "Kodu kısa tutarım, sorunun sebebini düzeltirim, commit'ten önce sorarım."
