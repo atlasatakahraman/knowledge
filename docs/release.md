@@ -88,11 +88,14 @@ GitHub never calls it the latest, `knowledge update` does not offer it, and the 
 button leaves it out.
 
 The steps are those above, up to 7, in a clone of their own: the checkout your hooks run from keeps
-its version, and nothing but the tag is pushed.
+its version, and nothing but the tag is pushed. A clone does not take the checkout's signing settings
+along, so they are copied:
 
 ```bash
-git clone <the checkout> ~/dev/knowledge-rc && cd ~/dev/knowledge-rc
+from=<the checkout>
+git clone "$from" ~/dev/knowledge-rc && cd ~/dev/knowledge-rc
 git remote set-url origin https://github.com/atlasatakahraman/knowledge
+for k in gpg.format user.signingkey commit.gpgsign tag.gpgsign; do git config $k "$(git -C "$from" config $k)"; done
 ```
 
 Install it from the tag's own page, `https://github.com/atlasatakahraman/knowledge/tree/v0.14.0-rc.1`,
