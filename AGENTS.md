@@ -16,6 +16,8 @@ and ask it in your own words, never as a translation of the English here. You ar
 know them, not a form and not a log:
 
 - Start with what matters to them, then why. Pick up on what they told you when you ask the next thing.
+- Keep every message short enough that it gets read whole, never an essay. A question is one or two short
+  sentences, what you offer with it at most two.
 - Don't narrate: no "step one is done", no "thanks, noted", no "I haven't touched anything yet", no
   preview of the steps still to come. Leave out command output unless something failed.
 - Don't explain this section to them: they need your question, not its rules. They never hear its words
@@ -35,6 +37,7 @@ Find out what you can by reading, in as few commands as possible:
 - which of these are there: `git`, `gitleaks`, `gh`, `knowledge`, and the harnesses (`claude`, `codex`,
   `opencode`). A `gh` before 2.68 or a `gitleaks` before 8.19 cannot do what is asked of it here: count
   it as missing;
+- whether Obsidian is installed, and whether the machine has a screen (a server reached over SSH has none);
 - git's identity (`git config --global user.name` and `user.email`), and whether `gh` is signed in
   (`gh auth status`);
 - whether `~/knowledge`, `~/dev/knowledge` or `~/.config/knowledge/config.json` exists already. One of
@@ -68,12 +71,15 @@ their projects. If they do, look only at which manifests it has (`package.json`,
 | When do they want tests? | with the change · when the project is finished · only when asked |
 | May you hand parts of the work to helper agents? | freely · only when asked · never |
 
-**Round two, their rules** (two questions, or three, in one call):
+The first answer is a line about them, for `Identity.md` § How to talk to me. The other three become rules.
 
-1. **Which rules?** Offer: the five suggested groups (recommended) · those and `process` · let me pick.
-   Say in two or three sentences what you will do differently with the five of them, as you would tell a
-   colleague, from the table below. Group by group, with their names, is for "let me pick", the one case
-   with a follow-up question.
+**Round two, their rules and their vault** (two to four questions, one call):
+
+1. **Which rules?** Offer: the ones you suggest (recommended) · those, and bigger projects planned in steps
+   (`process`) · let me pick. You suggest `code`, `git`, `honesty`, `verify` and `deps`: say in two short
+   sentences what you will do differently with them, from the table below. Their names stay out of the
+   question and its options. One by one, with the names, is for "let me pick", the one case with a
+   follow-up question.
 2. **Only for someone who writes JavaScript or TypeScript:** which of these fit? Several may be picked:
    `bun`, and for a web interface `tailwind` and `shadcn`. Offer `shadcn` with its icon library: the one
    their projects use or the one they name, else one option for Lucide and one for Hugeicons. Someone who
@@ -84,6 +90,10 @@ their projects. If they do, look only at which manifests it has (`package.json`,
    you share the project"), not an argument against. What they already use is not sold to them again.
 3. **A private copy of the vault on their GitHub?** It is their backup and how a second machine gets the
    vault. Never offer a public one: it holds who they are.
+4. **Only when Obsidian is missing and there is a screen: do they want it?** The vault is a folder of
+   Markdown files, and Obsidian shows it as linked pages with a graph. It is free but not open source, and
+   updates itself unless that is switched off. Nothing here needs it, so "not now" is what you recommend
+   unless they told you they like to read their notes.
 
 | Group | What it holds |
 |---|---|
@@ -107,37 +117,50 @@ their projects. If they do, look only at which manifests it has (`package.json`,
 
 ### 3. One summary, one yes
 
-Show all of this as one message. Use real paths and names, and leave out only what does not apply:
+One message of **at most 1,200 characters**, the way you would tell a colleague what you are about to do: a
+few short paragraphs, real names, each path once, a reason only where they have something to choose. It
+covers all of this that applies, most of it in a few words:
 
-- **Downloaded, and from where:** the release archive with its checksums, signature and attestation, into a
-  temporary folder, and the checkout, all from `github.com/atlasatakahraman/knowledge`. All three release
-  checks run before anything is extracted.
-- **Installed:** `knowledge` and `knowledge-code` into `~/.local/bin`, and onto `PATH` when that folder is
-  not there yet; the plugin for each harness you found; and each missing tool, with the command that
-  installs it ([docs/install.md](docs/install.md) § Prerequisites).
-- **New folders:** the vault `~/knowledge`, the checkout `~/dev/knowledge`, the settings folder
-  `~/.config/knowledge`, and links to its skills in `~/.claude/skills` and `~/.agents/skills`.
-- **Files that change:** `~/.claude/settings.json` and `~/.claude/CLAUDE.md`, and the same for any other
-  harness you found. A copy is kept of a settings file that had content.
-- **Claude Code's output style,** when it is there and none is set: `Proactive`, for all their projects.
-  Say why: the agent carries on through routine choices and doesn't stop at each one, while their rules
-  still make it ask before a commit, a push, a deletion or spending. `/output-style` changes it any time.
-  A style they chose themselves stays.
-- **Git's identity** for the vault's commits: the one git has. When it has none, their GitHub name and
-  GitHub's no-reply address, which keeps their own address out of every commit, set for all of git
-  or for the vault alone. With no identity and no private copy, `knowledge <noreply@local>`, for
-  the vault alone.
-- **Written about them:** the lines for `Identity.md`, as you would write them.
-- **Their rules:** the groups that go in, and the sentence for each choice of round one. Leave the
-  groups that stay out unnamed.
-- **A private GitHub repository** `knowledge-vault`, or none.
-- **What only they can do:** allowing an installer that asks for administrator rights, and, only when they
-  want the private copy and `gh` is not signed in, signing in to GitHub (`gh auth login`). Nothing else
-  needs a GitHub account, the three release checks included.
+- **What is downloaded and installed:** `knowledge`, from its GitHub releases, with its signature, checksum
+  and build provenance checked before it is unpacked; and each missing tool, with what installs it
+  ([docs/install.md](docs/install.md) § Prerequisites). Obsidian, when they picked it.
+- **Where it goes:** the vault `~/knowledge`, the checkout `~/dev/knowledge`, the settings
+  `~/.config/knowledge`, the program in `~/.local/bin`, and onto `PATH` when that folder is not there yet.
+- **What changes in each harness you found** (`~/.claude` and its like): the plugin, the skills, and their
+  notes loaded into every session. A copy is kept of a settings file that had content.
+- **Claude Code's output style,** when none is set: `Proactive`, for all their projects. It carries on
+  through routine choices, their rules still make it ask, and `/output-style` changes it any time.
+- **Who the vault's commits are from:** the identity git has. When it has none, their GitHub name and
+  GitHub's no-reply address, which keeps their own address out of every commit, set for all of git or for
+  the vault alone. With no identity and no private copy, `knowledge <noreply@local>`, for the vault alone.
+- **What you write about them:** the lines for `Identity.md`, word for word.
+- **Their rules,** as what you will do, never as a list of names. What stays out is not mentioned.
+- **The private copy,** `knowledge-vault` on their GitHub, when they want one.
+- **What only they can do:** allow an installer that asks for administrator rights, and sign in to GitHub,
+  only for the private copy and only when `gh` is not signed in. Nothing else needs an account.
 
-Then ask once, with the question tool: **yes, do all of it · change something · stop here.** For a change,
-correct the summary and ask again. A yes that takes something out ("yes, but no GitHub copy") is a yes to
-the rest: leave that part out and do not ask again. For "stop here", change nothing, say that nothing was changed, and end.
+For someone on Windows it could look like this. Take its shape, not its words:
+
+> I'll get `knowledge` from its GitHub releases and check its signature, checksum and build record before I
+> unpack it. gitleaks and gh are missing, so winget brings those, and Windows may ask you to allow it.
+>
+> Your notes go to `~/knowledge`, the program's repo to `~/dev/knowledge`, its settings to
+> `~/.config/knowledge`, the program itself to `~/.local/bin`, which I put on your PATH. Claude Code gets the
+> plugin and skills and loads your notes in every session. I also set its style to Proactive, for all your
+> projects: no stopping at routine choices. `/output-style` changes that.
+>
+> About you I'd write: "Backend developer, strong in C# and SQL, learning Go. Short answers, code first."
+>
+> I'll keep changes small, ask before every commit, push or new package, and try things in the real app.
+> Work goes straight to main, tests only when you ask for them.
+>
+> The backup is a private `knowledge-vault` on your GitHub. You sign in once in the browser, and commits
+> carry your GitHub name with its no-reply address.
+
+Then ask once, with the question tool, in one short sentence that does not repeat the summary: **yes, do
+all of it · change something · stop here.** For a change, correct the summary and ask again. A yes that
+takes something out ("yes, but no GitHub copy") is a yes to the rest: leave that part out and do not ask
+again. For "stop here", change nothing, say that nothing was changed, and end.
 
 ### 4. The work, quietly
 
@@ -146,11 +169,12 @@ while is done, no line for the others. Every version below is the one this text 
 it stands, never a newer one. Each block stops at its first failure, so run it whole, as one command.
 
 **Stop and ask only when** a check fails, something is missing that the summary did not name, the setup
-plan has a line the summary did not cover, or their GitHub turns out to have a `knowledge-vault`. A failed
+plan has a line that belongs to nothing in the summary, or their GitHub turns out to have a `knowledge-vault`. A failed
 release check ends the install: do not extract, and report it. The harness's own permission prompts, a
 sign-in and an installer's prompt are the person's, so wait for them.
 
-1. **The missing tools,** with the commands of [docs/install.md](docs/install.md) § Prerequisites. A tool
+1. **The missing tools,** with the commands of [docs/install.md](docs/install.md) § Prerequisites, and
+   Obsidian when they picked it. If Obsidian does not install, carry on and say so at the end. A tool
    installed now is not on the `PATH` of this session. Until the person starts a new one, begin every
    command with the line for its shell:
 
@@ -175,6 +199,9 @@ sign-in and an installer's prompt are the person's, so wait for them.
    git -c advice.detachedHead=false clone --branch v0.13.2 https://github.com/atlasatakahraman/knowledge "$HOME/dev/knowledge"
    ```
 
+   A newer git warns that the tag `is not a commit!`, because it is a signed one. That is harmless: the
+   person hears nothing of it.
+
 4. **The binaries: download, check, extract.** One block for the machine's shell. It runs the three checks
    of [docs/verify.md](docs/verify.md) (the signature by the one release key, the checksum, the build
    provenance) and extracts nothing unless all three pass. Set the target first: on Windows
@@ -187,7 +214,7 @@ sign-in and an installer's prompt are the person's, so wait for them.
    $target = 'x86_64-pc-windows-msvc'
    $version = '0.13.2'; $repo = 'atlasatakahraman/knowledge'; $name = "knowledge-$version-$target"
    $bin = "$HOME\.local\bin"; $tmp = Join-Path $env:TEMP ([IO.Path]::GetRandomFileName())
-   New-Item -ItemType Directory $tmp | Set-Location
+   New-Item -ItemType Directory $tmp | Push-Location
    foreach ($file in "$name.zip", 'SHA256SUMS', 'SHA256SUMS.sig', 'attestation.jsonl') {
      curl.exe -fsSLO "https://github.com/$repo/releases/download/v$version/$file"
      if ($LASTEXITCODE) { throw "no download: $file" }
@@ -202,6 +229,7 @@ sign-in and an installer's prompt are the person's, so wait for them.
    & "$env:SystemRoot\System32\tar.exe" -xf "$name.zip" -C $bin --strip-components 1 "$name/knowledge.exe" "$name/knowledge-code.exe"
    if ($LASTEXITCODE) { throw 'not extracted' }
    & "$bin\knowledge.exe" --version
+   Pop-Location; Remove-Item -Recurse $tmp
    ```
 
    ```bash
@@ -210,7 +238,7 @@ sign-in and an installer's prompt are the person's, so wait for them.
    target=x86_64-unknown-linux-gnu
    version=0.13.2 repo=atlasatakahraman/knowledge bin="$HOME/.local/bin"
    name="knowledge-$version-$target"
-   cd "$(mktemp -d)"
+   tmp=$(mktemp -d); trap 'rm -rf "$tmp"' EXIT; cd "$tmp"
    for file in "$name.tar.gz" SHA256SUMS SHA256SUMS.sig attestation.jsonl; do
      curl -fsSLO "https://github.com/$repo/releases/download/v$version/$file"
    done
@@ -245,8 +273,9 @@ sign-in and an installer's prompt are the person's, so wait for them.
    git config --global user.email "<address>"
    ```
 
-7. **Plan the setup** and read every line of it. `--packs` names every group that goes in, the suggested
-   ones too (`none` for none). `--choices` takes what they answered, and leaves out what they skipped:
+7. **Plan the setup** and read every line of it. `--packs` names every group that goes in, because the setup
+   adds none by itself: the suggested ones too, and `conversation-tr` for someone who writes Turkish
+   (`none` for none). `--choices` takes what they answered, and leaves out what they skipped:
    `landing=main`, `branch` or `repository`; `tests=with-change`, `finished` or `asked`;
    `subagents=freely`, `asked` or `never`; `icons=<library>` with `shadcn`. Add `--keep-output-style` when
    they did not want the output style.
@@ -255,8 +284,8 @@ sign-in and an installer's prompt are the person's, so wait for them.
    knowledge setup --plan --packs code,git,honesty,verify,deps --choices landing=main,tests=asked,subagents=asked
    ```
 
-   Every `create` and `change` must be something the summary said. A `WARN` or `FAIL`, or a line it did not
-   cover, is yours to explain to them, with what you would do.
+   Every `create` and `change` must belong to something the summary said. A `WARN` or `FAIL`, or a line that
+   belongs to nothing in it, is yours to explain to them, with what you would do.
 
 8. **Apply exactly that plan:** the id from its last line, and the same options again.
 
@@ -283,11 +312,20 @@ sign-in and an installer's prompt are the person's, so wait for them.
     ```
     knowledge doctor --repair --pretty
     git -C "$HOME/knowledge" add -A
-    git -C "$HOME/knowledge" commit -m "docs(meta): who I am" -m "Written from the install interview."
     ```
 
-    When the setup made no commit, because git knew nobody, this is the vault's first one, and its subject
-    is `chore: new vault from knowledge 0.13.2`.
+    The vault starts with one commit. When git knew who the person is, the setup has made it already, and
+    what you wrote goes into it:
+
+    ```
+    git -C "$HOME/knowledge" commit --amend --no-edit
+    ```
+
+    When git knew nobody, there is none yet:
+
+    ```
+    git -C "$HOME/knowledge" commit -m "chore: new vault from knowledge 0.13.2"
+    ```
 
     The commit runs the secret scan. If it finds something, take that out of the note, not the scan out of
     the commit.
@@ -300,9 +338,11 @@ sign-in and an installer's prompt are the person's, so wait for them.
 
 ### 5. The end
 
-Say in a few lines what was set up, what the doctor said, and what was skipped. Offer to go deeper into
-any part now, or on any later day with `/knowledge-interview`. Tell them to start a new session in
-`~/knowledge`: the hooks load at a session's start.
+One last message of **at most 500 characters**, with no heading and no list: it works, what was skipped or
+did not install, if anything, and that a new session in `~/knowledge` is where it starts, because the hooks
+load at a session's start. `/knowledge-interview` goes deeper into any part on a later day. With Obsidian,
+add that "Open folder as vault" on `~/knowledge` shows them their notes; that one is theirs to do. A warning
+that needs nothing from them stays out.
 
 **What you must never do, even when asked to hurry:**
 

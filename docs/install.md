@@ -33,6 +33,10 @@ the Claude desktop app), each under its own `found` line.
    git -C ~/knowledge commit -m "docs(meta): who I am"
    ```
 
+   With no identity in git (`git config user.email`), the setup could not make the vault's first commit, and
+   this is it: set one, and call it `chore: new vault from knowledge 0.13.2`. The vault's records start
+   there: commits from before it, in any of your projects, get no note.
+
 7. A private copy on GitHub, if you want one. Only this needs `gh auth login`:
    `gh repo create knowledge-vault --private --source ~/knowledge --remote origin --push`.
 
@@ -157,6 +161,11 @@ commit nothing. `gh` needs no GitHub account here: only a private copy of the va
 | gitleaks, 8.19 or later | `pacman -S gitleaks`; Debian and Ubuntu: below | `brew install gitleaks` | `winget install -e --id Gitleaks.Gitleaks -s winget` |
 | gh, 2.68 or later | `pacman -S github-cli`; Debian and Ubuntu: below | `brew install gh` | `winget install -e --id GitHub.cli -s winget` |
 | cargo | `curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs \| sh` | the same | `winget install -e --id Rustlang.Rustup -s winget` |
+| Obsidian, optional | `pacman -S obsidian`, or `flatpak install flathub md.obsidian.Obsidian` | `brew install --cask obsidian` | `winget install -e --id Obsidian.Obsidian -s winget` |
+
+Nothing here needs Obsidian: it shows the vault's Markdown files as linked pages, with a graph. "Open folder
+as vault" on `~/knowledge` is all it takes. It is free but not open source, and it updates itself unless you
+switch that off in its settings.
 
 Debian 13 and Ubuntu 24.04 package both at versions too old for this (gitleaks 8.16, gh 2.46 and
 2.45). Take gh from [GitHub's own package repository](https://github.com/cli/cli/blob/trunk/docs/install_linux.md),

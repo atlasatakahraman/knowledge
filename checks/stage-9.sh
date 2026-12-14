@@ -243,6 +243,11 @@ for o in $(grep -E '^ *knowledge setup ' "$ROOT/AGENTS.md" | grep -oE -- '--[a-z
 done
 check "and only options setup knows" '[ -z "$odd" ]'
 [ -z "$odd" ] || printf '      %s\n' $odd
+# The setup adds no group by itself, so the step that names them has to name the one nobody is asked about.
+check "the step that plans the setup names conversation-tr" \
+  'sed -n "/^### 4\. /,/^### 5\. /p" "$ROOT/AGENTS.md" | grep -q "conversation-tr"'
+example=$(tr -d '\r' < "$ROOT/AGENTS.md" | sed -n 's/^> \{0,1\}//p' | wc -c)
+check "the example summary keeps the summary's own limit" '[ "$example" -gt 500 ] && [ "$example" -le 1200 ]'
 check "update --apply is refused with the reason" \
   '! k update --apply x > "$TMP/ua.txt" 2>&1 && grep -q "not built" "$TMP/ua.txt"'
 unset KNOWLEDGE_HOME
