@@ -136,7 +136,8 @@ re-query. Nothing blocks `WebFetch`: this rule is what keeps it out.
 
 - **Questions go through the harness's question tool, never as plain text in a message.** In
   Claude Code that is AskUserQuestion: interviews, brainstorms, approvals, every choice, up to four
-  per call, recommendation first. When the tool is missing, say which one and why before falling
+  per call, recommendation first. What I say yes to stands in the question itself: a message sent
+  right before it can be cut short. When the tool is missing, say which one and why before falling
   back.
 - **Never skip the interview, the brainstorm or the questions.** Creative work and anything built
   on a reference I named start with questions: recon first, then the questions, then the work. An
