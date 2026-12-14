@@ -248,6 +248,12 @@ check "the step that plans the setup names conversation-tr" \
   'sed -n "/^### 4\. /,/^### 5\. /p" "$ROOT/AGENTS.md" | grep -q "conversation-tr"'
 example=$(tr -d '\r' < "$ROOT/AGENTS.md" | sed -n 's/^> \{0,1\}//p' | wc -c)
 check "the example summary keeps the summary's own limit" '[ "$example" -gt 500 ] && [ "$example" -le 1200 ]'
+# A text sent right before a question was cut to one line, and a person said yes to a summary that never
+# showed (2026-12-14). It is the question now, and a question shows Markdown as it is typed.
+check "the summary is the question itself, its example plain text that ends in the question" \
+  'printf "%s" "$flat" | grep -q "The summary is the text of the question itself" && tr -d "\r" < "$ROOT/AGENTS.md" | sed -n "s/^> //p" | tail -n 1 | grep -qx "Shall I do all of this?" && ! grep "^>" "$ROOT/AGENTS.md" | grep -q "[\`*]"'
+check "both skills put the diff into the question that asks" \
+  'grep -q "It stands in the question itself" "$ROOT/skills/knowledge-interview/SKILL.md" && grep -q "question that asks for it holds the edit as one diff" "$ROOT/skills/knowledge/SKILL.md"'
 check "update --apply is refused with the reason" \
   '! k update --apply x > "$TMP/ua.txt" 2>&1 && grep -q "not built" "$TMP/ua.txt"'
 unset KNOWLEDGE_HOME

@@ -54,8 +54,9 @@ Never ask for a password, a key, an address, or anything about another person.
 ## 4. One diff, one yes
 
 Show everything that would change as one diff, the old line and the new one, in their words, with no line
-they did not say or agree to. **It stands in the question itself, or in a message you send right before it.**
-A yes to "the lines above" with no lines above is a yes to something they never saw. What goes into it:
+they did not say or agree to. **It stands in the question itself,** as plain text: the harness may cut a
+message sent right before a question down to one line, and then they say yes to something they never saw.
+Without a question tool, it is a message that ends your turn. What goes into it:
 
 - **`Identity.md`:** the lines, each in place of its `FILL:` comment. A skipped one keeps its comment.
 - **A rule group or a choice:** the text it adds, read from `packs/<group>.md` or `packs/choices.json` under

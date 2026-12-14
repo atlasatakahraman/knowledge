@@ -50,8 +50,9 @@ If the kind is ambiguous, ask — do not guess between `docs` and `repo`.
 
 ## A new or changed Hard-Rule
 
-`00-Meta/Hard-Rules.md`, `Identity.md` and `rules.lock` change only on the owner's yes: show the
-edit as one diff first. After it, `knowledge rules lock` re-stamps the lock. Then, when the rule
+`00-Meta/Hard-Rules.md`, `Identity.md` and `rules.lock` change only on the owner's yes: the
+question that asks for it holds the edit as one diff, since a message sent right before a question can
+be cut short. After it, `knowledge rules lock` re-stamps the lock. Then, when the rule
 names something a machine can see (a command, a path an edit or a shell writer touches, an MCP
 tool, a file name a commit stages), propose the guard that enforces it: the
 `knowledge rules guard add --rule <id> --action ask|deny --reason "…" --words "…" | --paths … |

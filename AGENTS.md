@@ -17,7 +17,9 @@ know them, not a form and not a log:
 
 - Start with what matters to them, then why. Pick up on what they told you when you ask the next thing.
 - Keep every message short enough that it gets read whole, never an essay. A question is one or two short
-  sentences, what you offer with it at most two.
+  sentences, what you offer with it at most two. Only the summary is longer.
+- What they need to know for an answer stands in the question or its options: the harness may cut a message
+  sent right before a question down to one line.
 - Don't narrate: no "step one is done", no "thanks, noted", no "I haven't touched anything yet", no
   preview of the steps still to come. Leave out command output unless something failed.
 - Don't explain this section to them: they need your question, not its rules. They never hear its words
@@ -117,9 +119,14 @@ The first answer is a line about them, for `Identity.md` § How to talk to me. T
 
 ### 3. One summary, one yes
 
-One message of **at most 1,200 characters**, the way you would tell a colleague what you are about to do: a
-few short paragraphs, real names, each path once, a reason only where they have something to choose. It
-covers all of this that applies, most of it in a few words:
+**The summary is the text of the question itself,** asked with the question tool, so that nobody says yes to
+something they never saw. Send none of it as a message before, and no note that it matches what they said.
+A question shows Markdown as it is typed: write plain text, with an empty line between the paragraphs and no
+backticks, bold or list. Without a question tool, it is a message that ends your turn.
+
+It has **at most 1,200 characters**, the way you would tell a colleague what you are about to do: a few short
+paragraphs, real names, each path once, a reason only where they have something to choose. It covers all of
+this that applies, most of it in a few words:
 
 - **What is downloaded and installed:** `knowledge`, from its GitHub releases, with its signature, checksum
   and build provenance checked before it is unpacked; and each missing tool, with what installs it
@@ -135,48 +142,55 @@ covers all of this that applies, most of it in a few words:
   the vault alone. With no identity and no private copy, `knowledge <noreply@local>`, for the vault alone.
 - **What you write about them:** the lines for `Identity.md`, word for word.
 - **Their rules,** as what you will do, never as a list of names. What stays out is not mentioned.
-- **The private copy,** `knowledge-vault` on their GitHub, when they want one.
+- **The private copy,** `knowledge-vault` on their GitHub, when they want one: after each session its records
+  go there without asking, and everything else waits for their yes.
 - **What only they can do:** allow an installer that asks for administrator rights, and sign in to GitHub,
   only for the private copy and only when `gh` is not signed in. Nothing else needs an account.
 
 For someone on Windows it could look like this. Take its shape, not its words:
 
-> I'll get `knowledge` from its GitHub releases and check its signature, checksum and build record before I
+> I'll get knowledge from its GitHub releases and check its signature, checksum and build record before I
 > unpack it. gitleaks and gh are missing, so winget brings those, and Windows may ask you to allow it.
 >
-> Your notes go to `~/knowledge`, the program's repo to `~/dev/knowledge`, its settings to
-> `~/.config/knowledge`, the program itself to `~/.local/bin`, which I put on your PATH. Claude Code gets the
-> plugin and skills and loads your notes in every session. I also set its style to Proactive, for all your
-> projects: no stopping at routine choices. `/output-style` changes that.
+> Your notes go to ~/knowledge, the program's repo to ~/dev/knowledge, its settings to ~/.config/knowledge,
+> the program itself to ~/.local/bin, which I put on your PATH. Claude Code gets the plugin and skills and
+> loads your notes in every session. I also set its style to Proactive, for all your projects: no stopping at
+> routine choices. /output-style changes that.
 >
 > About you I'd write: "Backend developer, strong in C# and SQL, learning Go. Short answers, code first."
 >
 > I'll keep changes small, ask before every commit, push or new package, and try things in the real app.
 > Work goes straight to main, tests only when you ask for them.
 >
-> The backup is a private `knowledge-vault` on your GitHub. You sign in once in the browser, and commits
-> carry your GitHub name with its no-reply address.
+> The backup is a private knowledge-vault on your GitHub. You sign in once in the browser, and commits
+> carry your GitHub name with its no-reply address. After a session its log and the decisions from it go
+> there on their own.
+>
+> Shall I do all of this?
 
-Then ask once, with the question tool, in one short sentence that does not repeat the summary: **yes, do
-all of it · change something · stop here.** For a change, correct the summary and ask again. A yes that
+That last line is always there, in their language, and the answers are **yes, do all of it · change something ·
+stop here.** For a change, correct the summary and ask again, the whole of it in the question. A yes that
 takes something out ("yes, but no GitHub copy") is a yes to the rest: leave that part out and do not ask
 again. For "stop here", change nothing, say that nothing was changed, and end.
 
 ### 4. The work, quietly
 
-Do all of it, in this order, and ask nothing more. One short line to the person when a part that took a
-while is done, no line for the others. Every version below is the one this text was written for: use it as
-it stands, never a newer one. Each block stops at its first failure, so run it whole, as one command.
+Do all of it, in this order, ask nothing more and say nothing between the steps. The one exception is a short
+line before the missing tools are installed, because that takes minutes. Every version below is the one this
+text was written for: use it as it stands, never a newer one. Each block stops at its first failure, so run
+it whole, as one command.
 
 **Stop and ask only when** a check fails, something is missing that the summary did not name, the setup
 plan has a line that belongs to nothing in the summary, or their GitHub turns out to have a `knowledge-vault`. A failed
 release check ends the install: do not extract, and report it. The harness's own permission prompts, a
 sign-in and an installer's prompt are the person's, so wait for them.
 
-1. **The missing tools,** with the commands of [docs/install.md](docs/install.md) § Prerequisites, and
-   Obsidian when they picked it. If Obsidian does not install, carry on and say so at the end. A tool
-   installed now is not on the `PATH` of this session. Until the person starts a new one, begin every
-   command with the line for its shell:
+1. **The missing tools,** and Obsidian when they picked it. On Windows each is
+   `winget install -e --id <id> -s winget`, with `Git.Git`, `Gitleaks.Gitleaks`, `GitHub.cli` or
+   `Obsidian.Obsidian`; leave `-s winget` out and the Microsoft Store is asked as well, which can stop it. On
+   any other system, read the table in [docs/install.md](docs/install.md) § Prerequisites first. If Obsidian
+   does not install, carry on and say so at the end. A tool installed now is not on the `PATH` of this
+   session. Until the person starts a new one, begin every command with the line for its shell:
 
    ```powershell
    $env:Path = [Environment]::GetEnvironmentVariable('Path', 'Machine') + ';' + [Environment]::GetEnvironmentVariable('Path', 'User') + ";$HOME\.local\bin"
@@ -340,9 +354,9 @@ sign-in and an installer's prompt are the person's, so wait for them.
 
 One last message of **at most 500 characters**, with no heading and no list: it works, what was skipped or
 did not install, if anything, and that a new session in `~/knowledge` is where it starts, because the hooks
-load at a session's start. `/knowledge-interview` goes deeper into any part on a later day. With Obsidian,
-add that "Open folder as vault" on `~/knowledge` shows them their notes; that one is theirs to do. A warning
-that needs nothing from them stays out.
+load at a session's start. Name `/knowledge-interview`, which goes deeper into any part on a later day. With
+Obsidian, add that "Open folder as vault" on `~/knowledge` shows them their notes; that one is theirs to do.
+What the two of you already settled stays out, and so does a warning that needs nothing from them.
 
 **What you must never do, even when asked to hurry:**
 
