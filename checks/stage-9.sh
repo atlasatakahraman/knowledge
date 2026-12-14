@@ -339,6 +339,11 @@ check "--backfill still takes the older ones" '[ "$(notes HEAD~1)" = 1 ] && [ "$
 asked() { printf '{"type":"user","uuid":"%s","timestamp":"%s","message":{"role":"user","content":[]},"toolUseResult":{"questions":[{"question":"%s?","options":[{"label":"yes"}]}],"answers":{"%s?":"yes"}}}\n' "$1" "$2" "$1" "$1"; }
 { asked during-install 2020-01-01T00:00:00.000Z; asked after-install 2099-01-01T00:00:00.000Z; } > "$TMP/asked.jsonl"
 printf '#!/bin/sh\nexit 1\n' > "$TMP/noclaude/claude"; chmod +x "$TMP/noclaude/claude" # no flush reaches the real one
+# The session that installs git has none on its PATH: the vault's birth is unknown to it, and it saved all
+# nine answers of an install (2026-12-14). No `k` here, whose timeout is on the PATH left out.
+PATH="$TMP/noclaude" "$BIN" flush no-git "$(native "$TMP")" --transcript "$(native "$TMP/asked.jsonl")" > /dev/null 2>&1
+check "with no git on PATH no answer is filed, since none can be dated against the vault" \
+  '! grep -qs "install" "$B/50-Ops/decisions.jsonl"'
 PATH="$TMP/noclaude:$PATH" k flush birth-check "$(native "$TMP")" --transcript "$(native "$TMP/asked.jsonl")" > /dev/null 2>&1
 check "an answer given during the install is no decision, one given later is" \
   'grep -q "after-install" "$B/50-Ops/decisions.jsonl" && ! grep -q "during-install" "$B/50-Ops/decisions.jsonl"'

@@ -238,13 +238,10 @@ fn export(argv: &[String], sid: &str) -> Option<PathBuf> {
 
 /// Real conversation turns (`user: …`, `assistant: …`), and every AskUserQuestion answer as a
 /// tier-2 ledger entry. An answer from before the vault was `born` is left out: the install's own
-/// questions are in Identity and the rules already, and no decision to file (2026-12-14).
-fn turns_of(
-    path: &Path,
-    sid: &str,
-    t9r: &dyn crate::harness::Translator,
-    born: Option<i64>,
-) -> Turns {
+/// questions are in Identity and the rules already, and no decision to file (2026-12-14). So are all
+/// of them while the birth is unknown (no commit, or no git on this session's PATH, as in the one
+/// that just installed git): the session's next flush reads the whole transcript again.
+fn turns_of(path: &Path, sid: &str, t9r: &dyn crate::harness::Translator, born: i64) -> Turns {
     let mut t = Turns {
         turns: Vec::new(),
         times: Vec::new(),
@@ -260,7 +257,7 @@ fn turns_of(
         let before = o["timestamp"]
             .as_str()
             .and_then(state::parse_ms)
-            .is_some_and(|at| born.is_some_and(|b| at < b));
+            .is_some_and(|at| at < born);
         if r["answers"].is_object()
             && !before
             && let Some(qs) = r["questions"].as_array()
@@ -463,7 +460,10 @@ fn flush(cfg: &Config, args: &Args, sid: &str, cwd: &str, dry: bool) {
         .or_else(|| export(&adapter.export, sid));
     let t = tp
         .as_deref()
-        .map(|p| turns_of(p, sid, t9r, crate::recorder::born(cfg)))
+        .map(|p| {
+            let born = crate::recorder::born(cfg).unwrap_or(i64::MAX);
+            turns_of(p, sid, t9r, born)
+        })
         .unwrap_or(Turns {
             turns: Vec::new(),
             times: Vec::new(),
