@@ -53,7 +53,9 @@ Never ask for a password, a key, an address, or anything about another person.
 
 ## 4. One diff, one yes
 
-Show everything that would change as one diff, in their words, with no line they did not say or agree to:
+Show everything that would change as one diff, the old line and the new one, in their words, with no line
+they did not say or agree to. **It stands in the question itself, or in a message you send right before it.**
+A yes to "the lines above" with no lines above is a yes to something they never saw. What goes into it:
 
 - **`Identity.md`:** the lines, each in place of its `FILL:` comment. A skipped one keeps its comment.
 - **A rule group or a choice:** the text it adds, read from `packs/<group>.md` or `packs/choices.json` under
@@ -79,4 +81,4 @@ knowledge doctor --repair --pretty
 A FAIL is fixed now or said plainly. Then commit the changed files by name, the way their rules say;
 the yes to the diff covers this commit and no push. Set `updated:` in each note you changed.
 
-End with what is different from the next session on, and name one subject that is left, if any.
+End in three or four lines: what is different from the next session on, and one subject that is left, if any.
