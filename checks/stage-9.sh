@@ -21,7 +21,8 @@ native() { if command -v cygpath >/dev/null 2>&1; then cygpath -m "$1"; else pri
 TMP=$(mktemp -d)
 export HOME="$TMP/user" USERPROFILE="$TMP/user" KNOWLEDGE_BIN="$BIN" TMPDIR="$TMP" TMP TEMP="$TMP" # failures land in temp
 unset KNOWLEDGE_CONFIG XDG_CONFIG_HOME CLAUDE_CONFIG_DIR CLAUDE_INVOKED_BY
-k() { timeout 120 "$BIN" "$@"; }
+LIMIT="timeout 120"; command -v timeout > /dev/null || LIMIT="" # macOS has none
+k() { $LIMIT "$BIN" "$@"; }
 # The doctor's checks that read the vault, not this machine's transcripts or harnesses.
 VAULT_CHECKS=vault-index,retrieval,frontmatter,links,pointers,reach,commits,priming,priming-size,rules,portable
 doctor_ok() { k doctor --json --only "$VAULT_CHECKS" > "$TMP/doctor.json" 2>&1; }
@@ -258,6 +259,7 @@ printf 'mine, uncommitted\n' >> "$P.vault/00-Meta/Identity.md"
 out=$(k hook session --harness claude < /dev/null 2>&1)
 check "a change elsewhere: the pull runs, the uncommitted edit stays" \
   'grep -q "from the other boot" "$P.vault/00-Meta/Conventions.md" && grep -q "mine, uncommitted" "$P.vault/00-Meta/Identity.md" && ! printf "%s" "$out" | grep -q "PULL skipped"'
+if command -v gitleaks > /dev/null; then
 upstream 00-Meta/Identity.md 'the other boot edits it too'
 # The records sync commits this session's records first, so the overlap meets its rebase path too:
 # an autostash there popped back into conflict markers before the path check (2026-11-25).
@@ -266,6 +268,9 @@ check "a change to the same file: skipped and said, under a translated git too" 
   'printf "%s" "$out" | grep -q "VAULT PULL skipped: incoming commits touch files with uncommitted changes"'
 check "and nothing merged: origin's commit stays out, the edit is whole, no stash, no records failure" \
   '! pg "$P.vault" merge-base --is-ancestor origin/main HEAD && grep -q "mine, uncommitted" "$P.vault/00-Meta/Identity.md" && ! grep -q "^<<<<<<<" "$P.vault/00-Meta/Identity.md" && [ -z "$(pg "$P.vault" stash list)" ] && ! printf "%s" "$out" | grep -q "RECORDS FAILING"'
+else
+  echo "SKIP  a change to the same file: the records sync commits nothing without gitleaks"
+fi
 
 rm -rf "$TMP"
 echo
