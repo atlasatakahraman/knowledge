@@ -6,6 +6,11 @@
       "enabled": true
     },
     {
+      "id": "conversation",
+      "section": "Conversation",
+      "enabled": true
+    },
+    {
       "id": "tooling",
       "section": "Tooling",
       "enabled": true
@@ -65,7 +70,77 @@
         "P",
         "R"
       ],
-      "hash": "497d9bb58cec4caf"
+      "hash": "8509c1ef04d159e6"
+    },
+    {
+      "id": "conversation.preamble",
+      "pack": "conversation",
+      "kind": "preamble",
+      "enforce": [
+        "P",
+        "R"
+      ],
+      "hash": "5b905dc2da98bf72"
+    },
+    {
+      "id": "answer-in-the-language-i-wrote-my-last-message-i",
+      "pack": "conversation",
+      "kind": "agent",
+      "enforce": [
+        "P",
+        "R"
+      ],
+      "hash": "097ec8c03810e3d0"
+    },
+    {
+      "id": "talk-like-a-colleague-who-knows-the-work-not-lik",
+      "pack": "conversation",
+      "kind": "agent",
+      "enforce": [
+        "P",
+        "R"
+      ],
+      "hash": "9696ffded6ae363c"
+    },
+    {
+      "id": "don-t-narrate-yourself",
+      "pack": "conversation",
+      "kind": "agent",
+      "enforce": [
+        "P",
+        "R"
+      ],
+      "hash": "0a2fb3970ee47d3a"
+    },
+    {
+      "id": "answer-what-i-said",
+      "pack": "conversation",
+      "kind": "agent",
+      "enforce": [
+        "P",
+        "R"
+      ],
+      "hash": "6efa754e0e0b8770"
+    },
+    {
+      "id": "end-where-the-thought-ends",
+      "pack": "conversation",
+      "kind": "agent",
+      "enforce": [
+        "P",
+        "R"
+      ],
+      "hash": "3d93d5a62b03f14d"
+    },
+    {
+      "id": "write-that-language-the-way-someone-who-grew-up",
+      "pack": "conversation",
+      "kind": "agent",
+      "enforce": [
+        "P",
+        "R"
+      ],
+      "hash": "cf831a32a357b2a4"
     },
     {
       "id": "tooling.preamble",
@@ -75,7 +150,7 @@
         "P",
         "R"
       ],
-      "hash": "4660178a4dd27550"
+      "hash": "927adfdf03a601f8"
     },
     {
       "id": "if-knowledge-has-an-equivalent-use-it",
@@ -85,7 +160,7 @@
         "P",
         "R"
       ],
-      "hash": "624ff9dfe9f1bd04"
+      "hash": "b15bfb0fcc06300f"
     },
     {
       "id": "no-default-tool-without-a-reason-that-can-be-nam",
@@ -96,6 +171,16 @@
         "R"
       ],
       "hash": "e2bfeb32ed476962"
+    },
+    {
+      "id": "bash-is-the-agent-s-shell-where-the-harness-has",
+      "pack": "tooling",
+      "kind": "agent",
+      "enforce": [
+        "P",
+        "R"
+      ],
+      "hash": "7cc900f16389f672"
     },
     {
       "id": "all-file-writes-use-native-write-edit",
@@ -116,6 +201,16 @@
         "R"
       ],
       "hash": "66face0bea162091"
+    },
+    {
+      "id": "a-library-s-docs-are-read-before-its-code-is-wri",
+      "pack": "tooling",
+      "kind": "agent",
+      "enforce": [
+        "P",
+        "R"
+      ],
+      "hash": "0ef70bb882bb91ef"
     },
     {
       "id": "retrieval-health-zero-tokens",
@@ -237,7 +332,7 @@
         "R",
         "G"
       ],
-      "hash": "9e8c8451ef437b1f"
+      "hash": "5c4482991f36d70a"
     },
     {
       "id": "commit-by-area-each-commit-building-on-its-own-t",
@@ -259,16 +354,6 @@
         "C"
       ],
       "hash": "0bdf1f1007161846"
-    },
-    {
-      "id": "session-records-are-committed-through-knowledge",
-      "pack": "git",
-      "kind": "agent",
-      "enforce": [
-        "P",
-        "R"
-      ],
-      "hash": "5a4100b0edb522ce"
     },
     {
       "id": "questions-and-reports.preamble",
@@ -298,7 +383,7 @@
         "P",
         "R"
       ],
-      "hash": "94ccf7404111d8a6"
+      "hash": "273ba170fbd5c220"
     },
     {
       "id": "ask-open-questions-immediately-once-with-a-concr",
@@ -319,6 +404,36 @@
         "R"
       ],
       "hash": "1fc753361b2b4c60"
+    },
+    {
+      "id": "a-choice-comes-with-its-comparison",
+      "pack": "honesty",
+      "kind": "agent",
+      "enforce": [
+        "P",
+        "R"
+      ],
+      "hash": "5507cbc7d20053fd"
+    },
+    {
+      "id": "show-before-deciding",
+      "pack": "honesty",
+      "kind": "agent",
+      "enforce": [
+        "P",
+        "R"
+      ],
+      "hash": "b4e42b54d82fa89b"
+    },
+    {
+      "id": "a-switch-in-a-preview-is-not-a-request-for-what",
+      "pack": "honesty",
+      "kind": "agent",
+      "enforce": [
+        "P",
+        "R"
+      ],
+      "hash": "5228f09b4326f705"
     },
     {
       "id": "ask-before-a-fix-that-would-reverse-an-earlier-d",
@@ -391,6 +506,16 @@
       "hash": "23f0fdb7217bf723"
     },
     {
+      "id": "a-fact-nobody-confirmed-is-marked-placeholder",
+      "pack": "verify",
+      "kind": "agent",
+      "enforce": [
+        "P",
+        "R"
+      ],
+      "hash": "46c2cacf3433edf4"
+    },
+    {
       "id": "comparing-configs-across-platforms-check-file-co",
       "pack": "verify",
       "kind": "agent",
@@ -457,9 +582,10 @@
       "kind": "agent",
       "enforce": [
         "P",
-        "R"
+        "R",
+        "G"
       ],
-      "hash": "e99f93fafb574715"
+      "hash": "200f7572835b5d71"
     },
     {
       "id": "inspecting-sensitive-system-files-disk-images-gu",
@@ -535,6 +661,16 @@
       "hash": "777f7157b37e3e2b"
     },
     {
+      "id": "session-records-are-committed-through-knowledge",
+      "pack": "knowledge",
+      "kind": "agent",
+      "enforce": [
+        "P",
+        "R"
+      ],
+      "hash": "5a4100b0edb522ce"
+    },
+    {
       "id": "retrieval-runs-in-tiers-in-order",
       "pack": "knowledge",
       "kind": "agent",
@@ -552,7 +688,58 @@
         "P",
         "R"
       ],
-      "hash": "ec6512e1c87f657f"
+      "hash": "7ae412c60a5bd969"
+    },
+    {
+      "id": "never-add-a-dependency-without-asking-first",
+      "pack": "deps",
+      "kind": "agent",
+      "enforce": [
+        "P",
+        "R",
+        "G"
+      ],
+      "hash": "0bd54571d3b8958d"
+    },
+    {
+      "id": "a-dependency-is-proposed-in-a-question-that-carr",
+      "pack": "deps",
+      "kind": "agent",
+      "enforce": [
+        "P",
+        "R"
+      ],
+      "hash": "ad63cd4a54387740"
+    },
+    {
+      "id": "check-the-licence-before-use-against-this-projec",
+      "pack": "deps",
+      "kind": "agent",
+      "enforce": [
+        "P",
+        "R"
+      ],
+      "hash": "fe6b9eb1aa283ae1"
+    },
+    {
+      "id": "fonts-icons-and-images-have-licences-too",
+      "pack": "deps",
+      "kind": "agent",
+      "enforce": [
+        "P",
+        "R"
+      ],
+      "hash": "6a0656aa0ac75b02"
+    },
+    {
+      "id": "a-risky-upgrade-is-planned-with-stop-points-then",
+      "pack": "deps",
+      "kind": "agent",
+      "enforce": [
+        "P",
+        "R"
+      ],
+      "hash": "cea871cca767d923"
     },
     {
       "id": "working-preferences.preamble",
@@ -580,12 +767,17 @@
       "id": "rules-files",
       "rule": "never-move-primed-content-behind-a-link",
       "action": "ask",
-      "reason": "a rules file or the lock changes only on the owner's yes (D15)",
+      "reason": "the rules and their lock change only on the owner's yes",
       "words": [
         [
           "knowledge",
           "rules",
           "lock"
+        ],
+        [
+          "knowledge",
+          "rules",
+          "add"
         ],
         [
           "knowledge",
@@ -656,15 +848,11 @@
       "os": ""
     },
     {
-      "id": "push-destructive-git",
-      "rule": "nothing-is-committed-until-i-give-an-explicit-go",
+      "id": "discard-work",
+      "rule": "deletions-are-measured-and-shown-and-nothing-goe",
       "action": "ask",
-      "reason": "each push needs its own yes, and destructive git is the owner's call (Hard-Rules § Git)",
+      "reason": "this git command discards work: the owner picks what goes (Hard-Rules § Safety)",
       "words": [
-        [
-          "git",
-          "push"
-        ],
         [
           "git",
           "reset",
@@ -678,6 +866,122 @@
           "git",
           "branch",
           "-D"
+        ]
+      ],
+      "unless": [],
+      "paths": [],
+      "tools": [],
+      "staged": [],
+      "repo": "",
+      "branch": "",
+      "os": ""
+    },
+    {
+      "id": "push",
+      "rule": "nothing-is-committed-until-i-give-an-explicit-go",
+      "action": "ask",
+      "reason": "each push needs its own yes (Hard-Rules § Git)",
+      "words": [
+        [
+          "git",
+          "push"
+        ]
+      ],
+      "unless": [],
+      "paths": [],
+      "tools": [],
+      "staged": [],
+      "repo": "",
+      "branch": "",
+      "os": ""
+    },
+    {
+      "id": "dependency-add",
+      "rule": "never-add-a-dependency-without-asking-first",
+      "action": "ask",
+      "reason": "a new dependency waits for the owner's yes, after a compared question (Hard-Rules § Dependencies and licensing)",
+      "words": [
+        [
+          "bun",
+          "add"
+        ],
+        [
+          "bun",
+          "install",
+          "*"
+        ],
+        [
+          "bun",
+          "i",
+          "*"
+        ],
+        [
+          "pnpm",
+          "add"
+        ],
+        [
+          "pnpm",
+          "install",
+          "*"
+        ],
+        [
+          "pnpm",
+          "i",
+          "*"
+        ],
+        [
+          "yarn",
+          "add"
+        ],
+        [
+          "npm",
+          "add"
+        ],
+        [
+          "npm",
+          "install",
+          "*"
+        ],
+        [
+          "npm",
+          "i",
+          "*"
+        ],
+        [
+          "cargo",
+          "add"
+        ],
+        [
+          "dotnet",
+          "add",
+          "package"
+        ],
+        [
+          "dotnet",
+          "package",
+          "add"
+        ],
+        [
+          "pip",
+          "install",
+          "*"
+        ],
+        [
+          "pip3",
+          "install",
+          "*"
+        ],
+        [
+          "uv",
+          "add"
+        ],
+        [
+          "poetry",
+          "add"
+        ],
+        [
+          "go",
+          "get"
         ]
       ],
       "unless": [],

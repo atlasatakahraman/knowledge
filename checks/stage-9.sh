@@ -80,19 +80,17 @@ s() { k setup "$@" --vault "$(native "$T")" --dev "$(native "$TMP/tdev")" --skel
 id=$(s --plan | tail -n 1 | sed -n 's/^plan \([0-9a-f]\{16\}\)$/\1/p')
 s --apply "$id" > "$TMP/apply.txt" 2>&1
 check "setup --from-template applies" '[ -n "$id" ] && [ -f "$T/00-Meta/rules.lock" ]'
-check "it writes the template's rules and lock as they are" \
-  'cmp -s "$T/00-Meta/Hard-Rules.md" "$ROOT/template/00-Meta/Hard-Rules.md" && cmp -s "$T/00-Meta/rules.lock" "$ROOT/template/00-Meta/rules.lock"'
 k doctor --repair --pretty > /dev/null 2>&1
 check "the template vault passes the doctor's vault checks" 'doctor_ok'
 doctor_ok || sed 's/^/      /' "$TMP/doctor.json" | head -20
 packs=$(k rules list --json | tr -d ' \n')
 on() { printf '%s' "$packs" | grep -q "\"id\":\"$1\",\"section\":\"[^\"]*\",\"enabled\":true"; }
 check "the generic packs are locked and enabled" \
-  'on tooling && on code && on git && on honesty && on verify && on safety && on knowledge'
+  'on conversation && on tooling && on code && on git && on honesty && on verify && on safety && on knowledge && on deps'
 check "no owner-specific pack ships" \
   '! printf "%s" "$packs" | grep -qE "\"id\":\"(purchases|people|repos|tauri|turborepo|bun|shadcn|design)\""'
 check "the generic guards ship, and none bound to one machine or repo" \
-  'k rules list | grep -q "^3 guards: rules-files, production, push-destructive-git$"'
+  'k rules list | grep -q "^5 guards: rules-files, production, discard-work, push, dependency-add$"'
 # S9.4 defects: a hooksPath spelled otherwise for our own folder read as the checkout's own, and a
 # machine with no Claude Code session yet failed the doctor's budget check.
 git -C "$T" config core.hooksPath "$(native "$SK")/githooks/."

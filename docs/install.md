@@ -51,7 +51,8 @@ knowledge 0.13.2 setup plan: nothing is written
 
   ok      prerequisites    git · claude · gitleaks
   ok      skeleton         ~/dev/knowledge (0.13.2)
-  create  vault            ~/knowledge: new, from template/ (31 files), .skeleton.json pins 0.13.2, git init, a first commit when git knows your user.email
+  create  vault            ~/knowledge: new, from template/ (31 files), .skeleton.json pins 0.13.2, git init
+  create  rules            ~/knowledge/00-Meta/Hard-Rules.md: code, git, honesty, verify, deps beside the core; 5 guards; then a first commit when git knows your user.email
   change  core.fileMode    ~/knowledge/.git/config: false (Obsidian's mode-only rewrites would block the pull)
   change  hooksPath        ~/knowledge/.git/config: -> ~/dev/knowledge/githooks (secret scan, rules backstops)
   change  hooksPath        ~/dev/knowledge/.git/config: -> ~/dev/knowledge/githooks (secret scan, rules backstops)
@@ -74,12 +75,12 @@ knowledge 0.13.2 setup plan: nothing is written
 
 After apply:
   knowledge doctor --repair --pretty: the first index, hubs and commit notes
-  knowledge rules list --json, then knowledge rules enable <pack> for each pack you want: the rules interview
+  knowledge rules packs: the rule groups this vault has, and the ones knowledge rules add <group> adds
   fill the FILL: placeholders in ~/knowledge/00-Meta (an agent installing for you asks about each one)
   a private repo for the vault, if you want one: gh repo create knowledge-vault --private --source ~/knowledge --remote origin --push
   then start Claude Code in ~/knowledge
 
-18 change(s). Apply exactly these: knowledge setup --apply 0d28e0144f98cbbc --harness claude
+19 change(s). Apply exactly these: knowledge setup --apply 0d28e0144f98cbbc --harness claude
 plan 0d28e0144f98cbbc
 ```
 
@@ -91,6 +92,8 @@ The apply ends with `Done.`, and a second `--plan` on the same machine says `Not
 | `--dev <path>` | `config.json`'s, else `~/dev` | Where checkouts live, one folder per GitHub remote |
 | `--machine "<text>"` | empty | Free text the SessionStart banner opens with: hardware, dual-boot, dotfiles |
 | `--from-template` / `--adopt` | adopt a non-empty path, else template | A new vault from `template/`, or an existing one (it must have `00-Meta/00-MOC-Root.md`) |
+| `--packs <group>,…` | `code`, `git`, `honesty`, `verify` and `deps` | A new vault's rule groups beside the core ones, which are always in. `none`: the core alone. `knowledge rules packs` lists them all, and when each fits |
+| `--choices <question>=<answer>,…` | none | A new vault's personal choices, written as rules: `landing=main`, `branch` or `repository` · `tests=with-change`, `finished` or `asked` · `subagents=freely`, `asked` or `never` · `icons=<name>` |
 | `--signing` | off | Also this boot's commit-signing key and both clones signing ([security.md](security.md)) |
 | `--skeleton <checkout>` | the one `~/.claude/hooks` links, else the one the binary was built in | The skeleton the links point into |
 | `--harness <id>` | every harness found | One harness alone: `claude`, `codex`, `opencode`, `claude-desktop` or `generic` |
@@ -303,7 +306,8 @@ harnesses' blocks (below), and each session start restores a block that went sta
 
 ### 8. The rules lock and the guard
 
-A template vault ships `00-Meta/rules.lock` for its generic packs. For rules you write yourself,
+A new vault has `00-Meta/rules.lock` for the rule groups it was made with, and `knowledge rules add`
+keeps it level when it adds one. For rules you write yourself,
 the lock is re-stamped by you, or by your agent once the `rules-files` guard has asked you; a seed
 supplies what the text cannot (each rule's kind, enforcement points and the guards):
 
@@ -365,8 +369,8 @@ brought level by every one after.
 Then, for a new vault, fill the `<!-- FILL: … -->` placeholders in `00-Meta/Identity.md` and
 `00-Meta/Hard-Rules.md` (an agent following [AGENTS.md](../AGENTS.md) asks you about each one), and
 replace the questions in `00-Meta/retrieval-cases.json` with ones the vault must always answer.
-Then the rules interview: `knowledge rules list` shows the packs, and `knowledge rules enable
-<pack>` turns one's guards on; `knowledge rules guard add` gives a rule you write a guard of its own
+`knowledge rules packs` shows the rule groups you have and the ones `knowledge rules add <group>`
+adds later; `knowledge rules guard add` gives a rule you write a guard of its own
 ([verbs.md](verbs.md)). Last, if you want the vault on a second machine, a private repo:
 `gh repo create knowledge-vault --private --source <vault> --remote origin --push`.
 

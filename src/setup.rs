@@ -20,7 +20,7 @@
 use crate::config::{self, Config};
 use crate::instructions::{self, Form};
 use crate::state::{self, J, which};
-use crate::{Args, Fault, compile, emit, session};
+use crate::{Args, Fault, compile, emit, packs, rules, session};
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::time::Duration;
@@ -28,6 +28,7 @@ use std::time::Duration;
 const USAGE: &str = "usage:
   knowledge setup --plan [--vault <path>] [--dev <path>] [--machine <text>] [--from-template | --adopt]
                          [--signing] [--skeleton <checkout>]       (Claude Code and every harness found)
+                         a new vault: [--packs <group>,...|none] [--choices <question>=<answer>,...]
   knowledge setup --apply <id> [the same options]
   knowledge setup --remove --plan | --remove --apply <id>
   knowledge setup --harness claude [the options above]               (Claude Code alone)
@@ -45,6 +46,13 @@ enum Act {
         from: PathBuf,
         vault: PathBuf,
         version: String,
+    },
+    /// A new vault's first commit, after its rules are in. An identity is the user's to set;
+    /// without one the vault stays uncommitted, as the plan says.
+    FirstCommit {
+        vault: PathBuf,
+        version: String,
+        rules: String,
     },
     Write {
         path: PathBuf,
@@ -726,7 +734,7 @@ fn plan_setup(args: &Args) -> Plan {
         let mut n = 0;
         count(&root.join("template"), &mut n);
         let detail = format!(
-            "{}: new, from template/ ({n} files), .skeleton.json pins {version}, git init, a first commit when git knows your user.email",
+            "{}: new, from template/ ({n} files), .skeleton.json pins {version}, git init",
             fwd(&vault)
         );
         let seen = if vault.exists() { "empty" } else { "absent" };
@@ -741,8 +749,12 @@ fn plan_setup(args: &Args) -> Plan {
                 version: version.clone(),
             }],
         );
+        new_rules(&mut p, args, &vault, &existing, version.clone());
     } else {
         p.say("ok", "vault", format!("{} (adopted)", fwd(&vault)));
+        if args.has("packs") || args.has("choices") {
+            p.say("FAIL", "rules", "--packs and --choices are for a new vault. This one has its rules: knowledge rules add <group> adds to them");
+        }
         // The pin is the vault's to commit, so an adopted vault without one is told, not written
         // to: two machines each writing it untracked would block each other's pull.
         match session::json_version(&vault.join(".skeleton.json")) {
@@ -1154,7 +1166,7 @@ fn plan_setup(args: &Args) -> Plan {
 
     p.next
         .push("knowledge doctor --repair --pretty: the first index, hubs and commit notes".into());
-    p.next.push("knowledge rules list --json, then knowledge rules enable <pack> for each pack you want: the rules interview".into());
+    p.next.push("knowledge rules packs: the rule groups this vault has, and the ones knowledge rules add <group> adds".into());
     if template {
         p.next.push(format!(
             "fill the FILL: placeholders in {} (an agent installing for you asks about each one)",
@@ -1168,6 +1180,51 @@ fn plan_setup(args: &Args) -> Plan {
             .push(format!("then start Claude Code in {}", fwd(&vault)));
     }
     p
+}
+
+/// A new vault's Hard-Rules and lock, from the groups and answers given, then its first commit.
+/// The line names them and `seen` holds the text, so the plan's id is theirs too.
+fn new_rules(p: &mut Plan, args: &Args, vault: &Path, config: &J, version: String) {
+    let rollover = config.get("rolloverHour").and_then(J::i64).unwrap_or(5);
+    let made = packs::Picked::new(args).and_then(|picked| {
+        let (line, undated) = (picked.line(), picked.note());
+        let note = packs::dated(&undated, rollover);
+        let lock = packs::lock(&note)?;
+        Ok((
+            line,
+            undated,
+            note,
+            lock.guards.len(),
+            rules::lock_text(&lock)?,
+        ))
+    });
+    let (line, undated, note, guards, lock) = match made {
+        Ok(m) => m,
+        Err(e) => return p.say("FAIL", "rules", e.to_string()),
+    };
+    let write = |file: rules::MetaFile, text: String| Act::Write {
+        path: vault.join(file.rel()),
+        text,
+        backup: None,
+    };
+    p.act(
+        "create",
+        "rules",
+        format!(
+            "{}: {line}; {guards} guards; then a first commit when git knows your user.email",
+            fwd(&vault.join(rules::RULES.rel()))
+        ),
+        hex(undated.as_bytes()),
+        vec![
+            write(rules::RULES, note),
+            write(rules::LOCK, lock),
+            Act::FirstCommit {
+                vault: vault.to_path_buf(),
+                version,
+                rules: line,
+            },
+        ],
+    );
 }
 
 fn count(d: &Path, n: &mut usize) {
@@ -1625,13 +1682,18 @@ fn exec(a: &Act) -> Result<(), String> {
             checked(
                 state::git(vault, &["init", "-q", "-b", "main"], GIT),
                 "git init",
-            )?;
-            // An identity is the user's to set; without one the vault stays uncommitted and says so.
+            )
+        }
+        Act::FirstCommit {
+            vault,
+            version,
+            rules,
+        } => {
             if !git_get(vault, "user.email").is_empty() {
                 checked(state::git(vault, &["add", "-A"], GIT), "git add")?;
                 let subject = format!("chore: new vault from knowledge {version}");
                 let body = format!(
-                    "Copied from the skeleton's template/ by knowledge setup. Fill the FILL: placeholders in {} next.",
+                    "Copied from the skeleton's template/ by knowledge setup, with the rules {rules}. Fill the FILL: placeholders in {} next.",
                     state::META
                 );
                 checked(
@@ -2881,6 +2943,8 @@ fn options(args: &Args) -> String {
         "dev",
         "machine",
         "skeleton",
+        "packs",
+        "choices",
     ] {
         if let Some(v) = args.get(k) {
             let v = if v.contains(char::is_whitespace) || v.is_empty() {
@@ -2911,12 +2975,20 @@ pub fn run(raw: &[String]) -> Result<u8, Fault> {
             "apply",
             "harness",
             "instructions",
+            "packs",
+            "choices",
         ],
         &["plan", "remove", "from-template", "adopt", "signing"],
         hint,
     )?;
     args.at_most(0, hint)?;
     let remove = args.has("remove");
+    // Only the Claude Code part makes a vault: anywhere else these would be dropped in silence.
+    if (remove || args.get("harness").is_some_and(|h| h != "claude"))
+        && let Some(k) = ["packs", "choices"].iter().find(|k| args.has(k))
+    {
+        return Err(Fault::Usage(format!("--{k} is for a new vault{hint}")));
+    }
     if args.has("plan") == args.get("apply").is_some() {
         return Err(Fault::Usage(USAGE.into()));
     }

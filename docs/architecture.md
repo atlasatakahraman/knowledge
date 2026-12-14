@@ -19,8 +19,8 @@ skills/knowledge-*/           /knowledge-commits /knowledge-log /knowledge-sync 
                               slash-only (disable-model-invocation)
 packs/          <group>.md    the rule groups, the guards and kinds of their rules (lock.json) and the
                               personal choices (choices.json); built into the binary
-template/                     the empty vault: folders, MOCs, conventions, system docs, Identity and
-                              Hard-Rules with the generic rule packs (`FILL:` marks each placeholder)
+template/                     the empty vault: folders, MOCs, conventions, system docs, Identity, and the
+                              rules setup writes with no option (`FILL:` marks each placeholder)
 bench/                        the token benchmark (benchmark.md)
 assets/                       the README's images, text outlined: banner, hero, pills, logo; build.ts
                               draws them in every language of i18n.mjs, live.mjs draws the live
@@ -127,9 +127,9 @@ makes it, so `git log v<pin>..` lists what changed since the vault's pin.
 
 Every target in CI builds the binary and runs `checks/stage-3.sh` to `checks/stage-8.sh` on the
 template vault (x64 and ARM64: Windows, macOS, Linux glibc and musl), every adapter's code path
-on fixture installs (`checks/stage-7.sh`), and `grep`, `files`, `size` and `time` on fixture
-checkouts (`checks/verbs.sh`). A target counts as verified once that run passes; until
-then it is built, not verified.
+on fixture installs (`checks/stage-7.sh`), `grep`, `files`, `size` and `time` on fixture
+checkouts (`checks/verbs.sh`), and every rule group on new vaults (`checks/packs.sh`). A target
+counts as verified once that run passes; until then it is built, not verified.
 
 `badges.yml` redraws the README's live pills daily and on every tag push, and force-pushes them as
 the one commit on the orphan `badges` branch; unchanged pills push nothing. Its token can write

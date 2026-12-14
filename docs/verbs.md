@@ -188,7 +188,7 @@ nothing until none is left.
 
 | Verb | What it does | When, and why |
 |---|---|---|
-| `knowledge setup --plan \| --apply <id> \| --remove --plan` | this machine's setup across every harness found, planned before anything is written ([install.md](install.md), [remove.md](remove.md)) | a new machine or harness, an update, a rules change: nothing is written before you read the plan |
+| `knowledge setup --plan \| --apply <id> \| --remove --plan` | this machine's setup across every harness found, planned before anything is written ([install.md](install.md), [remove.md](remove.md)). A new vault takes its rules from `--packs` and `--choices` | a new machine or harness, an update, a rules change: nothing is written before you read the plan |
 | `knowledge update --plan` | the latest release and this platform's steps; downloads nothing ([update.md](update.md)) | when you choose to check: nothing checks on its own |
 | `knowledge config [<key>]` | the paths and settings the hooks see; a folder key prints the name in effect | a script needs the vault path, or a hook acts on the wrong folder |
 | `knowledge hook session\|prompt\|pre-tool\|post-edit\|post-bash\|capture --harness <id> [--pin <v>]` | the hooks themselves: the harness's JSON on stdin, always exit 0; with `--pin`, a binary of another version stands down | not by hand: `setup` wires each harness to them. By hand only to debug, with a saved payload |
