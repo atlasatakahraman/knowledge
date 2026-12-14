@@ -333,25 +333,25 @@ fn skeleton_pull(cfg: &Config) -> Option<String> {
     }
 }
 
-/// -1, 0 or 1 for two dotted versions, numerically per part ("0.10.0" is after "0.9.1").
+/// -1, 0 or 1 for two versions, numerically per part ("0.10.0" is after "0.9.1"). A test version
+/// comes before its release ("0.14.0-rc.2" is after "0.14.0-rc.1" and before "0.14.0").
 fn compare_versions(a: &str, b: &str) -> i32 {
-    let num = |p: Option<&str>| -> i64 {
-        let d: String = p
-            .unwrap_or("")
-            .trim_start()
-            .chars()
-            .take_while(char::is_ascii_digit)
-            .collect();
-        d.parse().unwrap_or(0)
+    let parts = |v: &str| -> Vec<i64> {
+        v.trim()
+            .split('.')
+            .map(|p| {
+                let end = p.find(|c: char| !c.is_ascii_digit()).unwrap_or(p.len());
+                p[..end].parse().unwrap_or(0)
+            })
+            .collect()
     };
-    let (pa, pb): (Vec<&str>, Vec<&str>) = (a.split('.').collect(), b.split('.').collect());
-    for i in 0..pa.len().max(pb.len()) {
-        let d = num(pa.get(i).copied()) - num(pb.get(i).copied());
-        if d != 0 {
-            return d.signum() as i32;
-        }
-    }
-    0
+    let key = |v: &str| {
+        let (release, test) = v.split_once('-').unwrap_or((v, ""));
+        let mut release = parts(release);
+        release.resize(3, 0);
+        (release, test.is_empty(), parts(test))
+    };
+    key(a).cmp(&key(b)) as i32
 }
 
 pub fn json_version(file: &Path) -> Option<String> {

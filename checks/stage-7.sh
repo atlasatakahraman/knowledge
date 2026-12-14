@@ -78,7 +78,7 @@ check "the plugin hooks the same Claude events the adapter maps" \
 check "every plugin hook is exec form on knowledge_bin, the hook verb, --harness claude" \
   '[ "$(grep -c "\"command\":" "$HJ")" = "$(grep -c "\"command\": \"\${user_config.knowledge_bin}\", \"args\": \[\"hook\", \"[a-z-]*\", \"--harness\", \"claude\"\]" "$HJ")" ]'
 check "the plugin's version is the binary's" \
-  '[ "$(sed -n "s/^ *\"version\": \"\(.*\)\",$/\1/p" "$PJ")" = "$(k --version | grep -o "[0-9][0-9.]*" | head -n 1)" ]'
+  '[ "$(sed -n "s/^ *\"version\": \"\(.*\)\",$/\1/p" "$PJ")" = "$(k --version | sed -n "1s/^knowledge \([^ ]*\).*/\1/p" | tr -d "\r")" ]'
 check "the marketplace serves the plugin from ./claude, with no autoUpdate" \
   'grep -q "\"source\": \"./claude\"" "$ROOT/.claude-plugin/marketplace.json" && ! grep -rqF "\"autoUpdate\"" "$ROOT/.claude-plugin" "$ROOT/claude" "$ROOT/src/setup.rs"'
 if command -v claude >/dev/null 2>&1; then
@@ -133,7 +133,7 @@ cat > "$TMP/seed.json" <<'EOF'
 }
 EOF
 k rules lock --seed "$(native "$TMP/seed.json")" >/dev/null 2>&1
-VER=$(k --version | grep -o "[0-9][0-9.]*" | head -n 1)
+VER=$(k --version | sed -n "1s/^knowledge \([^ ]*\).*/\1/p" | tr -d "\r") # a test version has a -rc.1
 cx() { printf '%s' "$1" | k hook "$2" --harness codex --pin "${3:-$VER}" 2>/dev/null; }
 cbash() { printf '{"hook_event_name":"PreToolUse","tool_name":"Bash","tool_input":{"command":"%s"},"cwd":"%s"}' "$1" "$V"; }
 # An apply_patch payload: the patch text is tool_input.command, one header per file it touches.

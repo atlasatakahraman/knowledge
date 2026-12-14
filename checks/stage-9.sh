@@ -130,6 +130,15 @@ k hook session --harness claude < /dev/null > /dev/null 2>&1
 for _ in $(seq 60); do grep -q "replaced:" "$health" && break; sleep 1; done
 check "after that the session start sweeps again, and the fixed failure is gone" \
   'grep -q "replaced:.*loose-note" "$health" && ! grep -E "^- .*loose-note" "$health"'
+# Which side moves, when the vault's pin is not the engine's version. A test version comes before its
+# release, so an engine at 0.14.0 over a vault from 0.14.0-rc.1 is ahead of it, never behind.
+pinned() { # <pin>: the line session start prints for it
+  cp "$T/.skeleton.json" "$TMP/pin.json"; printf '{"version":"%s"}\n' "$1" > "$T/.skeleton.json"
+  k hook session --harness claude < /dev/null 2>/dev/null | grep -o "SKELETON .* the vault's pin [^:]*"
+  cp "$TMP/pin.json" "$T/.skeleton.json"
+}
+check "session start says nothing of the engine's own version, and which side moves for any other" \
+  '[ -z "$(pinned "$ver")" ] && [ "$(pinned "${ver%%-*}-rc.0")" = "SKELETON $ver is ahead of the vault'"'"'s pin ${ver%%-*}-rc.0" ] && [ "$(pinned 99.0.0-rc.1)" = "SKELETON $ver is behind the vault'"'"'s pin 99.0.0-rc.1" ]'
 unset KNOWLEDGE_HOME
 
 # --- No folder name in src/ outside config.rs (comment lines left out) ---------------------------
@@ -195,12 +204,12 @@ if [ $ucode -ne 0 ] && printf '%s' "$up" | grep -q "api.github.com"; then
   echo "SKIP  update --plan: GitHub's API is out of reach ($up)"
 else
   check "update --plan names this binary, then says no release exists or names the latest" \
-    'printf "%s" "$up" | head -n 1 | grep -q "^knowledge [0-9.]*, " && printf "%s" "$up" | grep -qE "^(No release is published yet at |latest release: v)"'
+    'printf "%s" "$up" | head -n 1 | grep -q "^knowledge [^ ,]*, " && printf "%s" "$up" | grep -qE "^(No release is published yet at |latest release: v)"'
 fi
 # The same steps from a saved answer: with the release's attestation file the provenance check needs
 # no sign-in, and a release from before it (0.13.2) keeps the command that asks GitHub.
 printf '{"tag_name": "v9.9.9", "assets": []}\n' > "$TMP/empty.json"
-target=$(k update --plan --release "$TMP/empty.json" | sed -n '1s/^knowledge [0-9.]*, //p' | tr -d '\r')
+target=$(k update --plan --release "$TMP/empty.json" | sed -n '1s/^knowledge [^ ,]*, //p' | tr -d '\r')
 answer() { # <tag> <extra asset>...
   printf '{"tag_name": "%s", "html_url": "https://example.invalid/%s", "assets": [' "$1" "$1"
   sep=""; for a in "knowledge-${1#v}-$target.zip" SHA256SUMS SHA256SUMS.sig "${@:2}"; do
