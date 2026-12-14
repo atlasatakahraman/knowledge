@@ -17,16 +17,20 @@ then the plan).
 
 It makes one HTTPS call, to GitHub's API for the latest release, and sends nothing about you or
 your vault. Once a release exists, it names it and prints this platform's steps: the archive,
-`SHA256SUMS` and `SHA256SUMS.sig` to download, [verify.md](verify.md)'s three checks, the folder to
-extract the two binaries into, the checkout's move to the new tag (a checkout installed from a
-release sits on its tag, and its plugins must carry the binary's version or the hooks stand down),
-and the plan to run after. It downloads nothing and replaces nothing. 0.13.0 prints no checkout
+`SHA256SUMS`, `SHA256SUMS.sig` and `attestation.jsonl` to download, [verify.md](verify.md)'s three
+checks, none of which needs a GitHub account, the folder to extract the two binaries into, the
+checkout's move to the new tag (a checkout installed from a release sits on its tag, and its plugins
+must carry the binary's version or the hooks stand down), and the plan to run after. It downloads nothing and replaces nothing. 0.13.0 prints no checkout
 step; from it, run `git -C <checkout> fetch --tags` and `git -C <checkout> checkout v<new>` before
 the plan.
 The release key it prints is the one built into your binary, so the new release is checked against
 a key you already trust rather than one fetched beside the archive.
 `--apply` is not built: on Windows a running `knowledge mcp` (the Claude desktop app, Codex,
 opencode) holds the binary, so the replace is a step you take with those apps quit.
+
+Test versions (`v0.14.0-rc.1`) are marked as pre-releases, and GitHub never calls one the latest, so
+this command does not offer them. `--release <file>` prints the steps for the release whose GitHub
+JSON is in that file, and makes no network call.
 
 ## From the checkout
 

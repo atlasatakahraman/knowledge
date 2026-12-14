@@ -14,12 +14,13 @@ sign them. Run the signature first, then the checksum; the provenance adds GitHu
 bytes were built.
 
 All three OSes ship OpenSSH with `ssh-keygen -Y verify` (OpenSSH 8.2 or later; Windows 10 and 11
-have it in `C:\Windows\System32\OpenSSH`). The provenance needs the GitHub CLI, `gh`.
+have it in `C:\Windows\System32\OpenSSH`). The provenance needs the GitHub CLI, `gh` 2.68 or later,
+but no GitHub account: the release carries what it checks.
 
 ## Download
 
-From the release page, into an empty folder: your platform's archive, `SHA256SUMS` and
-`SHA256SUMS.sig`. Then `allowed_signers` from the same tag:
+From the release page, into an empty folder: your platform's archive, `SHA256SUMS`,
+`SHA256SUMS.sig` and `attestation.jsonl`. Then `allowed_signers` from the same tag:
 
 ```
 https://raw.githubusercontent.com/atlasatakahraman/knowledge/v0.13.2/allowed_signers
@@ -90,18 +91,27 @@ $f = "knowledge-0.13.2-x86_64-pc-windows-msvc.zip"
 
 ```bash
 gh attestation verify knowledge-0.13.2-x86_64-unknown-linux-gnu.tar.gz \
-  --repo atlasatakahraman/knowledge \
+  --bundle attestation.jsonl --repo atlasatakahraman/knowledge \
   --signer-workflow atlasatakahraman/knowledge/.github/workflows/release.yml \
   --source-ref refs/tags/v0.13.2 --deny-self-hosted-runners
 ```
 
-It checks the archive's attestation in Sigstore's public transparency log: built by `release.yml`,
-from the tag, on a GitHub-hosted runner. It exits 0 on a match. An archive with no attestation
-exits 1:
+`attestation.jsonl` is one attestation for all of the release's archives, signed through Sigstore
+by the workflow itself. The command checks that it names this archive, built by `release.yml`, from
+the tag, on a GitHub-hosted runner. It exits 0 on a match. A changed archive exits 1:
 
 ```
-Error: HTTP 404: Not Found (https://api.github.com/repos/atlasatakahraman/knowledge/attestations/sha256:…)
+Error: verifying with issuer "sigstore.dev"
 ```
+
+So does one built from another tag:
+
+```
+Error: expected SourceRepositoryRef to be refs/tags/v0.13.1, got refs/tags/v0.13.2
+```
+
+Releases up to 0.13.2 have no `attestation.jsonl`. For those, leave `--bundle attestation.jsonl`
+out: `gh` then asks GitHub for the attestation, and needs `gh auth login` first.
 
 ## Then
 

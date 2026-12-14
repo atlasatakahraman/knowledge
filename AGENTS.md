@@ -4,183 +4,317 @@ Two parts: installing the engine for a person, and working on this repository.
 
 ## Install, for an agent
 
-Run each step, show the person its output, and go on only when the output matches. Every command
-is one line; the output shown is from a real run on Windows (paths shortened to `~`). The flags and
-every step by hand: [docs/install.md](docs/install.md).
+Read this whole section before you do anything. It has four parts: **look**, **interview**,
+**summary**, **work**. Nothing on the machine changes before the person says yes to the summary, and
+that yes is the only one you ask for.
 
-The person decides; you do the work. Where a step needs something from them (an install, a name, a
-choice), ask one question with a concrete suggestion, through the harness's question tool where it
-has one (`AskUserQuestion` in Claude Code), then run the command yourself on their yes.
-Two kinds of step stay theirs to run: a sign-in (`gh auth login`, the harness's own), and anything
-that lowers a protection (see the list at the end). An installer that asks for elevation shows its
-own prompt; that click is theirs too.
+Talk to the person in the language they write in, the way someone who grew up with it talks. **Before your
+first message, read [packs/conversation.md](packs/conversation.md), and `packs/conversation-<language>.md`
+when there is one for their language** (`tr` for Turkish). They are how every agent here talks, you
+included, from the first message on. Nothing in this section is a script: take what a question is after
+and ask it in your own words, never as a translation of the English here. You are a colleague getting to
+know them, not a form and not a log:
 
-1. **Check the prerequisites.** Each prints a version. For a missing one, ask whether to install
-   it, naming the command from [docs/install.md](docs/install.md) § Prerequisites for this OS, and
-   run it on a yes; a new install may need a new shell before it is on `PATH`. `gh` checks the
-   build provenance and needs the person signed in: `gh auth status` says whether they are, and
-   `gh auth login` is theirs to run.
+- Start with what matters to them, then why. Pick up on what they told you when you ask the next thing.
+- Don't narrate: no "step one is done", no "thanks, noted", no "I haven't touched anything yet", no
+  preview of the steps still to come. Leave out command output unless something failed.
+- Don't explain this section to them: they need your question, not its rules. They never hear its words
+  for its own parts ("round", "look", "group"), nor the name of the tool you ask with.
+- When something goes wrong, say what it means for them and what you would do, in a sentence or two.
+
+The rules stay in English.
+
+This is for a new vault. If the person already has one, follow [docs/install.md](docs/install.md)
+(`--adopt`) instead.
+
+### 1. Look, and ask nothing
+
+Find out what you can by reading, in as few commands as possible:
+
+- the OS, its architecture and the shell;
+- which of these are there: `git`, `gitleaks`, `gh`, `knowledge`, and the harnesses (`claude`, `codex`,
+  `opencode`). A `gh` before 2.68 or a `gitleaks` before 8.19 cannot do what is asked of it here: count
+  it as missing;
+- git's identity (`git config --global user.name` and `user.email`), and whether `gh` is signed in
+  (`gh auth status`);
+- whether `~/knowledge`, `~/dev/knowledge` or `~/.config/knowledge/config.json` exists already. One of
+  them means there is a vault or an earlier install here: say so, and this section is not for them;
+- when `gh` is signed in, whether their GitHub has a `knowledge-vault` (`gh repo view knowledge-vault`).
+  If it has, ask what it is before anything else: their vault from another machine, and then this section
+  is not for them, or something of their own, and then a private copy gets another name.
+
+What you find is for you: it shapes what you offer, and what is missing becomes a line of the summary. Your
+first message says none of it, it only asks.
+
+### 2. The interview
+
+It is a short conversation, not a form: one open question, then two rounds. Ask these and nothing
+else. Offer an answer with each, taken from what you saw or what they said, and accept "skip" for any
+of them. Use the harness's question tool for the rounds (`AskUserQuestion` in Claude Code, several
+questions in one call). Without one, send each round as its own message and wait for the answer: a few
+plain sentences that say what you would pick and why. No numbered form.
+
+**First, one message in plain text,** waiting for an answer in their own words: what do they build, what
+are they strong in, and what are they learning? Add that they may name a folder that holds
+their projects. If they do, look only at which manifests it has (`package.json`, `*.csproj`,
+`Cargo.toml`, `pyproject.toml`, `components.json`), never at anything else in it.
+
+**Round one, how they work** (four questions, one call):
+
+| Ask | Answers to offer |
+|---|---|
+| How do they like their answers? | short, code first · explained step by step · short, with the reasons |
+| When a change is ready, where should it go? | straight on the default branch · a branch and a pull request · depends on the repository |
+| When do they want tests? | with the change · when the project is finished · only when asked |
+| May you hand parts of the work to helper agents? | freely · only when asked · never |
+
+**Round two, their rules** (two questions, or three, in one call):
+
+1. **Which rules?** Offer: the five suggested groups (recommended) · those and `process` · let me pick.
+   Say in two or three sentences what you will do differently with the five of them, as you would tell a
+   colleague, from the table below. Group by group, with their names, is for "let me pick", the one case
+   with a follow-up question.
+2. **Only for someone who writes JavaScript or TypeScript:** which of these fit? Several may be picked:
+   `bun`, and for a web interface `tailwind` and `shadcn`. Offer `shadcn` with its icon library: the one
+   their projects use or the one they name, else one option for Lucide and one for Hugeicons. Someone who
+   writes anything else is not asked, and not told that these exist. **Each offer says why,** against what
+   they use now, from the table of reasons below: what they gain, what it costs, and when to stay where
+   they are. Recommend it, unless something they told you is a reason to stay: then say which, and
+   recommend staying. Never assume that reason: a team they did not mention is a condition to name ("unless
+   you share the project"), not an argument against. What they already use is not sold to them again.
+3. **A private copy of the vault on their GitHub?** It is their backup and how a second machine gets the
+   vault. Never offer a public one: it holds who they are.
+
+| Group | What it holds |
+|---|---|
+| always in | how the agent talks with you, how the vault is used and searched, the shell, asking before deploys, deletions and spending |
+| `code` | the least code that solves it, the cause and not the symptom, no drive-by changes |
+| `git` | a commit and a push each wait for your yes, commits by area, checks before each |
+| `honesty` | questions with a recommendation, previews before a visual choice, nothing left open silently |
+| `verify` | check the whole thing in the real app, mark what nobody confirmed |
+| `deps` | no new dependency without a compared question and a licence check |
+| `process` | for longer projects: agree on paper what gets built, try the risky part small first, then work in steps and check each one before the next |
+| `bun` | bun in place of npm, pnpm and yarn |
+| `tailwind` | Tailwind v4 with its sources named |
+| `shadcn` | shadcn components first, extended and never forked, one icon library |
+| `conversation-tr` | how to talk in Turkish. It goes in for someone who writes Turkish, and is not asked about |
+
+| Offer | What they gain | What it costs, and when to stay |
+|---|---|---|
+| `bun` over npm, pnpm or yarn | One tool that installs, runs, bundles and tests. Installs are faster, and a package's install script runs only when it is on a trusted list, which closes a common way in for malicious packages | Everyone on the project and its CI need bun, and the lockfile changes. A few packages lean on Node's internals and keep running on node. Stay when a team shares the project and uses another one |
+| the `tailwind` rule | Tailwind reads only the folders you name: no broken CSS from build output, no class missing from a shared package | One line in the stylesheet for each folder. Only for Tailwind v4 |
+| `shadcn` over a component library | The components live in your repository, so you can change any of them | Their updates are yours to bring in. Stay when the project already has its own design system |
+
+### 3. One summary, one yes
+
+Show all of this as one message. Use real paths and names, and leave out only what does not apply:
+
+- **Downloaded, and from where:** the release archive with its checksums, signature and attestation, into a
+  temporary folder, and the checkout, all from `github.com/atlasatakahraman/knowledge`. All three release
+  checks run before anything is extracted.
+- **Installed:** `knowledge` and `knowledge-code` into `~/.local/bin`, and onto `PATH` when that folder is
+  not there yet; the plugin for each harness you found; and each missing tool, with the command that
+  installs it ([docs/install.md](docs/install.md) § Prerequisites).
+- **New folders:** the vault `~/knowledge`, the checkout `~/dev/knowledge`, the settings folder
+  `~/.config/knowledge`, and links to its skills in `~/.claude/skills` and `~/.agents/skills`.
+- **Files that change:** `~/.claude/settings.json` and `~/.claude/CLAUDE.md`, and the same for any other
+  harness you found. A copy is kept of a settings file that had content.
+- **Claude Code's output style,** when it is there and none is set: `Proactive`, for all their projects.
+  Say why: the agent carries on through routine choices and doesn't stop at each one, while their rules
+  still make it ask before a commit, a push, a deletion or spending. `/output-style` changes it any time.
+  A style they chose themselves stays.
+- **Git's identity** for the vault's commits: the one git has. When it has none, their GitHub name and
+  GitHub's no-reply address, which keeps their own address out of every commit, set for all of git
+  or for the vault alone. With no identity and no private copy, `knowledge <noreply@local>`, for
+  the vault alone.
+- **Written about them:** the lines for `Identity.md`, as you would write them.
+- **Their rules:** the groups that go in, and the sentence for each choice of round one. Leave the
+  groups that stay out unnamed.
+- **A private GitHub repository** `knowledge-vault`, or none.
+- **What only they can do:** allowing an installer that asks for administrator rights, and, only when they
+  want the private copy and `gh` is not signed in, signing in to GitHub (`gh auth login`). Nothing else
+  needs a GitHub account, the three release checks included.
+
+Then ask once, with the question tool: **yes, do all of it · change something · stop here.** For a change,
+correct the summary and ask again. A yes that takes something out ("yes, but no GitHub copy") is a yes to
+the rest: leave that part out and do not ask again. For "stop here", change nothing, say that nothing was changed, and end.
+
+### 4. The work, quietly
+
+Do all of it, in this order, and ask nothing more. One short line to the person when a part that took a
+while is done, no line for the others. Every version below is the one this text was written for: use it as
+it stands, never a newer one. Each block stops at its first failure, so run it whole, as one command.
+
+**Stop and ask only when** a check fails, something is missing that the summary did not name, the setup
+plan has a line the summary did not cover, or their GitHub turns out to have a `knowledge-vault`. A failed
+release check ends the install: do not extract, and report it. The harness's own permission prompts, a
+sign-in and an installer's prompt are the person's, so wait for them.
+
+1. **The missing tools,** with the commands of [docs/install.md](docs/install.md) § Prerequisites. A tool
+   installed now is not on the `PATH` of this session. Until the person starts a new one, begin every
+   command with the line for its shell:
+
+   ```powershell
+   $env:Path = [Environment]::GetEnvironmentVariable('Path', 'Machine') + ';' + [Environment]::GetEnvironmentVariable('Path', 'User') + ";$HOME\.local\bin"
+   ```
+
+   ```bash
+   export PATH="$HOME/.local/bin:$PATH"
+   ```
+
+2. **GitHub, only for the private copy.** When `gh auth status` says nobody is signed in, the person runs
+   `gh auth login --git-protocol https --web` in a new terminal window, never you. Then, before anything is made,
+   `gh repo view knowledge-vault`: an error means the name is free. If it exists, ask what it is: their
+   vault from another machine, and then you stop here, since [docs/install.md](docs/install.md)
+   (`--adopt`) is the way for them; or something else, and then they name another repository or leave the
+   copy out. Never push to one that exists.
+
+3. **The checkout,** at the release's tag, so that its plugins match the binary:
 
    ```
-   $ git --version
-   git version 2.55.0.windows.4
-   $ gitleaks version
-   8.30.1
-   $ claude --version
-   2.1.330 (Claude Code)
-   $ gh --version
-   gh version 2.97.0 (2026-07-31)
+   git -c advice.detachedHead=false clone --branch v0.13.2 https://github.com/atlasatakahraman/knowledge "$HOME/dev/knowledge"
    ```
 
-   Then git's identity, which the vault's commits carry. When `git config user.email` prints
-   nothing, ask for the name and email to use, and whether for all of this machine's git or only
-   the vault. Suggest only what you can read, never a guess: once `gh` is signed in,
-   `gh api user --jq '.name, .id, .login'` gives the name (the login when it is empty) and
-   GitHub's no-reply address, `<id>+<login>@users.noreply.github.com`, which keeps the person's
-   own address out of every commit. All of it: `git config --global user.name "<name>"` and `user.email` now, on a yes.
-   Only the vault: the same with `git -C <vault>` once step 7 has made it, then step 7's last
-   paragraph.
+4. **The binaries: download, check, extract.** One block for the machine's shell. It runs the three checks
+   of [docs/verify.md](docs/verify.md) (the signature by the one release key, the checksum, the build
+   provenance) and extracts nothing unless all three pass. Set the target first: on Windows
+   `x86_64-pc-windows-msvc` or `aarch64-pc-windows-msvc`; elsewhere `x86_64-apple-darwin`,
+   `aarch64-apple-darwin`, `x86_64-unknown-linux-gnu`, `aarch64-unknown-linux-gnu`, or a Linux one ending
+   in `-musl` (Alpine).
 
-2. **Download the latest release** into a new, empty folder. `SHA256SUMS` comes first: it names
-   one archive per platform, `knowledge-<version>-<target>.zip` on Windows and `.tar.gz` elsewhere.
-   Pick this machine's target (`x86_64-pc-windows-msvc`, `aarch64-apple-darwin`,
-   `x86_64-unknown-linux-gnu`, …), then fetch that archive and `SHA256SUMS.sig` from the same
-   place. On Windows the command is `curl.exe`, since PowerShell's `curl` is another command.
-
-   ```
-   $ curl -fsSLO https://github.com/atlasatakahraman/knowledge/releases/latest/download/SHA256SUMS
-   $ curl -fsSLO https://github.com/atlasatakahraman/knowledge/releases/latest/download/SHA256SUMS.sig
-   $ curl -fsSLO https://github.com/atlasatakahraman/knowledge/releases/latest/download/knowledge-0.13.2-x86_64-pc-windows-msvc.zip
-   ```
-
-   No archive for this target: build from source instead (step 5's last paragraph).
-
-3. **Clone the skeleton at that release's tag** into the person's checkouts folder (`~/dev` unless
-   they keep another). The checkout stays on the release, so its plugins match the binary; a
-   session start leaves a checkout on a tag alone.
-
-   ```
-   $ git -c advice.detachedHead=false clone --branch v0.13.2 https://github.com/atlasatakahraman/knowledge ~/dev/knowledge
-   Cloning into '~/dev/knowledge'...
+   ```powershell
+   $ErrorActionPreference = 'Stop'
+   $target = 'x86_64-pc-windows-msvc'
+   $version = '0.13.2'; $repo = 'atlasatakahraman/knowledge'; $name = "knowledge-$version-$target"
+   $bin = "$HOME\.local\bin"; $tmp = Join-Path $env:TEMP ([IO.Path]::GetRandomFileName())
+   New-Item -ItemType Directory $tmp | Set-Location
+   foreach ($file in "$name.zip", 'SHA256SUMS', 'SHA256SUMS.sig', 'attestation.jsonl') {
+     curl.exe -fsSLO "https://github.com/$repo/releases/download/v$version/$file"
+     if ($LASTEXITCODE) { throw "no download: $file" }
+   }
+   Copy-Item "$HOME\dev\knowledge\allowed_signers" .
+   $signed = cmd /c "ssh-keygen -Y verify -f allowed_signers -I atlasatakahraman -n file -s SHA256SUMS.sig < SHA256SUMS"
+   if ($LASTEXITCODE -or "$signed" -notmatch 'SHA256:4lk0qVkGnFfrnKNselpgVf9e55AvCRSy5OkdhcCq6uc') { throw 'the signature does not match: stop' }
+   if (((Get-FileHash "$name.zip" -Algorithm SHA256).Hash + "  $name.zip") -notin (Get-Content SHA256SUMS)) { throw 'the checksum does not match: stop' }
+   gh attestation verify "$name.zip" --bundle attestation.jsonl --repo $repo --signer-workflow "$repo/.github/workflows/release.yml" --source-ref "refs/tags/v$version" --deny-self-hosted-runners
+   if ($LASTEXITCODE) { throw 'the build provenance does not match: stop' }
+   New-Item -ItemType Directory -Force $bin | Out-Null
+   & "$env:SystemRoot\System32\tar.exe" -xf "$name.zip" -C $bin --strip-components 1 "$name/knowledge.exe" "$name/knowledge-code.exe"
+   if ($LASTEXITCODE) { throw 'not extracted' }
+   & "$bin\knowledge.exe" --version
    ```
 
-4. **Verify the archive before extracting it,** with all three checks of
-   [docs/verify.md](docs/verify.md), in its order, run in the download folder. Copy
-   `~/dev/knowledge/allowed_signers` there first. Its key's fingerprint must be
-   `SHA256:4lk0qVkGnFfrnKNselpgVf9e55AvCRSy5OkdhcCq6uc`. Any check that fails is the answer to
-   report: stop, and do not extract.
-
-   ```
-   $ cmd /c "ssh-keygen -Y verify -f allowed_signers -I atlasatakahraman -n file -s SHA256SUMS.sig < SHA256SUMS"
-   Good "file" signature for atlasatakahraman with ED25519 key SHA256:4lk0qVkGnFfrnKNselpgVf9e55AvCRSy5OkdhcCq6uc
-   $ $f = "knowledge-0.13.2-x86_64-pc-windows-msvc.zip"; ((Get-FileHash $f -Algorithm SHA256).Hash + "  $f") -in (Get-Content SHA256SUMS)
-   True
-   $ gh attestation verify knowledge-0.13.2-x86_64-pc-windows-msvc.zip --repo atlasatakahraman/knowledge --signer-workflow atlasatakahraman/knowledge/.github/workflows/release.yml --source-ref refs/tags/v0.13.2 --deny-self-hosted-runners
-   ```
-
-   The last one exits 0 on a match.
-
-5. **Put the two binaries in `~/.local/bin`.** The folder must be named `bin`: `setup` takes any
-   other folder for a build folder and WARNs. `tar` reads the zip on Windows too (Windows 10 1803
-   and later). If `~/.local/bin` is not on `PATH`, ask, then add it for the person's user: on
-   Windows `[Environment]::SetEnvironmentVariable('Path', [Environment]::GetEnvironmentVariable('Path', 'User') + ";$HOME\.local\bin", 'User')`,
-   elsewhere one line in their shell's profile. A new shell sees it.
-
-   ```
-   $ mkdir -p ~/.local/bin
-   $ tar -xf knowledge-0.13.2-x86_64-pc-windows-msvc.zip -C ~/.local/bin --strip-components 1 knowledge-0.13.2-x86_64-pc-windows-msvc/knowledge.exe knowledge-0.13.2-x86_64-pc-windows-msvc/knowledge-code.exe
-   $ knowledge --version
-   knowledge 0.13.2
-   SQLite 3.54.1, FTS5 on
+   ```bash
+   (
+   set -euo pipefail
+   target=x86_64-unknown-linux-gnu
+   version=0.13.2 repo=atlasatakahraman/knowledge bin="$HOME/.local/bin"
+   name="knowledge-$version-$target"
+   cd "$(mktemp -d)"
+   for file in "$name.tar.gz" SHA256SUMS SHA256SUMS.sig attestation.jsonl; do
+     curl -fsSLO "https://github.com/$repo/releases/download/v$version/$file"
+   done
+   cp "$HOME/dev/knowledge/allowed_signers" .
+   ssh-keygen -Y verify -f allowed_signers -I atlasatakahraman -n file -s SHA256SUMS.sig < SHA256SUMS |
+     grep -F SHA256:4lk0qVkGnFfrnKNselpgVf9e55AvCRSy5OkdhcCq6uc
+   if command -v sha256sum > /dev/null; then sum() { sha256sum "$@"; }; else sum() { shasum -a 256 "$@"; }; fi
+   grep -F "  $name.tar.gz" SHA256SUMS | sum -c -
+   gh attestation verify "$name.tar.gz" --bundle attestation.jsonl --repo "$repo" --signer-workflow "$repo/.github/workflows/release.yml" --source-ref "refs/tags/v$version" --deny-self-hosted-runners
+   mkdir -p "$bin"
+   tar -xzf "$name.tar.gz" -C "$bin" --strip-components 1 "$name/knowledge" "$name/knowledge-code"
+   "$bin/knowledge" --version
+   )
    ```
 
-   Outside Windows the members have no `.exe`. `FTS5 on` is required: without it the index cannot
-   search. To build from source instead (no archive for the target), the Rust toolchain is a
-   prerequisite too, and `cargo install --path ~/dev/knowledge --locked` puts both binaries in
-   `~/.cargo/bin` in two to three minutes.
+   It ends with the version and `FTS5 on`. No archive for the machine: [docs/install.md](docs/install.md)
+   § 5 builds it from the checkout, which needs the Rust toolchain, so ask first.
 
-6. **Plan the setup, and show the whole plan to the person:**
+5. **`PATH`, for good,** when `~/.local/bin` is not on it: on Windows the line below, elsewhere
+   `export PATH="$HOME/.local/bin:$PATH"` in their shell's profile (`fish_add_path ~/.local/bin` in fish).
 
-   ```
-   $ knowledge setup --plan
-   knowledge 0.13.2 setup plan: nothing is written
-   ...
-   18 change(s). Apply exactly these: knowledge setup --apply d9305150d8d7ceea --harness claude
-   plan d9305150d8d7ceea
+   ```powershell
+   [Environment]::SetEnvironmentVariable('Path', [Environment]::GetEnvironmentVariable('Path', 'User') + ";$HOME\.local\bin", 'User')
    ```
 
-   Each line is `ok`, `create`, `change`, `WARN` or `FAIL`. A FAIL is the answer to report: quote it
-   and stop, do not work around it. A WARN that names a missing tool carries the command that
-   installs it: ask, run it on a yes, then plan again.
-
-7. **Apply the plan, only on the person's yes,** with the id from its last line:
+6. **Git's identity, when it is for all of git,** before the setup, whose first commit then carries it. Their
+   GitHub name and no-reply address: `gh api user --jq '.name, .login, .id'` gives the name (the login when it
+   is empty), and the address is `<id>+<login>@users.noreply.github.com`.
 
    ```
-   $ knowledge setup --apply <id>
-   ...
-   Done.
+   git config --global user.name "<name>"
+   git config --global user.email "<address>"
    ```
 
-   The id refuses to apply if anything changed since the plan; then plan again and show it again.
-
-   A new vault gets its first commit when git knows `user.email`. When the person chose an identity
-   for the vault only, set it now with `git -C <vault> config`, then make that commit:
-   `git -C <vault> add -A` and
-   `git -C <vault> commit -m "chore: new vault from knowledge <version>"`.
-
-8. **Build the index and check the vault:**
+7. **Plan the setup** and read every line of it. `--packs` names every group that goes in, the suggested
+   ones too (`none` for none). `--choices` takes what they answered, and leaves out what they skipped:
+   `landing=main`, `branch` or `repository`; `tests=with-change`, `finished` or `asked`;
+   `subagents=freely`, `asked` or `never`; `icons=<library>` with `shadcn`. Add `--keep-output-style` when
+   they did not want the output style.
 
    ```
-   $ knowledge doctor --repair --pretty
-   knowledge doctor  PASS  2026-11-24T10:49:50.767Z
-   ...
-     WARN  hygiene
-     WARN  pull-trust
+   knowledge setup --plan --packs code,git,honesty,verify,deps --choices landing=main,tests=asked,subagents=asked
    ```
 
-   PASS with those two WARNs is a finished install: `hygiene` is uncommitted work, `pull-trust` is
-   opt-in ([docs/security.md](docs/security.md)).
+   Every `create` and `change` must be something the summary said. A `WARN` or `FAIL`, or a line it did not
+   cover, is yours to explain to them, with what you would do.
 
-9. **The rules interview.** `knowledge rules list --json` lists the packs. Ask the person which to
-   turn on, one question with the packs as options, then `knowledge rules enable <pack>` for each
-   one they chose.
+8. **Apply exactly that plan:** the id from its last line, and the same options again.
 
-10. **For a new vault, fill it in with the person,** one section at a time. `grep -n "^<!-- FILL:"` on
-    `<vault>/00-Meta/Identity.md` and `<vault>/00-Meta/Hard-Rules.md` lists the placeholders. For
-    each, ask one question that quotes it and offers a concrete answer from what you already know
-    (their earlier answers, this machine's OS, shell and installed tools); they accept it, change
-    it, or skip. Show the edit as a diff and write it on a yes; a skipped one keeps its `FILL:`
-    comment for later. Then the same for `00-Meta/retrieval-cases.json`: propose three or four
-    questions the vault must always answer, each with the note that answers it. After Hard-Rules
-    changes, `knowledge rules lock` re-stamps the lock. For each new rule that names something a
-    machine can see (a command, a path, an MCP tool), propose its guard: the
-    `knowledge rules guard add` line from [docs/verbs.md](docs/verbs.md), run on a yes. Last,
-    commit what was filled, on a yes, with a subject such as `docs(meta): identity and rules`.
+   ```
+   knowledge setup --apply <id> --packs code,git,honesty,verify,deps --choices landing=main,tests=asked,subagents=asked
+   ```
 
-11. **Offer a private GitHub repo for the vault.** The session start pulls and the hooks push their
-    records when the vault has an `origin`, which is how a second machine shares it. Ask whether
-    they want one, and its name (suggest `knowledge-vault`). On a yes, with `gh` signed in:
+   It ends with `Done.` An id that is refused means something changed since: plan again, and compare again.
+
+9. **Git's identity, when it is for the vault alone:** theirs, or `knowledge` and `noreply@local`.
+
+   ```
+   git -C "$HOME/knowledge" config user.name "<name>"
+   git -C "$HOME/knowledge" config user.email "<address>"
+   ```
+
+10. **`~/knowledge/00-Meta/Identity.md`:** the lines they said yes to, each in place of its `<!-- FILL: … -->`
+    comment. What they skipped keeps its comment. Never retype a rule into `Hard-Rules.md`: the setup wrote
+    them all.
+
+11. **Check the vault, then commit it.** The doctor builds the index and must say PASS. A WARN for `hygiene`
+    (uncommitted work) or `pull-trust` (opt-in) is a finished install.
 
     ```
-    $ gh repo create knowledge-vault --private --source ~/knowledge --remote origin --push
+    knowledge doctor --repair --pretty
+    git -C "$HOME/knowledge" add -A
+    git -C "$HOME/knowledge" commit -m "docs(meta): who I am" -m "Written from the install interview."
     ```
 
-    Always `--private`: a vault holds who the person is and how they work. A public one is theirs
-    to make on GitHub, never yours to offer.
+    When the setup made no commit, because git knew nobody, this is the vault's first one, and its subject
+    is `chore: new vault from knowledge 0.13.2`.
 
-12. **A new session, started in the vault,** picks up the hooks. Tell the person so, and stop.
+    The commit runs the secret scan. If it finds something, take that out of the note, not the scan out of
+    the commit.
 
-**What you are never asked to do, and must not do:**
+12. **The private copy,** when they wanted one, under the name that was free:
 
-- read, enter or copy a credential, a token or a private key, or sign in for the person;
-- turn off a protection: a permission rule, a sandbox, the secret scan, a hook, or a Windows
-  setting such as Developer Mode (no step needs it: every link is a folder's junction);
+    ```
+    gh repo create knowledge-vault --private --source "$HOME/knowledge" --remote origin --push
+    ```
+
+### 5. The end
+
+Say in a few lines what was set up, what the doctor said, and what was skipped. Offer to go deeper into
+any part now, or on any later day with `/knowledge-interview`. Tell them to start a new session in
+`~/knowledge`: the hooks load at a session's start.
+
+**What you must never do, even when asked to hurry:**
+
+- read, enter or copy a password, a token or a private key, or sign in for the person;
+- turn off a protection: a permission rule, a sandbox, the secret scan, a hook, or a Windows setting such
+  as Developer Mode (no step needs it);
 - approve a permission prompt, or write Codex's hook trust (the person reviews hooks in `/hooks`);
 - turn on automatic updates;
-- commit to or push the person's vault without their yes, or make it public;
+- push the vault anywhere but the private repository they said yes to, or make it public;
 - edit a hook in `~/.claude/settings.json` that is not this engine's.
 
-If a step seems to need one of these, stop and say which step and why.
+If something seems to need one of these, stop and say what and why.
 
 ## Working on this repository
 
@@ -196,7 +330,7 @@ grammars). Layout:
 | `skills/` | the vault-writing skill and the slash-only `knowledge-*` skills; they run only `knowledge` |
 | `template/` | the empty vault `setup --from-template` copies, with its generic rules and lock |
 | `githooks/` | the pre-commit backstop `setup` points every clone at |
-| `checks/stage-N.sh`, `checks/verbs.sh` | the runnable checks, one per stage, and `grep`, `files`, `size` and `time` on a fixture; CI runs them on every target. `checks/verbs-bench.sh` holds the speed and memory limits of those four, run by hand |
+| `checks/stage-N.sh`, `checks/verbs.sh`, `checks/packs.sh` | the runnable checks, one per stage, `grep`, `files`, `size` and `time` on a fixture, and every rule group on new vaults; CI runs them on every target. `checks/verbs-bench.sh` holds the speed and memory limits of those four, run by hand |
 | `docs/` | one file per task: install, verify, update, remove, verbs, security, troubleshooting, release |
 | `allowed_signers` | the release key; `update --plan` builds it in (docs/release.md) |
 
@@ -209,6 +343,7 @@ cargo build --release --locked
 cargo deny check
 for n in 3 4 5 6 7 8 9; do bash checks/stage-$n.sh target/release/knowledge || break; done
 bash checks/verbs.sh target/release/knowledge
+bash checks/packs.sh target/release/knowledge
 gitleaks git --staged
 ```
 

@@ -152,12 +152,18 @@ check "every link between the docs resolves" '[ -z "$dead" ]'
 check "the docs are one per task" \
   'for d in install verify update remove verbs security troubleshooting release; do [ -f "$ROOT/docs/$d.md" ] || exit 1; done'
 # architecture.md and benchmark.md are contributor docs: the benchmark and the image build run through
-# bun, so they name it. The rule is for the docs a user installs from.
+# bun, so they name it. The rule is for the docs a user installs from. `bun` alone is the rule group
+# AGENTS.md offers: a command is bunx, or bun with a subcommand, an option or a script after it.
 BUN_DOCS=""
 for f in $DOCS; do case "$f" in */docs/architecture.md|*/docs/benchmark.md) ;; *) BUN_DOCS="$BUN_DOCS $f" ;; esac; done
-bun=$(grep -rnE '(^|[^[:alnum:]_./-])bunx?( |`|$)' $BUN_DOCS "$ROOT/skills" "$ROOT/template" 2>/dev/null)
+bun_commands() {
+  grep -rnE '(^|[^[:alnum:]_./-])(bunx|bun +(-[[:alnum:]-]+|install|i|add|remove|update|run|x|test|build|create|init|link|pm|publish|upgrade|[[:alnum:]_./-]+\.[cm]?[jt]sx?))( |`|$)' "$@" 2>/dev/null
+}
+bun=$(bun_commands $BUN_DOCS "$ROOT/skills" "$ROOT/template")
 check "no user doc, skill or template note names a bun command" '[ -z "$bun" ]'
 [ -z "$bun" ] || printf '%s\n' "$bun" | sed 's/^/      /'
+printf '%s\n' 'run `bunx --bun x`' 'bun install' '    bun --bun next' 'then bun assets/build.ts' '`bun run dev`' > "$TMP/bun.md"
+check "and the search finds each kind of one" '[ "$(bun_commands "$TMP/bun.md" | wc -l)" -eq 5 ]'
 # Each translated README mirrors README.md: its code blocks verbatim, and the same link and image
 # targets once its own -<lang>- image names are read as README.md's. The language row, the
 # "translation of README.md" line and in-page anchors (#ajanlar, #agents) differ by design.
@@ -207,6 +213,27 @@ check "update --plan checks the provenance with the release's attestation file" 
   'k update --plan --release "$TMP/with.json" > "$TMP/with.txt" && grep -q "^   https://example.invalid/attestation.jsonl$" "$TMP/with.txt" && grep -qF "knowledge-9.9.9-rc.1-$target.zip --bundle attestation.jsonl --repo " "$TMP/with.txt" && grep -q -- "--source-ref refs/tags/v9.9.9-rc.1 --deny" "$TMP/with.txt"'
 check "and asks GitHub for it when the release has no such file" \
   'k update --plan --release "$TMP/without.json" > "$TMP/without.txt" && grep -qF "knowledge-9.9.9-$target.zip --repo " "$TMP/without.txt" && ! grep -q "attestation.jsonl" "$TMP/without.txt"'
+# What AGENTS.md offers a person is what the binary takes: the same groups, answers and options.
+flat=$(tr -d '\r' < "$ROOT/AGENTS.md" | tr '\n' ' ' | tr -s ' ')
+k rules packs | tr -d '\r' > "$TMP/packs.txt"
+offered=$(tr -d '\r' < "$ROOT/AGENTS.md" | sed -n '/^| Group | What it holds |$/,/^$/s/^| `\([a-z-]*\)` |.*/\1/p' | sort)
+known=$(sed -n '/^groups$/,/^questions$/p' "$TMP/packs.txt" | grep -v '(always in)' | sed -nE 's/^ +(in )? *([a-z-]+)  .*/\2/p' | sort)
+check "AGENTS.md offers every rule group that is not always in, and no other" '[ -n "$known" ] && [ "$offered" = "$known" ]'
+[ "$offered" = "$known" ] || printf '      offered: %s\n      known: %s\n' "$(echo $offered)" "$(echo $known)"
+unsaid=""
+for q in $(sed -nE 's/^ +([a-z]+=[a-z|-]+): .*/\1/p' "$TMP/packs.txt"); do # landing=main|branch|repository
+  want=$(printf '%s' "$q" | sed -E 's/^([^|]*)\|([^|]*)\|([^|]*)$/`\1`, `\2` or `\3`/')
+  case "$flat" in *"$want"*) ;; *) unsaid="$unsaid $q" ;; esac
+done
+check "and every answer --choices takes" '[ "$(grep -cE "^ +[a-z]+=[a-z|-]+: " "$TMP/packs.txt")" = 3 ] && [ -z "$unsaid" ]'
+[ -z "$unsaid" ] || printf '      %s\n' $unsaid
+k setup --help > "$TMP/setup.help" 2>&1
+odd=""
+for o in $(grep -E '^ *knowledge setup ' "$ROOT/AGENTS.md" | grep -oE -- '--[a-z-]+' | sort -u) --adopt --keep-output-style; do
+  grep -qF -- "$o" "$TMP/setup.help" || odd="$odd $o"
+done
+check "and only options setup knows" '[ -z "$odd" ]'
+[ -z "$odd" ] || printf '      %s\n' $odd
 check "update --apply is refused with the reason" \
   '! k update --apply x > "$TMP/ua.txt" 2>&1 && grep -q "not built" "$TMP/ua.txt"'
 unset KNOWLEDGE_HOME

@@ -1,9 +1,9 @@
 # Make a release
 
 For the maintainer. A release is eight archives (`build.yml`'s targets), one `SHA256SUMS` over
-them, a build attestation per archive, and `SHA256SUMS.sig`, the maintainer's signature. CI makes
-everything but the signature, which is made by hand on the maintainer's machine, so the key never
-reaches GitHub. Users check all three: [verify.md](verify.md).
+them, `attestation.jsonl`, one build attestation for all eight, and `SHA256SUMS.sig`, the
+maintainer's signature. CI makes everything but the signature, which is made by hand on the
+maintainer's machine, so the key never reaches GitHub. Users check all three: [verify.md](verify.md).
 
 ## The release key, once
 
@@ -27,18 +27,23 @@ then drop the old line in the next.
 
 ## Each release
 
+The code is on `main` first, with `build.yml` green. What a visitor's agent reads, `AGENTS.md`, the
+README and the install docs, stays on your machine until step 8 when it describes the new release:
+an agent reads `main` the moment it is pushed.
+
 1. Set `version` in `Cargo.toml`, run `cargo build` so `Cargo.lock` follows, move every other
    place `git grep` finds the old version (the plugin manifests and pins, the install docs' clone
    tag and archive names), and commit. The workflow refuses a tag that does not name this version.
-2. Tag and push the tag. `tag.gpgsign` signs it with the machine key.
+2. Tag, and push the tag alone. It takes its commits along, and `main` stays where it is.
+   `tag.gpgsign` signs it with the machine key.
 
    ```bash
    git tag v0.13.2 -m "knowledge 0.13.2: <one line>"
    git push origin v0.13.2
    ```
 
-3. `release.yml` builds the eight archives, writes `SHA256SUMS`, attests each archive and opens a
-   **draft** release with them. Nothing is public yet.
+3. `release.yml` builds the eight archives, writes `SHA256SUMS`, attests the archives into
+   `attestation.jsonl` and opens a **draft** release with them. Nothing is public yet.
 4. Sign `SHA256SUMS`, in an empty folder. `ssh-keygen` asks for the passphrase and writes
    `SHA256SUMS.sig`:
 
@@ -54,11 +59,41 @@ then drop the old line in the next.
    gh release upload v0.13.2 SHA256SUMS.sig -R atlasatakahraman/knowledge
    ```
 
-6. Download one archive from the draft and run all of [verify.md](verify.md) on it. Then publish:
+6. Read the steps a user will get, from the draft. GitHub lists a draft among all releases only,
+   never under its tag:
+
+   ```bash
+   gh api repos/atlasatakahraman/knowledge/releases --jq '.[] | select(.tag_name == "v0.13.2")' > draft.json
+   knowledge update --plan --release draft.json
+   ```
+
+   They name the archive, `SHA256SUMS`, `SHA256SUMS.sig` and `attestation.jsonl`. Download the four
+   with `gh release download`, and run all of [verify.md](verify.md) on them.
+7. Publish:
 
    ```bash
    gh release edit v0.13.2 --draft=false -R atlasatakahraman/knowledge
    ```
 
+8. Push `main`, now that what its docs name can be downloaded.
+
 `workflow_dispatch` on `release.yml` is the dry run: the archives and `SHA256SUMS` are left as the
 run's artifacts, with no attestation and no release.
+
+## A test version
+
+For trying an install on a clean machine, with a real signature and attestation, before anyone else
+gets it. Its tag has a `-` (`v0.14.0-rc.1`), so `release.yml` marks the release as a pre-release:
+GitHub never calls it the latest, `knowledge update` does not offer it, and the README's version
+button leaves it out.
+
+The steps are those above, up to 7, in a clone of their own: the checkout your hooks run from keeps
+its version, and nothing but the tag is pushed.
+
+```bash
+git clone <the checkout> ~/dev/knowledge-rc && cd ~/dev/knowledge-rc
+git remote set-url origin https://github.com/atlasatakahraman/knowledge
+```
+
+Install it from the tag's own page, `https://github.com/atlasatakahraman/knowledge/tree/v0.14.0-rc.1`,
+in place of the repository's address. A fault found there means `rc.2`, never a moved tag.

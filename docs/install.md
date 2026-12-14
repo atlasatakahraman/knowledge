@@ -1,31 +1,54 @@
 # Install
 
-Clone the checkout at a release, put the binary beside it, then let it plan the rest. Every step
-the plan takes is also written out below, so a person or an agent can do it by hand and get the
-same machine. One plan covers Claude Code, then every other harness it finds installed (Codex,
-opencode, the Claude desktop app), each under its own `found` line. An agent installing for
-someone follows [AGENTS.md](../AGENTS.md) instead.
+An agent installing for someone follows [AGENTS.md](../AGENTS.md): it asks about you and your rules
+first, shows one summary, and does all of this on your yes. This page is the same install by hand.
+Every step the plan takes is also written out below, so you can do without it and get the same
+machine. One plan covers Claude Code, then every other harness it finds installed (Codex, opencode,
+the Claude desktop app), each under its own `found` line.
 
-```bash
-git -c advice.detachedHead=false clone --branch v0.13.2 https://github.com/atlasatakahraman/knowledge ~/dev/knowledge
-# the binary, from the release (below) or: cargo install --path ~/dev/knowledge --locked
-knowledge setup --plan            # what it would write; nothing is written
-knowledge setup --apply <id>      # exactly that, where <id> is the plan's last line
-```
+1. The tools: [§ Prerequisites](#1-prerequisites).
+2. The checkout, at a release. It stays on the release's tag, so its plugins carry the binary's
+   version. A session start leaves a checkout on a tag alone, and [update.md](update.md) moves it.
 
-The checkout stays on the release's tag, so its plugins carry the binary's version; a session
-start leaves a checkout on a tag alone, and [update.md](update.md) moves it.
+   ```bash
+   git -c advice.detachedHead=false clone --branch v0.13.2 https://github.com/atlasatakahraman/knowledge ~/dev/knowledge
+   ```
+
+3. The binary: [from the release](#the-binary-from-a-release), or
+   `cargo install --path ~/dev/knowledge --locked`.
+4. The setup, with the rules you want in a new vault. `knowledge rules packs` lists them.
+
+   ```bash
+   knowledge setup --plan            # what it would write; nothing is written
+   knowledge setup --apply <id>      # exactly that, where <id> is the plan's last line
+   ```
+
+5. Who you are: the `FILL:` lines of `~/knowledge/00-Meta/Identity.md`, by hand now, or with
+   `/knowledge-interview` in Claude Code on any later day.
+6. The check and the commit. The doctor builds the index and must say PASS.
+
+   ```bash
+   knowledge doctor --repair --pretty
+   git -C ~/knowledge add -A
+   git -C ~/knowledge commit -m "docs(meta): who I am"
+   ```
+
+7. A private copy on GitHub, if you want one. Only this needs `gh auth login`:
+   `gh repo create knowledge-vault --private --source ~/knowledge --remote origin --push`.
+
+Then start a new session in `~/knowledge`: the hooks load at a session's start.
 
 ## The binary from a release
 
-Each release has one archive per platform, `SHA256SUMS` over them and the maintainer's signature
-over that. Into a new, empty folder, download `SHA256SUMS`, `SHA256SUMS.sig` and your platform's
-archive, check it with all three of [verify.md](verify.md)'s steps against the checkout's
-`allowed_signers`, then extract the two binaries into `~/.local/bin`:
+Each release has one archive per platform, `SHA256SUMS` over them, the maintainer's signature over
+that and `attestation.jsonl`, GitHub's word on how they were built. Into a new, empty folder,
+download those three and your platform's archive, check it with all three of
+[verify.md](verify.md)'s steps against the checkout's `allowed_signers`, then extract the two
+binaries into `~/.local/bin`:
 
 ```bash
 u=https://github.com/atlasatakahraman/knowledge/releases/download/v0.13.2 a=knowledge-0.13.2-x86_64-unknown-linux-gnu
-curl -fsSL -O $u/SHA256SUMS -O $u/SHA256SUMS.sig -O $u/$a.tar.gz
+curl -fsSL -O $u/SHA256SUMS -O $u/SHA256SUMS.sig -O $u/attestation.jsonl -O $u/$a.tar.gz
 cp ~/dev/knowledge/allowed_signers .      # then verify.md's three checks
 mkdir -p ~/.local/bin
 tar -xzf $a.tar.gz -C ~/.local/bin --strip-components 1 $a/knowledge $a/knowledge-code
@@ -33,15 +56,16 @@ tar -xzf $a.tar.gz -C ~/.local/bin --strip-components 1 $a/knowledge $a/knowledg
 
 ```powershell
 $u = "https://github.com/atlasatakahraman/knowledge/releases/download/v0.13.2"; $a = "knowledge-0.13.2-x86_64-pc-windows-msvc"
-curl.exe -fsSL -O "$u/SHA256SUMS" -O "$u/SHA256SUMS.sig" -O "$u/$a.zip"
-Copy-Item C:\dev\knowledge\allowed_signers .      # then verify.md's three checks
+curl.exe -fsSL -O "$u/SHA256SUMS" -O "$u/SHA256SUMS.sig" -O "$u/attestation.jsonl" -O "$u/$a.zip"
+Copy-Item $HOME\dev\knowledge\allowed_signers .      # then verify.md's three checks
 New-Item -ItemType Directory -Force $HOME\.local\bin | Out-Null
-tar -xf "$a.zip" -C $HOME\.local\bin --strip-components 1 "$a/knowledge.exe" "$a/knowledge-code.exe"
+& $env:SystemRoot\System32\tar.exe -xf "$a.zip" -C $HOME\.local\bin --strip-components 1 "$a/knowledge.exe" "$a/knowledge-code.exe"
 ```
 
 The folder must be named `bin`: `setup` takes any other for a build folder and WARNs. Windows'
-own `tar` (Windows 10 1803 and later) reads the zip. Put `~/.local/bin` on `PATH` if it is not
-there yet. A platform with no archive builds from the checkout instead: [§ 5](#5-the-knowledge-binary).
+own `tar` (Windows 10 1803 and later) reads the zip, which Git's, often first on `PATH`, cannot.
+Put `~/.local/bin` on `PATH` if it is not there yet. A platform with no archive builds from the
+checkout instead: [§ 5](#5-the-knowledge-binary).
 
 A plan on a new machine, for Claude Code alone (`--harness claude`), with the home folder shown as
 `~`:
@@ -124,15 +148,24 @@ checkout, `<vault>` the vault, `<dev>` the checkouts folder.
 `git`, `claude` (Claude Code) and `gitleaks`, all on `PATH`, plus `gh` to check a release's build
 provenance, or `cargo` (the Rust toolchain) to build the binary from source instead. The hooks
 commit and push their records on their own and scan them with gitleaks first. Without it they
-commit nothing.
+commit nothing. `gh` needs no GitHub account here: only a private copy of the vault does.
 
-| Tool | Linux | Windows |
-|---|---|---|
-| git | your package manager (`pacman -S git`, `apt install git`) | `winget install Git.Git` |
-| claude | `curl -fsSL https://claude.ai/install.sh \| bash` | `irm https://claude.ai/install.ps1 \| iex` |
-| gitleaks | your package manager (`pacman -S gitleaks`, `brew install gitleaks`) | `winget install Gitleaks.Gitleaks` |
-| gh | your package manager (`pacman -S github-cli`, `brew install gh`) | `winget install GitHub.cli` |
-| cargo | `curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs \| sh` | `winget install Rustlang.Rustup` |
+| Tool | Linux | macOS | Windows |
+|---|---|---|---|
+| git | your package manager (`pacman -S git`, `apt install git`) | `xcode-select --install` | `winget install -e --id Git.Git -s winget` |
+| claude | `curl -fsSL https://claude.ai/install.sh \| bash` | the same | `irm https://claude.ai/install.ps1 \| iex` |
+| gitleaks, 8.19 or later | `pacman -S gitleaks`; Debian and Ubuntu: below | `brew install gitleaks` | `winget install -e --id Gitleaks.Gitleaks -s winget` |
+| gh, 2.68 or later | `pacman -S github-cli`; Debian and Ubuntu: below | `brew install gh` | `winget install -e --id GitHub.cli -s winget` |
+| cargo | `curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs \| sh` | the same | `winget install -e --id Rustlang.Rustup -s winget` |
+
+Debian 13 and Ubuntu 24.04 package both at versions too old for this (gitleaks 8.16, gh 2.46 and
+2.45). Take gh from [GitHub's own package repository](https://github.com/cli/cli/blob/trunk/docs/install_linux.md),
+and gitleaks from [its releases](https://github.com/gitleaks/gitleaks/releases): check the archive
+against the release's checksums file, then put `gitleaks` into `~/.local/bin`. On a Mac without
+[Homebrew](https://brew.sh), both have an archive for macOS on their release pages.
+
+In the Windows commands, `-e --id` takes exactly that package, and `-s winget` leaves the Microsoft
+Store out, whose terms `winget` would otherwise stop and ask about.
 
 `rust-toolchain.toml` pins the compiler (1.100.0); rustup fetches it on the first build. On Windows
 rustup also needs the MSVC build tools (Visual Studio Build Tools, "Desktop development with C++").
