@@ -128,14 +128,21 @@ const USAGE: &str = "usage: knowledge rules list [--json] | kernel | check [--st
       [--backstop <staged name>,…] [--repo <folder>] [--branch <name>] [--os windows|linux|macos]";
 
 pub fn run(raw: &[String]) -> Result<u8, Fault> {
-    let args = Args::parse(
+    let hint = " (see `knowledge rules --help`)";
+    let args = Args::strict(
         raw,
         &[
             "seed", "rule", "action", "reason", "id", "words", "unless", "paths", "tools",
             "backstop", "repo", "branch", "os",
         ],
+        &["json", "staged", "restore"],
+        hint,
     )?;
     let verb = args.words.first().map(String::as_str);
+    match verb {
+        Some("enable" | "disable" | "guard") => args.at_most(2, hint)?,
+        _ => args.at_most(1, hint)?,
+    }
     if verb == Some("kernel") {
         emit(&KERNEL.map(|k| format!("- {k}\n")).concat());
         return Ok(0);

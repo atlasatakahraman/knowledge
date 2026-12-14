@@ -2,13 +2,13 @@
 use crate::glob::Globs;
 use crate::state::{self, J, obj};
 use crate::tree::{self, Item, Notes};
-use crate::{Args, Fault, emit};
+use crate::{Args, Fault, PATTERN, emit};
 
 pub const USAGE: &str =
     "knowledge files <glob> [path...] [--size] [--mtime] [--limit N] [--all] [--json]";
 
 pub fn run(raw: &[String]) -> Result<u8, Fault> {
-    let args = Args::strict(raw, &["limit"], &["size", "mtime", "all", "json"])?;
+    let args = Args::strict(raw, &["limit"], &["size", "mtime", "all", "json"], PATTERN)?;
     let Some((glob, paths)) = args.words.split_first() else {
         return Err(Fault::Usage(USAGE.into()));
     };

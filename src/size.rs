@@ -3,7 +3,7 @@
 use crate::glob::Globs;
 use crate::state::{J, obj};
 use crate::tree::{self, Item, Notes};
-use crate::{Args, Fault, emit};
+use crate::{Args, Fault, PATTERN, emit};
 use std::collections::HashMap;
 use std::fs::File;
 use std::io::Read;
@@ -37,7 +37,12 @@ struct Share {
 }
 
 pub fn run(raw: &[String]) -> Result<u8, Fault> {
-    let args = Args::strict(raw, &["glob", "limit"], &["each", "bytes", "all", "json"])?;
+    let args = Args::strict(
+        raw,
+        &["glob", "limit"],
+        &["each", "bytes", "all", "json"],
+        PATTERN,
+    )?;
     let (each, lines, json) = (args.has("each"), !args.has("bytes"), args.has("json"));
     let limit = tree::limit(&args)?;
     let globs = Globs::new(args.all("glob"))?;

@@ -3,7 +3,7 @@
 //! program takes.
 use crate::state::{self, J, obj};
 use crate::tree::{json, safe};
-use crate::{Args, Fault, emit};
+use crate::{Args, Fault, PATTERN, emit};
 use std::io::Read;
 use std::path::PathBuf;
 use std::process::{ChildStderr, ChildStdout, Command, Stdio};
@@ -32,7 +32,7 @@ struct Timed<'a> {
 pub fn run(raw: &[String]) -> Result<u8, Fault> {
     let usage = || Fault::Usage(USAGE.into());
     let at = raw.iter().position(|a| a == "--").ok_or_else(usage)?;
-    let args = Args::strict(&raw[..at], &["n", "warmup"], &["json"])?;
+    let args = Args::strict(&raw[..at], &["n", "warmup"], &["json"], PATTERN)?;
     if let Some(w) = args.words.first() {
         return Err(Fault::Usage(format!(
             "{w}: the command goes after --\n{USAGE}"

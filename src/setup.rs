@@ -2900,7 +2900,8 @@ fn options(args: &Args) -> String {
 }
 
 pub fn run(raw: &[String]) -> Result<u8, Fault> {
-    let args = Args::parse(
+    let hint = " (see `knowledge setup --help`)";
+    let args = Args::strict(
         raw,
         &[
             "vault",
@@ -2911,7 +2912,10 @@ pub fn run(raw: &[String]) -> Result<u8, Fault> {
             "harness",
             "instructions",
         ],
+        &["plan", "remove", "from-template", "adopt", "signing"],
+        hint,
     )?;
+    args.at_most(0, hint)?;
     let remove = args.has("remove");
     if args.has("plan") == args.get("apply").is_some() {
         return Err(Fault::Usage(USAGE.into()));

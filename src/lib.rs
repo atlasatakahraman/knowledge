@@ -98,6 +98,9 @@ pub struct Args {
     flags: Vec<(String, String)>,
 }
 
+/// [`Args::strict`]'s hint for a verb that takes a pattern.
+pub const PATTERN: &str = " (a pattern that starts with - goes after --)";
+
 impl Args {
     pub fn parse(raw: &[String], valued: &[&str]) -> Result<Args, Fault> {
         let mut words = Vec::new();
@@ -118,10 +121,15 @@ impl Args {
         Ok(Args { words, flags })
     }
 
-    /// `parse` for a verb that takes a pattern: a switch it does not know is a fault, one dash
-    /// included, so `-n` is never searched for; `--name=value` works; `--` ends the switches. A
-    /// switch of one letter has one dash.
-    pub fn strict(raw: &[String], valued: &[&str], switches: &[&str]) -> Result<Args, Fault> {
+    /// `parse` for a verb where a switch it does not know is a fault, one dash included: `-n` is
+    /// never searched for, and a misspelt `--pack` never sets up something else. `--name=value`
+    /// works; `--` ends the switches. A switch of one letter has one dash. `hint` ends the fault.
+    pub fn strict(
+        raw: &[String],
+        valued: &[&str],
+        switches: &[&str],
+        hint: &str,
+    ) -> Result<Args, Fault> {
         let (mut words, mut flags) = (Vec::new(), Vec::new());
         let mut it = raw.iter();
         while let Some(a) = it.next() {
@@ -148,13 +156,20 @@ impl Args {
             } else if switches.contains(&name) && value.is_none() {
                 String::new()
             } else {
-                return Err(Fault::Usage(format!(
-                    "unknown switch {a} (a pattern that starts with - goes after --)"
-                )));
+                return Err(Fault::Usage(format!("unknown switch {a}{hint}")));
             };
             flags.push((name.to_string(), value));
         }
         Ok(Args { words, flags })
+    }
+
+    /// More than `most` plain words is a fault that names the first one too many: `--packs code git`
+    /// would otherwise lose `git` without a word.
+    pub fn at_most(&self, most: usize, hint: &str) -> Result<(), Fault> {
+        match self.words.get(most) {
+            Some(w) => Err(Fault::Usage(format!("{w}: one word too many{hint}"))),
+            None => Ok(()),
+        }
     }
 
     pub fn has(&self, name: &str) -> bool {

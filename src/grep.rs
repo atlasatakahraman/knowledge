@@ -3,7 +3,7 @@
 use crate::glob::{self, Globs};
 use crate::state::{J, obj};
 use crate::tree::{self, Item, Notes};
-use crate::{Args, Fault, emit};
+use crate::{Args, Fault, PATTERN, emit};
 use regex::bytes::{Regex, RegexBuilder};
 use std::fs::File;
 use std::io::Read;
@@ -54,6 +54,7 @@ pub fn run(raw: &[String]) -> Result<u8, Fault> {
         raw,
         &["glob", "context", "limit"],
         &["count", "files", "all", "json"],
+        PATTERN,
     )
     .map_err(|fault| name_own(fault, raw))?;
     let Some((pattern, paths)) = args.words.split_first() else {
