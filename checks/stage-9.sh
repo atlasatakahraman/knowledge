@@ -190,6 +190,22 @@ else
   check "update --plan names this binary, then says no release exists or names the latest" \
     'printf "%s" "$up" | head -n 1 | grep -q "^knowledge [0-9.]*, " && printf "%s" "$up" | grep -qE "^(No release is published yet at |latest release: v)"'
 fi
+# The same steps from a saved answer: with the release's attestation file the provenance check needs
+# no sign-in, and a release from before it (0.13.2) keeps the command that asks GitHub.
+printf '{"tag_name": "v9.9.9", "assets": []}\n' > "$TMP/empty.json"
+target=$(k update --plan --release "$TMP/empty.json" | sed -n '1s/^knowledge [0-9.]*, //p' | tr -d '\r')
+answer() { # <tag> <extra asset>...
+  printf '{"tag_name": "%s", "html_url": "https://example.invalid/%s", "assets": [' "$1" "$1"
+  sep=""; for a in "knowledge-${1#v}-$target.zip" SHA256SUMS SHA256SUMS.sig "${@:2}"; do
+    printf '%s{"name": "%s", "browser_download_url": "https://example.invalid/%s"}' "$sep" "$a" "$a"; sep=", "
+  done
+  printf ']}\n'
+}
+answer v9.9.9-rc.1 attestation.jsonl > "$TMP/with.json"; answer v9.9.9 > "$TMP/without.json"
+check "update --plan checks the provenance with the release's attestation file" \
+  'k update --plan --release "$TMP/with.json" > "$TMP/with.txt" && grep -q "^   https://example.invalid/attestation.jsonl$" "$TMP/with.txt" && grep -qF "knowledge-9.9.9-rc.1-$target.zip --bundle attestation.jsonl --repo " "$TMP/with.txt" && grep -q -- "--source-ref refs/tags/v9.9.9-rc.1 --deny" "$TMP/with.txt"'
+check "and asks GitHub for it when the release has no such file" \
+  'k update --plan --release "$TMP/without.json" > "$TMP/without.txt" && grep -qF "knowledge-9.9.9-$target.zip --repo " "$TMP/without.txt" && ! grep -q "attestation.jsonl" "$TMP/without.txt"'
 check "update --apply is refused with the reason" \
   '! k update --apply x > "$TMP/ua.txt" 2>&1 && grep -q "not built" "$TMP/ua.txt"'
 unset KNOWLEDGE_HOME

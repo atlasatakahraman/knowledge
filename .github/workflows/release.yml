@@ -1,9 +1,9 @@
 # Packages the two binaries for every target build.yml builds (spec D21, vault audit Stage 9). A v*
-# tag builds each target, writes one SHA256SUMS over the archives, attests each archive's build
-# provenance and opens a draft release; the owner signs SHA256SUMS with the release key on their own
-# machine and publishes the draft (docs/release.md; users check it with docs/verify.md).
-# workflow_dispatch is the dry run: the archives
-# and SHA256SUMS stay workflow artifacts, with no attestation and no release.
+# tag builds each target, writes one SHA256SUMS over the archives, attests their build provenance in
+# one attestation.jsonl and opens a draft release; the owner signs SHA256SUMS with the release key
+# on their own machine and publishes the draft (docs/release.md; users check it with
+# docs/verify.md). workflow_dispatch is the dry run: the archives and SHA256SUMS stay workflow
+# artifacts, with no attestation and no release.
 name: release
 
 on:
@@ -104,10 +104,18 @@ jobs:
           path: dist
           merge-multiple: true
       - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        id: attest
         with:
           subject-path: |
             dist/*.zip
             dist/*.tar.gz
+      # One attestation covers every archive. It ships beside them, so `gh attestation verify
+      # --bundle` checks an archive with no GitHub sign-in (docs/verify.md). A tag with a `-`
+      # (v0.14.0-rc.1) is a test version: a pre-release, which GitHub never calls the latest.
       - env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "$GITHUB_REF_NAME" dist/* --repo "$GITHUB_REPOSITORY" --draft --verify-tag --title "$GITHUB_REF_NAME"
+          BUNDLE: ${{ steps.attest.outputs.bundle-path }}
+        run: |
+          cp "$BUNDLE" dist/attestation.jsonl
+          pre=""; [[ "$GITHUB_REF_NAME" != *-* ]] || pre=--prerelease
+          gh release create "$GITHUB_REF_NAME" dist/* --repo "$GITHUB_REPOSITORY" --draft --verify-tag --title "$GITHUB_REF_NAME" $pre

@@ -47,7 +47,7 @@ const USAGE: &str = "usage:
                          [--keep-output-style]
   knowledge setup --apply <id> [the same options] | --remove --plan | --remove --apply <id>
   knowledge setup --harness claude|codex|opencode|claude-desktop|generic ...   (one harness alone)
-  knowledge update --plan   (the latest release and the steps to take; downloads nothing)
+  knowledge update --plan [--release <file>]   (the latest release and the steps to take; downloads nothing)
   knowledge flush <session-id> [<cwd>] [--transcript <file>] [--date <YYYY-MM-DD>] [--dry-run [--from-start]]
   knowledge compile [--force] [--dry-run]
   knowledge post-bash [--backfill <since>] [--dry-run]

@@ -295,10 +295,11 @@ you read.
     ),
     (
         &["update"],
-        "knowledge update --plan
+        "knowledge update --plan [--release <file>]
 
 One HTTPS call for the latest release, then this platform's steps. Downloads nothing and installs
-nothing (docs/update.md).
+nothing (docs/update.md). --release reads GitHub's answer for one release from a file instead, with
+no call at all: a draft or a test version, before it is published (docs/release.md).
 
 When: you choose to check for a new version; nothing checks on its own.
 Why:  no telemetry and no auto-update: the network is touched only when you ask.

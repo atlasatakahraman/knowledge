@@ -3,9 +3,12 @@
 //! and replaces nothing, and nothing runs it on its own: an updater that phones home is a
 //! telemetry surface ([[0038-no-in-app-updater]]). `--apply` is not built: on Windows the replace
 //! needs every app that runs `knowledge mcp` quit first, and that stays a step the user takes.
+//!
+//! `--release <file>` reads GitHub's answer from a file instead, with no call at all: the steps of
+//! a draft or a test version, which "latest" never names, are read before it is published.
 use crate::{Args, Fault, config, emit, fetch, setup, state};
 
-const USAGE: &str = "knowledge update --plan";
+const USAGE: &str = "knowledge update --plan [--release <file>]";
 
 /// The release key, built in from the repo's `allowed_signers` (docs/release.md): an update is
 /// checked against the key the user already trusts, not one fetched beside the new archive.
@@ -41,7 +44,7 @@ const TARGET: &str = if cfg!(all(windows, target_arch = "x86_64")) {
 };
 
 pub fn run(raw: &[String]) -> Result<u8, Fault> {
-    let args = Args::parse(raw, &[])?;
+    let args = Args::parse(raw, &["release"])?;
     if args.has("apply") {
         return Err(Fault::Usage(format!(
             "{USAGE}: --apply is not built. Replacing the binary needs every app that runs \
@@ -61,7 +64,16 @@ pub fn run(raw: &[String]) -> Result<u8, Fault> {
     };
     let mut out = format!("knowledge {version}, {target}\n");
     let api = format!("https://api.github.com/repos/{slug}/releases/latest");
-    let (status, _, _, body) = fetch::request(&api, false)?;
+    let (from, status, body) = match args.get("release") {
+        Some(file) => {
+            let body = std::fs::read(file).map_err(|e| Fault::Io(file.to_string(), e))?;
+            (file.to_string(), 200, body)
+        }
+        None => {
+            let (status, _, _, body) = fetch::request(&api, false)?;
+            (api, status, body)
+        }
+    };
     let sk = config::load()
         .ok()
         .and_then(|c| setup::checkout(&c.dev))
@@ -79,10 +91,10 @@ pub fn run(raw: &[String]) -> Result<u8, Fault> {
         return Ok(0);
     }
     if !(200..300).contains(&status) {
-        return Err(Fault::Net(format!("{api}: HTTP {status}")));
+        return Err(Fault::Net(format!("{from}: HTTP {status}")));
     }
     let rel: serde_json::Value = serde_json::from_slice(&body)
-        .map_err(|e| Fault::Net(format!("{api}: not the release JSON: {e}")))?;
+        .map_err(|e| Fault::Net(format!("{from}: not the release JSON: {e}")))?;
     let tag = rel["tag_name"].as_str().unwrap_or_default();
     let page = rel["html_url"].as_str().unwrap_or_default();
     out.push_str(&format!("latest release: {tag}  {page}\n"));
@@ -139,8 +151,14 @@ pub fn run(raw: &[String]) -> Result<u8, Fault> {
             format!("grep -F \"  {file}\" SHA256SUMS | {sum} -c -"),
         )
     };
+    // With the release's own attestation file gh needs no GitHub sign-in. Releases up to 0.13.2 have
+    // none, and gh asks GitHub for it.
+    let (attested, bundle) = match url(&|n| n == "attestation.jsonl") {
+        Some(u) => (format!("   {u}\n"), "--bundle attestation.jsonl "),
+        None => (String::new(), ""),
+    };
     let provenance = format!(
-        "gh attestation verify {file} --repo {slug} --signer-workflow \
+        "gh attestation verify {file} {bundle}--repo {slug} --signer-workflow \
          {slug}/.github/workflows/release.yml --source-ref refs/tags/{tag} --deny-self-hosted-runners"
     );
     let quit = if cfg!(windows) {
@@ -150,7 +168,7 @@ pub fn run(raw: &[String]) -> Result<u8, Fault> {
         "Quit every app that runs `knowledge mcp` (the Claude desktop app, Codex, opencode)."
     };
     out.push_str(&format!(
-        "\n1. Download into an empty folder:\n   {archive}\n   {sums}\n   {sig}\n\
+        "\n1. Download into an empty folder:\n   {archive}\n   {sums}\n   {sig}\n{attested}\
          2. Verify before extracting (docs/verify.md has each step). Save this line as\n   \
          allowed_signers beside them: the release key this binary was built with, so the new\n   \
          release is checked against a key you already trust, not one fetched beside it:\n     \
