@@ -3,3 +3,5 @@ githooks/* text eol=lf
 # allowed_signers is read byte for byte by ssh-keygen and built into the binary by include_str!:
 # one LF line on every OS, so a Windows build prints the same line a Linux one does.
 allowed_signers text eol=lf
+# packs/ is the rule text built into the binary by include_str!: the same bytes from every build.
+packs/* text eol=lf

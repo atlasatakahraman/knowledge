@@ -17,6 +17,8 @@ opencode/       knowledge.ts  the opencode plugin: a shim that spawns the binary
 skills/knowledge/             /knowledge new|edit <kind> - writes notes in the vault's conventions
 skills/knowledge-*/           /knowledge-commits /knowledge-log /knowledge-sync /knowledge-usage,
                               slash-only (disable-model-invocation)
+packs/          <group>.md    the rule groups, the guards and kinds of their rules (lock.json) and the
+                              personal choices (choices.json); built into the binary
 template/                     the empty vault: folders, MOCs, conventions, system docs, Identity and
                               Hard-Rules with the generic rule packs (`FILL:` marks each placeholder)
 bench/                        the token benchmark (benchmark.md)

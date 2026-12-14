@@ -87,6 +87,15 @@ pub fn applies(lock: &Lock, g: &Guard, place: &Place) -> bool {
         && (g.branch.is_empty() || g.branch == place.branch)
 }
 
+/// The guard that answers this shell line in any folder: one bound to a repo or a branch does not count.
+pub fn asks<'a>(lock: &'a Lock, line: &str) -> Option<&'a Guard> {
+    let anywhere = Place {
+        repo: String::new(),
+        branch: String::new(),
+    };
+    judge_shell(lock, &anywhere, line, "", false)
+}
+
 fn judge_shell<'a>(
     lock: &'a Lock,
     place: &Place,

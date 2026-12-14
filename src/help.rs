@@ -220,17 +220,23 @@ between machines out of your scripts.
         "knowledge rules list [--json] | kernel
 knowledge rules check [--staged] [--restore]
 knowledge rules lock [--seed <file>]
+knowledge rules packs [--json]
+knowledge rules add [<group>...] [--choices <question>=<answer>,...]
 knowledge rules enable|disable <pack>
 knowledge rules guard add --rule <id> --action deny|ask --reason <text> [--words ...] [--paths ...]
                           [--tools ...] [--backstop ...] [--unless ...] [--repo ...] [--branch ...] [--os ...]
 
 list: the packs, rules and guards in the lock; kernel: the rules that are code, not text. check:
 Hard-Rules against the lock (--staged the staged copy, --restore a changed rule back from HEAD).
-lock: re-stamps the lock after you edit Hard-Rules. enable|disable: a pack's guards. guard add:
-a new guard; add-only, and the rules-files guard asks first.
+lock: re-stamps the lock after you edit Hard-Rules. packs: every rule group built in, the ones
+this vault has, and the personal choices with their answers; it works before there is a vault.
+add: puts groups and answers into Hard-Rules and the lock, and stamps only what it added.
+enable|disable: a pack's guards; its text still loads. guard add: a new guard; add-only, and the
+rules-files guard asks first.
 
-When: after editing Hard-Rules (lock); when the doctor's rules check fails (check); to turn a
-rule into a guard the agent cannot talk its way past (guard add).
+When: after editing Hard-Rules (lock); when the doctor's rules check fails (check); your work
+changed and a group fits it now (packs, add); to turn a rule into a guard the agent cannot talk
+its way past (guard add).
 Why:  a rule in a file is advice; a guard on every tool call is enforcement, and the lock shows
 any edit that did not go through you.
 ",

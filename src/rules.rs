@@ -5,7 +5,7 @@
 //! not: packs, kinds, enforcement points, guards and a hash of every unit. Nothing is added to the
 //! primed text, so the metadata costs no tokens.
 use crate::config::{self, Config};
-use crate::{Args, Fault, emit, vault};
+use crate::{Args, Fault, emit, packs, vault};
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
@@ -46,10 +46,17 @@ const KERNEL: [&str; 9] = [
 ];
 
 /// A unit of the rules note: the head, a pack's preamble, or a rule.
+#[derive(Clone)]
 pub struct Unit {
     pub id: String,
     pub section: String,
     pub text: String,
+}
+
+impl Unit {
+    pub fn is_preamble(&self) -> bool {
+        self.id == "head" || self.id.ends_with(".preamble")
+    }
 }
 
 #[derive(Serialize, Deserialize, Clone)]
@@ -110,19 +117,21 @@ pub struct Guard {
 /// the guards. After the first lock, `rules lock` keeps all of it and only re-stamps the hashes.
 #[derive(Deserialize, Default)]
 #[serde(default)]
-struct Seed {
-    packs: HashMap<String, String>,
-    rules: HashMap<String, Meta>,
-    guards: Vec<Guard>,
+pub struct Seed {
+    pub packs: HashMap<String, String>,
+    pub rules: HashMap<String, Meta>,
+    pub guards: Vec<Guard>,
 }
 
 #[derive(Deserialize, Clone)]
-struct Meta {
+pub struct Meta {
     kind: String,
     enforce: Vec<String>,
 }
 
-const USAGE: &str = "usage: knowledge rules list [--json] | kernel | check [--staged] [--restore] | lock [--seed <file>] | enable|disable <pack>
+const USAGE: &str = "usage: knowledge rules list [--json] | kernel | check [--staged] [--restore] | lock [--seed <file>]
+  | packs [--json] | add [<group>...] [--choices <question>=<answer>,...]
+  | enable|disable <pack>   (its guards; the text still loads)
   | guard add --rule <id> --action deny|ask --reason <text> [--id <id>]
       [--words \"<word> <word>; <word> …\"] [--unless <w>,<w>] [--paths <p>,<p>] [--tools <t>,<t>]
       [--backstop <staged name>,…] [--repo <folder>] [--branch <name>] [--os windows|linux|macos]";
@@ -133,13 +142,14 @@ pub fn run(raw: &[String]) -> Result<u8, Fault> {
         raw,
         &[
             "seed", "rule", "action", "reason", "id", "words", "unless", "paths", "tools",
-            "backstop", "repo", "branch", "os",
+            "backstop", "repo", "branch", "os", "choices",
         ],
         &["json", "staged", "restore"],
         hint,
     )?;
     let verb = args.words.first().map(String::as_str);
     match verb {
+        Some("add") => {}
         Some("enable" | "disable" | "guard") => args.at_most(2, hint)?,
         _ => args.at_most(1, hint)?,
     }
@@ -147,8 +157,12 @@ pub fn run(raw: &[String]) -> Result<u8, Fault> {
         emit(&KERNEL.map(|k| format!("- {k}\n")).concat());
         return Ok(0);
     }
+    if verb == Some("packs") {
+        return packs::list(&args);
+    }
     let cfg = config::load()?;
     match verb {
+        Some("add") => packs::add(&cfg, &args),
         Some("list") => list(&cfg, &args),
         Some("check") => check(&cfg, &args),
         Some("lock") => lock(&cfg, &args),
@@ -387,7 +401,7 @@ pub fn read_lock(path: &Path) -> Result<Option<Lock>, Fault> {
     }
 }
 
-fn need_lock(cfg: &Config) -> Result<Lock, Fault> {
+pub fn need_lock(cfg: &Config) -> Result<Lock, Fault> {
     read_lock(&cfg.abs_of(LOCK))?.ok_or_else(|| {
         Fault::Config(format!(
             "no {LOCK}: the owner runs `knowledge rules lock` first"
@@ -395,13 +409,16 @@ fn need_lock(cfg: &Config) -> Result<Lock, Fault> {
     })
 }
 
-fn write_lock(cfg: &Config, lock: &Lock) -> Result<(), Fault> {
-    let path = cfg.abs_of(LOCK);
-    let text = serde_json::to_string_pretty(lock)? + "\n";
-    std::fs::write(&path, text).map_err(|e| Fault::io(&path, e))
+pub fn lock_text(lock: &Lock) -> Result<String, Fault> {
+    Ok(serde_json::to_string_pretty(lock)? + "\n")
 }
 
-fn read(path: &Path) -> Result<String, Fault> {
+pub fn write_lock(cfg: &Config, lock: &Lock) -> Result<(), Fault> {
+    let path = cfg.abs_of(LOCK);
+    std::fs::write(&path, lock_text(lock)?).map_err(|e| Fault::io(&path, e))
+}
+
+pub fn read(path: &Path) -> Result<String, Fault> {
     std::fs::read_to_string(path).map_err(|e| Fault::io(path, e))
 }
 
@@ -418,7 +435,7 @@ fn git_show(cfg: &Config, spec: &str) -> Option<String> {
         .then(|| String::from_utf8_lossy(&out.stdout).into_owned())
 }
 
-fn build(units: &[Unit], old: Option<&Lock>, seed: &Seed) -> Lock {
+pub fn build(units: &[Unit], old: Option<&Lock>, seed: &Seed) -> Lock {
     let mut packs: Vec<Pack> = Vec::new();
     for u in units {
         if packs.iter().any(|p| p.section == u.section) {
@@ -458,9 +475,8 @@ fn build(units: &[Unit], old: Option<&Lock>, seed: &Seed) -> Lock {
                     enforce: r.enforce.clone(),
                 })
             });
-            let preamble = u.id == "head" || u.id.ends_with(".preamble");
             let meta = meta.unwrap_or_else(|| Meta {
-                kind: if preamble { "preamble" } else { "agent" }.into(),
+                kind: if u.is_preamble() { "preamble" } else { "agent" }.into(),
                 enforce: vec!["P".into(), "R".into()],
             });
             Rule {
@@ -640,7 +656,7 @@ fn check(cfg: &Config, args: &Args) -> Result<u8, Fault> {
 }
 
 /// The first five changes, then a count: a deleted file would otherwise name all 150 units.
-fn few(d: &[String]) -> String {
+pub fn few(d: &[String]) -> String {
     let more = if d.len() > 5 {
         format!(" and {} more", d.len() - 5)
     } else {
@@ -762,7 +778,11 @@ fn toggle(cfg: &Config, args: &Args, on: bool) -> Result<u8, Fault> {
     write_lock(cfg, &lock)?;
     emit(&format!(
         "rules: pack `{name}` {}\n",
-        if on { "enabled" } else { "disabled" }
+        if on {
+            "enabled"
+        } else {
+            "disabled: its guards only, the text still loads"
+        }
     ));
     Ok(0)
 }

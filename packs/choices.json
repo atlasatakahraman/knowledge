@@ -1,0 +1,105 @@
+[
+  {
+    "id": "landing",
+    "question": "Where does work land?",
+    "answers": [
+      {
+        "id": "main",
+        "label": "straight on the default branch",
+        "text": [
+          "- **Work lands on the default branch.** No feature branches and no pull requests in my own",
+          "  repositories unless I ask for one. ({{today}})"
+        ]
+      },
+      {
+        "id": "branch",
+        "label": "a branch and a pull request",
+        "text": [
+          "- **Each change gets its own branch and a pull request.** Nothing is committed to the default branch",
+          "  directly, and merging is mine. The vault is the exception: it stays on its default branch.",
+          "  ({{today}})"
+        ]
+      },
+      {
+        "id": "repository",
+        "label": "depends on the repository",
+        "text": [
+          "- **The repository decides where work lands.** Follow its contributing guide, then its recent",
+          "  history. When neither says, ask once and write the answer into its `CLAUDE.md`. ({{today}})"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "tests",
+    "question": "When are tests written?",
+    "answers": [
+      {
+        "id": "with-change",
+        "label": "with the change",
+        "text": [
+          "- **Tests come with the change.** New behaviour and every fixed bug get a test in the same commit, in",
+          "  the project's own test framework, and the suite passes before the commit. ({{today}})"
+        ]
+      },
+      {
+        "id": "finished",
+        "label": "when the project is finished",
+        "text": [
+          "- **Tests come when a project is finished.** Until then: types, lint and one check that can be run,",
+          "  no test suites. When I say a project is done, confirm once, then add the tests and CI. ({{today}})"
+        ]
+      },
+      {
+        "id": "asked",
+        "label": "only when asked",
+        "text": [
+          "- **Tests are written only when I ask.** Types, lint and the existing tests still run with each",
+          "  change. ({{today}})"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "subagents",
+    "question": "May the agent use subagents?",
+    "answers": [
+      {
+        "id": "freely",
+        "label": "freely",
+        "text": [
+          "- **Subagents are fine where they help.** Each gets the task, the rules that apply and what done looks",
+          "  like. Check its result before using it, and never let two edit the same file. ({{today}})"
+        ]
+      },
+      {
+        "id": "asked",
+        "label": "only when asked",
+        "text": [
+          "- **Subagents only when I ask.** Otherwise the work stays in this session. ({{today}})"
+        ]
+      },
+      {
+        "id": "never",
+        "label": "never",
+        "text": [
+          "- **No subagents.** They start without these rules and this conversation, so the work stays in this",
+          "  session. ({{today}})"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "icons",
+    "question": "Which icon library? (with shadcn)",
+    "answers": [
+      {
+        "id": "<name>",
+        "label": "the one their projects already use or the one they name, else Lucide or Hugeicons",
+        "text": [
+          "- **Icons come from {{library}}.** ({{today}})"
+        ]
+      }
+    ]
+  }
+]

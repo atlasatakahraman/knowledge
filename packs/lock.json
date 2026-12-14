@@ -1,0 +1,111 @@
+{
+  "rules": {
+    "the-least-code-that-solves-the-problem": { "kind": "agent", "enforce": ["P", "R", "C"] },
+    "nothing-is-committed-until-i-give-an-explicit-go": { "kind": "agent", "enforce": ["P", "R", "G"] },
+    "gate-before-every-commit-types-lint-build-secret": { "kind": "agent", "enforce": ["P", "R", "C"] },
+    "never-push-to-production-deploy-autonomously": { "kind": "agent", "enforce": ["P", "R", "G"] },
+    "deletions-are-measured-and-shown-and-nothing-goe": { "kind": "agent", "enforce": ["P", "R", "G"] },
+    "never-move-primed-content-behind-a-link": { "kind": "knowledge", "enforce": ["P", "R", "G", "C", "D"] },
+    "one-way-or-hard-to-reverse-decisions-get-a-stand": { "kind": "knowledge", "enforce": ["P", "R"] },
+    "never-add-a-dependency-without-asking-first": { "kind": "agent", "enforce": ["P", "R", "G"] },
+    "bun-never-npm-pnpm-yarn-or-npx": { "kind": "agent", "enforce": ["P", "R", "G"] },
+    "bunx-bun-package-never-bare-bunx": { "kind": "agent", "enforce": ["P", "R", "G"] }
+  },
+  "guards": [
+    {
+      "id": "rules-files",
+      "rule": "never-move-primed-content-behind-a-link",
+      "action": "ask",
+      "reason": "the rules and their lock change only on the owner's yes",
+      "words": [
+        ["knowledge", "rules", "lock"],
+        ["knowledge", "rules", "add"],
+        ["knowledge", "rules", "enable"],
+        ["knowledge", "rules", "disable"],
+        ["knowledge", "rules", "guard"]
+      ],
+      "paths": ["*/hard-rules.md", "*/identity.md", "*/rules.lock", "~/.claude/claude.md"]
+    },
+    {
+      "id": "production",
+      "rule": "never-push-to-production-deploy-autonomously",
+      "action": "ask",
+      "reason": "production and deploys need the owner's explicit yes, every time (Hard-Rules § Safety)",
+      "words": [
+        ["vercel", "--prod"],
+        ["vercel", "promote"],
+        ["supabase", "db", "push"],
+        ["supabase", "functions", "deploy"]
+      ],
+      "tools": ["*__apply_migration", "*__deploy_*", "*__create_deployment", "*__request_promote", "*__request_rollback"]
+    },
+    {
+      "id": "discard-work",
+      "rule": "deletions-are-measured-and-shown-and-nothing-goe",
+      "action": "ask",
+      "reason": "this git command discards work: the owner picks what goes (Hard-Rules § Safety)",
+      "words": [
+        ["git", "reset", "--hard"],
+        ["git", "clean"],
+        ["git", "branch", "-D"]
+      ]
+    },
+    {
+      "id": "push",
+      "rule": "nothing-is-committed-until-i-give-an-explicit-go",
+      "action": "ask",
+      "reason": "each push needs its own yes (Hard-Rules § Git)",
+      "words": [
+        ["git", "push"]
+      ]
+    },
+    {
+      "id": "dependency-add",
+      "rule": "never-add-a-dependency-without-asking-first",
+      "action": "ask",
+      "reason": "a new dependency waits for the owner's yes, after a compared question (Hard-Rules § Dependencies and licensing)",
+      "words": [
+        ["bun", "add"],
+        ["bun", "install", "*"],
+        ["bun", "i", "*"],
+        ["pnpm", "add"],
+        ["pnpm", "install", "*"],
+        ["pnpm", "i", "*"],
+        ["yarn", "add"],
+        ["npm", "add"],
+        ["npm", "install", "*"],
+        ["npm", "i", "*"],
+        ["cargo", "add"],
+        ["dotnet", "add", "package"],
+        ["dotnet", "package", "add"],
+        ["pip", "install", "*"],
+        ["pip3", "install", "*"],
+        ["uv", "add"],
+        ["poetry", "add"],
+        ["go", "get"]
+      ]
+    },
+    {
+      "id": "no-npm",
+      "rule": "bun-never-npm-pnpm-yarn-or-npx",
+      "action": "ask",
+      "reason": "bun, not npm, pnpm, yarn or npx, unless this repository runs on another manager (Hard-Rules § Bun)",
+      "words": [
+        ["npm"],
+        ["pnpm"],
+        ["yarn"],
+        ["npx"]
+      ]
+    },
+    {
+      "id": "bare-bunx",
+      "rule": "bunx-bun-package-never-bare-bunx",
+      "action": "deny",
+      "reason": "`bunx --bun <package>`, never bare `bunx`: without the flag node runs the package (Hard-Rules § Bun)",
+      "words": [
+        ["bunx"]
+      ],
+      "unless": ["--bun"]
+    }
+  ]
+}

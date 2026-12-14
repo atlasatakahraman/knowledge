@@ -30,6 +30,7 @@ pub mod linkcheck;
 pub mod mcp;
 pub mod memory;
 pub mod note;
+pub mod packs;
 pub mod recorder;
 pub mod records;
 pub mod rules;

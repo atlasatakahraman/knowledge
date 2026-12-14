@@ -34,7 +34,8 @@ const USAGE: &str = "usage:
   knowledge ledger list | promote <src> <path|not-a-decision>
   knowledge config [<key>]
   knowledge rules list [--json] | kernel | check [--staged] [--restore] | lock [--seed <file>]
-  knowledge rules enable|disable <pack>
+  knowledge rules packs [--json] | add [<group>...] [--choices <question>=<answer>,...]
+  knowledge rules enable|disable <pack>   (its guards; the text still loads)
   knowledge hook session|prompt|pre-tool|post-edit|post-bash|capture --harness <id> [--pin <version>]
   knowledge doctor [--pretty] [--repair] [--record] [--only <id,...>]
   knowledge doctor --only portable [--json]
