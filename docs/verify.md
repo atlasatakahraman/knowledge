@@ -23,7 +23,7 @@ From the release page, into an empty folder: your platform's archive, `SHA256SUM
 `SHA256SUMS.sig` and `attestation.jsonl`. Then `allowed_signers` from the same tag:
 
 ```
-https://raw.githubusercontent.com/atlasatakahraman/knowledge/v0.13.2/allowed_signers
+https://raw.githubusercontent.com/atlasatakahraman/knowledge/v0.14.0-rc.2/allowed_signers
 ```
 
 It holds one line, the release key:
@@ -71,17 +71,17 @@ Couldn't verify signature: namespace does not match
 ## 2. The checksum
 
 ```bash
-grep -F "  knowledge-0.13.2-x86_64-unknown-linux-gnu.tar.gz" SHA256SUMS | sha256sum -c -
+grep -F "  knowledge-0.14.0-rc.2-x86_64-unknown-linux-gnu.tar.gz" SHA256SUMS | sha256sum -c -
 ```
 
 ```
-knowledge-0.13.2-x86_64-unknown-linux-gnu.tar.gz: OK
+knowledge-0.14.0-rc.2-x86_64-unknown-linux-gnu.tar.gz: OK
 ```
 
 On macOS, `shasum -a 256 -c -` in place of `sha256sum -c -`. On Windows:
 
 ```powershell
-$f = "knowledge-0.13.2-x86_64-pc-windows-msvc.zip"
+$f = "knowledge-0.14.0-rc.2-x86_64-pc-windows-msvc.zip"
 ((Get-FileHash $f -Algorithm SHA256).Hash + "  $f") -in (Get-Content SHA256SUMS)
 ```
 
@@ -90,10 +90,10 @@ $f = "knowledge-0.13.2-x86_64-pc-windows-msvc.zip"
 ## 3. The build provenance
 
 ```bash
-gh attestation verify knowledge-0.13.2-x86_64-unknown-linux-gnu.tar.gz \
+gh attestation verify knowledge-0.14.0-rc.2-x86_64-unknown-linux-gnu.tar.gz \
   --bundle attestation.jsonl --repo atlasatakahraman/knowledge \
   --signer-workflow atlasatakahraman/knowledge/.github/workflows/release.yml \
-  --source-ref refs/tags/v0.13.2 --deny-self-hosted-runners
+  --source-ref refs/tags/v0.14.0-rc.2 --deny-self-hosted-runners
 ```
 
 `attestation.jsonl` is one attestation for all of the release's archives, signed through Sigstore
