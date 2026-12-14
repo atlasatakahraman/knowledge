@@ -108,6 +108,19 @@ cp "$TMP/out/CLAUDE.md" "$md"
 check "putting the file back makes the plan current again" '[ "$(plan_id "$(k --plan)")" = "$id" ]'
 check "--plan removes the three links from before 0.13.0, dangling, by their targets' tails" \
   '[ "$(printf "%s\n" "$plan" | grep -cE "^  remove  link .*/(\.claude/hooks|\.claude/skills/brain|\.agents/skills/brain): renamed in 0\.13\.0$")" = 3 ]'
+# gitleaks before 8.19, which Debian and Ubuntu package, has no `git` command: every commit would be
+# refused, so the plan says so instead of "ok". A stand-in, since the real one is not here to run.
+fake_gitleaks() { # <its help's usage line>: a gitleaks first on PATH that prints only that
+  mkdir -p "$TMP/out/fake"
+  printf '@echo   %s\r\n' "$1" > "$TMP/out/fake/gitleaks.cmd"
+  printf '#!/bin/sh\necho "  %s"\n' "$1" > "$TMP/out/fake/gitleaks"; chmod +x "$TMP/out/fake/gitleaks"
+}
+prereqs() { PATH="$TMP/out/fake:$PATH" k --plan | grep "^  [A-Za-z]*  *prerequisites "; }
+fake_gitleaks 'gitleaks [command]'
+check "--plan warns about a gitleaks too old to scan a commit" \
+  'prereqs | grep -q "^  WARN .*too old to scan a commit" && ! prereqs | grep -q "^  ok .*gitleaks"'
+fake_gitleaks 'gitleaks git [flags] [repo]'
+check "and takes one that can" '! prereqs | grep -q "too old" && prereqs | grep -q "^  ok .*gitleaks"'
 # The old plugin pair beside the new one: planned away after it (plan only, so the real `claude`
 # CLI never runs against the fixture).
 cp "$HOME/.claude/plugins/known_marketplaces.json" "$TMP/out/km.json"

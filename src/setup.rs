@@ -629,9 +629,24 @@ const PREREQS: [(&str, &str, &str, &str); 2] = [
         "gitleaks",
         "records commit nothing unscanned",
         "your package manager (pacman -S gitleaks)",
-        "winget install Gitleaks.Gitleaks",
+        "winget install -e --id Gitleaks.Gitleaks -s winget",
     ),
 ];
+
+/// Whether this gitleaks has the `git` command (8.19 on). Ubuntu 24.04 and Debian 13 package 8.16,
+/// where each commit would be refused as if the scan had found a secret. The help text is asked, not
+/// the version: a distribution's build may not carry one.
+fn scans_commits(gitleaks: &Path) -> bool {
+    let help = state::run(
+        gitleaks,
+        &["git", "--help"],
+        None,
+        None,
+        &[],
+        Duration::from_secs(10),
+    );
+    help.stdout.contains("gitleaks git ")
+}
 
 /// The vault and the checkouts folder: the flags, else config.json, else ~/knowledge and ~/dev.
 fn place(args: &Args, config: &J) -> Place {
@@ -658,7 +673,7 @@ fn plan_setup(args: &Args) -> Plan {
     }
     if which("git").is_none() {
         let how = if cfg!(windows) {
-            "winget install Git.Git"
+            "winget install -e --id Git.Git -s winget"
         } else {
             "your package manager (pacman -S git)"
         };
@@ -671,8 +686,12 @@ fn plan_setup(args: &Args) -> Plan {
     }
     let mut have = vec!["git"];
     for (name, why, unix, win) in PREREQS {
-        if which(name).is_some() {
-            have.push(name);
+        if let Some(found) = which(name) {
+            if name == "gitleaks" && !scans_commits(&found) {
+                p.say("WARN", "prerequisites", format!("this gitleaks is too old to scan a commit ({why}). Install 8.19 or later: https://github.com/gitleaks/gitleaks/releases"));
+            } else {
+                have.push(name);
+            }
         } else {
             p.say(
                 "WARN",
