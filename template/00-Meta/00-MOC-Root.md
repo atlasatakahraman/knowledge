@@ -42,6 +42,7 @@ in two hops, the vault has a gap: fix the gap, don't grep around it.
 | Command | Does |
 |---|---|
 | `/knowledge new <kind>` · `/knowledge edit <kind>` | structure · repo · docs · command · commit · task · hook · plan · decision |
+| `/knowledge-interview` | Fill in what is still blank about you and your rules, one subject at a time |
 | `/knowledge-log` | Write today's session note |
 | `/knowledge-usage` | Token/model/cost digest into `50-Ops/Usage/` |
 | `/knowledge-commits` | Record every commit this month into `50-Ops/Commits/` |

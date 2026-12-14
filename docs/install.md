@@ -61,6 +61,8 @@ knowledge 0.13.2 setup plan: nothing is written
   create  link             ~/.agents/skills/knowledge -> ~/dev/knowledge/skills/knowledge
   create  link             ~/.claude/skills/knowledge-commits -> ~/dev/knowledge/skills/knowledge-commits
   create  link             ~/.agents/skills/knowledge-commits -> ~/dev/knowledge/skills/knowledge-commits
+  create  link             ~/.claude/skills/knowledge-interview -> ~/dev/knowledge/skills/knowledge-interview
+  create  link             ~/.agents/skills/knowledge-interview -> ~/dev/knowledge/skills/knowledge-interview
   create  link             ~/.claude/skills/knowledge-log -> ~/dev/knowledge/skills/knowledge-log
   create  link             ~/.agents/skills/knowledge-log -> ~/dev/knowledge/skills/knowledge-log
   create  link             ~/.claude/skills/knowledge-sync -> ~/dev/knowledge/skills/knowledge-sync
@@ -80,8 +82,8 @@ After apply:
   a private repo for the vault, if you want one: gh repo create knowledge-vault --private --source ~/knowledge --remote origin --push
   then start Claude Code in ~/knowledge
 
-19 change(s). Apply exactly these: knowledge setup --apply 0d28e0144f98cbbc --harness claude
-plan 0d28e0144f98cbbc
+21 change(s). Apply exactly these: knowledge setup --apply b14dc517bd7b2cb6 --harness claude
+plan b14dc517bd7b2cb6
 ```
 
 The apply ends with `Done.`, and a second `--plan` on the same machine says `Nothing to change.`

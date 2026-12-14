@@ -11,13 +11,16 @@ plan for Claude Code alone (`--harness claude`), with the home folder shown as `
 ```
 knowledge 0.13.2 remove plan: nothing is written
 
-  remove  settings.json    ~/.claude/settings.json: our 0 hooks and the plugin's option removed, every other hook kept (the old file kept as ~/.claude/settings.json.pre-skeleton-0588b9aa)
+  ok      output style     outputStyle stays Proactive: /output-style changes it
+  remove  settings.json    ~/.claude/settings.json: our 0 hooks and the plugin's option removed, every other hook kept (the old file kept as ~/.claude/settings.json.pre-skeleton-e80d9c57)
   remove  plugin           claude plugin uninstall knowledge@knowledge (0.13.2), then marketplace remove knowledge
   remove  CLAUDE.md        ~/.claude/CLAUDE.md: only the imports section setup wrote, so the file goes
   remove  link             ~/.claude/skills/knowledge
   remove  link             ~/.agents/skills/knowledge
   remove  link             ~/.claude/skills/knowledge-commits
   remove  link             ~/.agents/skills/knowledge-commits
+  remove  link             ~/.claude/skills/knowledge-interview
+  remove  link             ~/.agents/skills/knowledge-interview
   remove  link             ~/.claude/skills/knowledge-log
   remove  link             ~/.agents/skills/knowledge-log
   remove  link             ~/.claude/skills/knowledge-sync
@@ -28,8 +31,8 @@ knowledge 0.13.2 remove plan: nothing is written
   remove  hooksPath        ~/dev/knowledge/.git/config: core.hooksPath unset
   info    kept             the vault, config.json, the compile state and any signing key: --remove deletes no data
 
-15 change(s). Apply exactly these: knowledge setup --remove --apply 45483e7fe037b649 --harness claude
-plan 45483e7fe037b649
+17 change(s). Apply exactly these: knowledge setup --remove --apply 5e2612d2d8666951 --harness claude
+plan 5e2612d2d8666951
 ```
 
 It takes out the links, the Claude plugin, its marketplace and its option in `settings.json`

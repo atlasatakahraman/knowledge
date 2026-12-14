@@ -71,6 +71,7 @@ Every hook, its event and its cost: [Hook-Lifecycle](00-Meta/Hook-Lifecycle.md).
 |---|---|---|
 | `/knowledge new <kind>` · `/knowledge edit <kind>` | Create or edit a note. Kinds: `structure · repo · docs · command · commit · task · hook · plan · decision` | the session's tokens |
 | `/knowledge new decision --ledger` | Walk the captured `AskUserQuestion` answers and promote each to an ADR or `not-a-decision` | the session's tokens |
+| `/knowledge-interview` | A few questions about one subject (you, your rules, what the vault must answer), then one diff | the session's tokens |
 | `/knowledge-log` | Write or append today's session note | the session's tokens |
 | `/knowledge-usage` | This month's token/cost digest into `50-Ops/Usage/` | free |
 | `/knowledge-commits` | Run the commit recorder over the whole month | free |
