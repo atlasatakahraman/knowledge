@@ -114,7 +114,8 @@ fn judge_shell<'a>(
 /// (`bash -c '…'`, `pwsh -Command '…'`, `cmd /c …`), three levels deep, so `bash -c 'git push'`
 /// is judged as `git push`. Extra words after the line are joined in: that can only add a match.
 /// `knowledge time` runs the words after its `--`, and a second command after `--vs`: both are
-/// judged.
+/// judged. So is the command a package runner runs ([`RUNNERS`]): `bunx --bun vercel --prod` is a
+/// deploy.
 fn segments(line: &str, ps: bool, depth: u8) -> Vec<Vec<String>> {
     let mut out = Vec::new();
     let mut left = split(line, ps);
@@ -126,6 +127,7 @@ fn segments(line: &str, ps: bool, depth: u8) -> Vec<Vec<String>> {
         {
             left.extend(rest[at + 1..].split(|w| w == "--vs").map(<[_]>::to_vec));
         }
+        let run = runs(&cmd, &rest);
         let after = |flag: &dyn Fn(&str) -> bool| {
             rest.iter()
                 .position(|w| flag(&w.to_lowercase()))
@@ -141,16 +143,82 @@ fn segments(line: &str, ps: bool, depth: u8) -> Vec<Vec<String>> {
                 after(&|w| matches!(w, "-c" | "-command" | "/c" | "/command")).map(|s| (s, true))
             }
             "cmd" => after(&|w| matches!(w, "/c" | "/k")).map(|s| (s, false)),
-            _ => None,
+            // A whole line in one word: `npx -c 'vercel --prod'`, `bun exec '…'`.
+            _ => run
+                .first()
+                .filter(|w| w.contains(char::is_whitespace))
+                .map(|w| (w.clone(), false)),
         };
         if depth < 3
             && let Some((s, ps)) = inner
         {
             out.extend(segments(&s, ps, depth + 1));
         }
+        if !run.is_empty() {
+            left.push(run);
+        }
         out.push(seg);
     }
     out
+}
+
+/// Programs that run another one by its package's or module's name, and the words of their own
+/// that may stand before it. `bun`, `pnpm` and `yarn` need none: `yarn vercel --prod` runs it.
+const RUNNERS: [(&str, &[&str]); 10] = [
+    ("npx", &[]),
+    ("pnpx", &[]),
+    ("bunx", &[]),
+    ("npm", &["exec", "x"]),
+    ("bun", &["x", "run", "exec"]),
+    ("pnpm", &["dlx", "exec", "run"]),
+    ("yarn", &["dlx", "exec", "run"]),
+    ("uvx", &[]),
+    ("uv", &["run", "tool"]),
+    ("pipx", &["run"]),
+];
+
+/// Their options that take a separate value (bun's `-e` and `-p` take code, which is no shell line),
+/// and yarn's `workspace <name>`.
+#[rustfmt::skip]
+const RUNNER_VALUED: [&str; 17] = [
+    "-p", "--package", "-w", "--workspace", "-F", "--filter", "-C", "--dir", "--cwd", "--prefix",
+    "--from", "--with", "--python", "workspace", "-e", "--eval", "--print",
+];
+
+/// The command a runner runs, without the version a package is named with (`vercel@latest`), or
+/// nothing. An option with a value that is not listed hides it, as `$(…)` does.
+fn runs(cmd: &str, rest: &[String]) -> Vec<String> {
+    // `python -m pip install`, `python3.12` too: the module is the command.
+    let python = cmd.strip_prefix("python");
+    if cmd == "py" || python.is_some_and(|v| v.chars().all(|c| c == '.' || c.is_ascii_digit())) {
+        let at = rest.iter().position(|w| w == "-m" || !w.starts_with('-'));
+        return match at {
+            Some(at) if rest[at] == "-m" => rest[at + 1..].to_vec(),
+            _ => Vec::new(),
+        };
+    }
+    let Some((_, own)) = RUNNERS.iter().find(|(n, _)| *n == cmd) else {
+        return Vec::new();
+    };
+    let mut i = 0;
+    while let Some(w) = rest.get(i).map(String::as_str) {
+        if RUNNER_VALUED.contains(&w) {
+            i += 2;
+        } else if w.starts_with('-') || own.contains(&w) {
+            i += 1;
+        } else {
+            break;
+        }
+    }
+    let mut run = rest.get(i..).unwrap_or_default().to_vec();
+    if let Some(first) = run.first_mut()
+        && let Some((name, version)) = first.rsplit_once('@')
+        && !name.is_empty()
+        && !version.contains('/')
+    {
+        *first = name.to_string();
+    }
+    run
 }
 
 /// Segments of a shell line, each a list of tokens. Quotes are removed; `>`/`>>` are tokens.

@@ -127,8 +127,15 @@ for w in "timeout 120 git push origin main" "cd x && timeout -k 5 60 git push" "
   "knowledge time -- git push origin main" "knowledge time -n 3 --warmup 2 --json -- git push" \
   "/c/bin/knowledge.exe time -- timeout 9 git push" "timeout 60 knowledge time -- bash -c 'git push'" \
   "knowledge time -- git status --vs git push" "knowledge time -- git status --vs sh -c 'cd x && git push'" \
-  "knowledge time -- git push --vs git status" "knowledge time -- sed -i s/a/b/ 00-Meta/Hard-Rules.md"; do
+  "knowledge time -- git push --vs git status" "knowledge time -- sed -i s/a/b/ 00-Meta/Hard-Rules.md" \
+  "bunx --bun git push" "bunx --bun git@2.1.0 push" "bun --bun run git push" "bun x -p @a/b git push" "bun git push" \
+  "bun exec 'cd x && git push'" "timeout 9 bunx --bun nice git push" "python -m git push" "py -3 -m git push" "python3.12 -m git push" \
+  "uv run git push" "uvx --from a git push" "pipx run git push"; do
   check "guard: $w asks" 'decides "$(bash_p "\"$w\"")" ask'
+done
+# What a package runner runs is judged too: `bunx --bun vercel --prod` passed the deploy guard (2026-12-14).
+for w in "bunx --bun shadcn add git push" "bun -e 'git push'" "bun add push" "bun run build.ts git push" "python x.py -m git push"; do
+  check "guard: $w prints nothing" '[ -z "$(pre "$(bash_p "\"$w\"")")" ]'
 done
 check "guard: pwsh -Command 'git push' asks" 'decides "{\"tool_name\":\"PowerShell\",\"tool_input\":{\"command\":\"pwsh -NoProfile -Command \\\"git push\\\"\"},\"cwd\":\"$V\"}" ask'
 check "guard: timeout 60 git log prints nothing" '[ -z "$(pre "$(bash_p "\"timeout 60 git log --oneline\"")")" ]'
