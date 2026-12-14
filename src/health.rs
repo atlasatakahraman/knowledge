@@ -620,16 +620,16 @@ fn check_ignores(cfg: &Config) -> Check {
     fail("ignores", stale.is_empty(), obj([("stale", strs(&stale))]))
 }
 
-/// Every commit of the last 3 days has its note (Stage 01). Record-only vault commits are skipped
-/// by design.
+/// Every commit of the last 3 days has its note (Stage 01). Record-only vault commits, and those no
+/// newer than the vault itself, are skipped by design.
 fn check_commits(cfg: &Config) -> Check {
     let hashes = recorder::recorded(cfg).hashes;
     let scan: Vec<recorder::Commit> = recorder::repo_list(cfg)
         .iter()
-        .flat_map(|r| recorder::recent_commits(r, "3.days.ago"))
+        .flat_map(|r| recorder::recent_commits(r, recorder::WINDOW))
         .collect();
     let mut missing = Vec::new();
-    for c in recorder::unrecorded(scan, &hashes) {
+    for c in recorder::since_birth(cfg, recorder::unrecorded(scan, &hashes)) {
         let files = recorder::files_of(&c);
         if c.root == cfg.vault
             && !files.is_empty()
@@ -1063,15 +1063,13 @@ fn run_checks(cfg: &Config, only: &Option<HashSet<String>>) -> Vec<Check> {
 type Repair<'a> = Box<dyn Fn() -> Result<(), String> + 'a>;
 
 fn run_repairs(cfg: &Config) -> Vec<J> {
-    // checkCommits' window, as a UTC date.
-    let since = state::iso(state::now_ms() - 3 * 86_400_000)[..10].to_string();
     let steps: [(&str, Repair<'_>); 3] = [
         // Commits made outside a Claude Bash call get no PostToolUse note: recorded here, before
         // the reindex, so the new notes are indexed.
         (
             "commits",
             Box::new(|| {
-                recorder::record(cfg, &since, false);
+                recorder::record(cfg, None, false);
                 Ok(())
             }),
         ),

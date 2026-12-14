@@ -1,7 +1,8 @@
 //! One vault note per commit, in every repo, with its why (brain-commit.mjs, ported in Stage 6).
 //!
 //!   knowledge hook post-bash --harness claude    a Bash call that may have made a commit
-//!   knowledge post-bash --backfill YYYY-MM-DD    every unrecorded commit since that date
+//!   knowledge post-bash --backfill YYYY-MM-DD    every unrecorded commit since that date, also
+//!                                                those from before the vault
 //!   ... --dry-run                                print what would be written
 //!
 //! Detection is stateless: the notes are the state. Every repo's recent log is scanned and whatever
@@ -16,6 +17,8 @@ use std::path::{Path, PathBuf};
 use std::time::Duration;
 
 const GIT_WAIT: Duration = Duration::from_secs(60);
+/// How far back a hook and the doctor look for a commit with no note.
+pub const WINDOW: &str = "3.days.ago";
 
 pub struct Repo {
     pub root: PathBuf,
@@ -221,6 +224,31 @@ pub fn unrecorded(mut scan: Vec<Commit>, hashes: &HashSet<String>) -> Vec<Commit
             seen.insert(k);
             true
         })
+        .collect()
+}
+
+/// When the vault began: the time of its first commit. None while it has no commit.
+pub fn born(cfg: &Config) -> Option<i64> {
+    git_out(
+        &cfg.vault,
+        &["log", "--max-parents=0", "--format=%cI", "HEAD"],
+    )?
+    .lines()
+    .filter_map(state::parse_ms)
+    .min()
+}
+
+/// The commits that are newer than the vault. One made before it, or the one that began it, is not
+/// its work: a new vault opened with 30 notes about the engine's own last days, and failed the
+/// doctor over its first commit (2026-12-14). A vault with no commit yet records nothing.
+pub fn since_birth(cfg: &Config, fresh: Vec<Commit>) -> Vec<Commit> {
+    if fresh.is_empty() {
+        return fresh;
+    }
+    let born = born(cfg).unwrap_or(i64::MAX);
+    fresh
+        .into_iter()
+        .filter(|c| state::parse_ms(&c.iso).is_some_and(|at| at > born))
         .collect()
 }
 
@@ -590,15 +618,19 @@ fn locale_key(c: char) -> (u8, char) {
     }
 }
 
-/// Record every unrecorded commit since `since`. The count written, and the dry-run lines.
-pub fn record(cfg: &Config, since: &str, dry: bool) -> usize {
+/// Record every unrecorded commit since `since`, or with None those of the last 3 days that are
+/// newer than the vault. The count written, and the dry-run lines.
+pub fn record(cfg: &Config, since: Option<&str>, dry: bool) -> usize {
     let rec = recorded(cfg);
     let mut max = rec.max_ordinal;
     let scan: Vec<Commit> = repo_list(cfg)
         .iter()
-        .flat_map(|r| recent_commits(r, since))
+        .flat_map(|r| recent_commits(r, since.unwrap_or(WINDOW)))
         .collect();
-    let fresh = unrecorded(scan, &rec.hashes);
+    let mut fresh = unrecorded(scan, &rec.hashes);
+    if since.is_none() {
+        fresh = since_birth(cfg, fresh);
+    }
     if fresh.is_empty() {
         if dry {
             emit("[dry-run] 0 new commit notes\n");
@@ -670,7 +702,7 @@ pub fn hook(cmd: &str) {
         return;
     }
     if let Ok(cfg) = crate::config::load() {
-        record(&cfg, "3.days.ago", false);
+        record(&cfg, None, false);
     }
 }
 
@@ -686,11 +718,8 @@ fn has_word(text: &str, word: &str) -> bool {
 pub fn run(raw: &[String]) -> Result<u8, Fault> {
     let args = Args::parse(raw, &["backfill"])?;
     let cfg = crate::config::load()?;
-    let since = match args.get("backfill") {
-        // A date-only --since is read with the current time of day, so it would miss today.
-        Some(d) => format!("{d} 00:00"),
-        None => "3.days.ago".into(),
-    };
-    record(&cfg, &since, args.has("dry-run"));
+    // A date-only --since is read with the current time of day, so it would miss today.
+    let since = args.get("backfill").map(|d| format!("{d} 00:00"));
+    record(&cfg, since.as_deref(), args.has("dry-run"));
     Ok(0)
 }

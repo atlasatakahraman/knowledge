@@ -197,6 +197,6 @@ nothing until none is left.
 | `knowledge records` | commits the records the hooks wrote, and pushes when every unpushed commit is a record | the hooks run it; by hand when the doctor's `auth` check names a failed run |
 | `knowledge hubs` | regenerates the hub MOCs | a new note is not yet reachable from `00-MOC-Root`: a plan or daily note an agent's edit or a flush writes is linked at once, one written by hand is not; never edit a hub by hand |
 | `knowledge usage [--month <YYYY-MM>] [--days N]` | the monthly token, model and cost digest | what a month cost, by project (`--projects`) or 5-hour window (`--blocks`); read locally, sent nowhere |
-| `knowledge post-bash [--backfill <since>]` | one note per commit, for commits made outside a session | you committed in a terminal with no agent |
+| `knowledge post-bash [--backfill <since>]` | one note per commit of the last 3 days that is newer than the vault's first; with `--backfill YYYY-MM-DD`, every one since that day, from before the vault too | you committed in a terminal with no agent, or a new vault should know what came before it |
 | `knowledge --version` | the version, and whether SQLite's FTS5 is on | after an install or update, and in a bug report |
 | `knowledge <verb> --help` | the verb's usage, when to use it and why; runs nothing | before running a verb you have not used, and instead of guessing its flags |

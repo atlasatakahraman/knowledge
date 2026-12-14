@@ -237,8 +237,14 @@ fn export(argv: &[String], sid: &str) -> Option<PathBuf> {
 }
 
 /// Real conversation turns (`user: …`, `assistant: …`), and every AskUserQuestion answer as a
-/// tier-2 ledger entry.
-fn turns_of(path: &Path, sid: &str, t9r: &dyn crate::harness::Translator) -> Turns {
+/// tier-2 ledger entry. An answer from before the vault was `born` is left out: the install's own
+/// questions are in Identity and the rules already, and no decision to file (2026-12-14).
+fn turns_of(
+    path: &Path,
+    sid: &str,
+    t9r: &dyn crate::harness::Translator,
+    born: Option<i64>,
+) -> Turns {
     let mut t = Turns {
         turns: Vec::new(),
         times: Vec::new(),
@@ -251,7 +257,12 @@ fn turns_of(path: &Path, sid: &str, t9r: &dyn crate::harness::Translator) -> Tur
             continue;
         };
         let r = &o["toolUseResult"];
+        let before = o["timestamp"]
+            .as_str()
+            .and_then(state::parse_ms)
+            .is_some_and(|at| born.is_some_and(|b| at < b));
         if r["answers"].is_object()
+            && !before
             && let Some(qs) = r["questions"].as_array()
         {
             for (i, q) in qs.iter().enumerate() {
@@ -452,7 +463,7 @@ fn flush(cfg: &Config, args: &Args, sid: &str, cwd: &str, dry: bool) {
         .or_else(|| export(&adapter.export, sid));
     let t = tp
         .as_deref()
-        .map(|p| turns_of(p, sid, t9r))
+        .map(|p| turns_of(p, sid, t9r, crate::recorder::born(cfg)))
         .unwrap_or(Turns {
             turns: Vec::new(),
             times: Vec::new(),

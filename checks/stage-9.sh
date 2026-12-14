@@ -308,6 +308,37 @@ else
   echo "SKIP  a change to the same file: the records sync commits nothing without gitleaks"
 fi
 
+# --- A vault's records start at its first commit --------------------------------------------------
+# A new vault opened with 30 notes about the engine's own last days, 8 install answers as decisions,
+# and a doctor that failed over its first commit (2026-12-14). Commits are dated apart: "newer than
+# the vault" means a later second.
+B="$TMP/birth"; now=$(date +%s)
+export KNOWLEDGE_HOME="$TMP/birthhome"
+mkdir -p "$KNOWLEDGE_HOME" "$TMP/birthdev/proj" "$TMP/noclaude"
+cp -R "$ROOT/template" "$B"
+printf '{"vault": "%s", "devRoot": "%s"}\n' "$(native "$B")" "$(native "$TMP/birthdev")" > "$KNOWLEDGE_HOME/config.json"
+at() { GIT_AUTHOR_DATE="@$((now - $2)) +0000" GIT_COMMITTER_DATE="@$((now - $2)) +0000" pg "$1" commit -q --allow-empty -m "$3"; } # <repo> <seconds ago> <subject>
+notes() { grep -rl "$(git -C "${2:-$TMP/birthdev/proj}" rev-parse --short "$1")" "$B/50-Ops/Commits" 2> /dev/null | wc -l | tr -d ' '; } # <commit> [<repo>]
+commits_ok() { k doctor --json --only commits | grep -q '"ok":true'; }
+pg "$B" init -q -b main; pg "$TMP/birthdev/proj" init -q -b main
+at "$TMP/birthdev/proj" 7200 older
+k post-bash
+check "a vault with no commit yet records nothing, and the doctor does not ask for it" '[ "$(notes HEAD)" = 0 ] && commits_ok'
+pg "$B" add -A 2> /dev/null; at "$B" 3600 'chore: new vault'
+k post-bash
+check "nor its first commit, nor a project's older one" '[ "$(notes HEAD)" = 0 ] && [ "$(notes HEAD "$B")" = 0 ] && commits_ok'
+at "$TMP/birthdev/proj" 60 newer
+check "a commit after it is missed by the doctor until it has its note" '! commits_ok && k post-bash && [ "$(notes HEAD)" = 1 ] && commits_ok'
+k post-bash --backfill 2020-01-01
+check "--backfill still takes the older ones" '[ "$(notes HEAD~1)" = 1 ] && [ "$(notes HEAD "$B")" = 1 ]'
+asked() { printf '{"type":"user","uuid":"%s","timestamp":"%s","message":{"role":"user","content":[]},"toolUseResult":{"questions":[{"question":"%s?","options":[{"label":"yes"}]}],"answers":{"%s?":"yes"}}}\n' "$1" "$2" "$1" "$1"; }
+{ asked during-install 2020-01-01T00:00:00.000Z; asked after-install 2099-01-01T00:00:00.000Z; } > "$TMP/asked.jsonl"
+printf '#!/bin/sh\nexit 1\n' > "$TMP/noclaude/claude"; chmod +x "$TMP/noclaude/claude" # no flush reaches the real one
+PATH="$TMP/noclaude:$PATH" k flush birth-check "$(native "$TMP")" --transcript "$(native "$TMP/asked.jsonl")" > /dev/null 2>&1
+check "an answer given during the install is no decision, one given later is" \
+  'grep -q "after-install" "$B/50-Ops/decisions.jsonl" && ! grep -q "during-install" "$B/50-Ops/decisions.jsonl"'
+unset KNOWLEDGE_HOME
+
 rm -rf "$TMP"
 echo
 if [ "$fails" = 0 ]; then echo "stage 9: all checks pass"; else echo "stage 9: $fails check(s) FAIL"; exit 1; fi
