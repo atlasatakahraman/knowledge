@@ -43,7 +43,8 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           stars=$(gh api "repos/$GITHUB_REPOSITORY" --jq .stargazers_count)
-          tag=$(git tag --list 'v*' --sort=-v:refname | head -n1)
+          # A test version (v0.14.0-rc.1) is left out: git sorts it above v0.14.0 itself.
+          tag=$(git tag --list 'v*' --sort=-v:refname | grep -v -- - | head -n1)
           out="$RUNNER_TEMP/pills"
           mkdir -p "$out"
           bun --bun assets/live.mjs "$stars" "$tag" "$out"
