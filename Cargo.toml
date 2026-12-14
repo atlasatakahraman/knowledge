@@ -1,6 +1,6 @@
 [package]
 name = "knowledge"
-version = "0.13.2"
+version = "0.14.0-rc.1"
 edition = "2024"
 rust-version = "1.100"
 license = "MIT"

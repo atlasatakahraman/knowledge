@@ -172,7 +172,7 @@ sign-in and an installer's prompt are the person's, so wait for them.
 3. **The checkout,** at the release's tag, so that its plugins match the binary:
 
    ```
-   git -c advice.detachedHead=false clone --branch v0.13.2 https://github.com/atlasatakahraman/knowledge "$HOME/dev/knowledge"
+   git -c advice.detachedHead=false clone --branch v0.14.0-rc.1 https://github.com/atlasatakahraman/knowledge "$HOME/dev/knowledge"
    ```
 
 4. **The binaries: download, check, extract.** One block for the machine's shell. It runs the three checks
@@ -185,7 +185,7 @@ sign-in and an installer's prompt are the person's, so wait for them.
    ```powershell
    $ErrorActionPreference = 'Stop'
    $target = 'x86_64-pc-windows-msvc'
-   $version = '0.13.2'; $repo = 'atlasatakahraman/knowledge'; $name = "knowledge-$version-$target"
+   $version = '0.14.0-rc.1'; $repo = 'atlasatakahraman/knowledge'; $name = "knowledge-$version-$target"
    $bin = "$HOME\.local\bin"; $tmp = Join-Path $env:TEMP ([IO.Path]::GetRandomFileName())
    New-Item -ItemType Directory $tmp | Set-Location
    foreach ($file in "$name.zip", 'SHA256SUMS', 'SHA256SUMS.sig', 'attestation.jsonl') {
@@ -208,7 +208,7 @@ sign-in and an installer's prompt are the person's, so wait for them.
    (
    set -euo pipefail
    target=x86_64-unknown-linux-gnu
-   version=0.13.2 repo=atlasatakahraman/knowledge bin="$HOME/.local/bin"
+   version=0.14.0-rc.1 repo=atlasatakahraman/knowledge bin="$HOME/.local/bin"
    name="knowledge-$version-$target"
    cd "$(mktemp -d)"
    for file in "$name.tar.gz" SHA256SUMS SHA256SUMS.sig attestation.jsonl; do
@@ -287,7 +287,7 @@ sign-in and an installer's prompt are the person's, so wait for them.
     ```
 
     When the setup made no commit, because git knew nobody, this is the vault's first one, and its subject
-    is `chore: new vault from knowledge 0.13.2`.
+    is `chore: new vault from knowledge 0.14.0-rc.1`.
 
     The commit runs the secret scan. If it finds something, take that out of the note, not the scan out of
     the commit.
