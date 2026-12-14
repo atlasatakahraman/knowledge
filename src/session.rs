@@ -767,7 +767,7 @@ pub fn hook(dry: bool, instructions: Option<(&str, Form)>) -> Option<String> {
     };
     ctx.extend([
         String::new(),
-        format!("The user's second brain is at {vault}. Its Identity.md and Hard-Rules.md are loaded in full"),
+        format!("The user's knowledge vault is at {vault}. Its Identity.md and Hard-Rules.md are loaded in full"),
         format!("{how} and are authoritative about who the user is and the rules."),
         String::new(),
         "Retrieval order for anything else - do not skip tiers:".into(),
@@ -781,7 +781,7 @@ pub fn hook(dry: bool, instructions: Option<(&str, Form)>) -> Option<String> {
         format!("Details: {META}/Hard-Rules.md § Tooling."),
         "Check retrieval any time, zero tokens: knowledge doctor --pretty".into(),
         String::new(),
-        format!("The vault is notes only - the checkouts moved to {} on 2026-09-06.", state::native(&cfg.dev.join("<remote-name>"))),
+        format!("The vault is notes only. Each repository is checked out at {}.", state::native(&cfg.dev.join("<remote-name>"))),
         format!("Do NOT sweep {dev} blind: that is where node_modules and target/ live. Repo docs are indexed"),
         format!("per repo ({kbin} find \"<q>\" --repo [<name>]) and their code is in the code map"),
         format!("({kbin} find <symbol> --code, graph <symbol> --code), so a blind sweep is the wrong tool there too."),
