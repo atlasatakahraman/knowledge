@@ -6,7 +6,7 @@
 //! so both agree on the same transcript. It WARNs for a plugin or connector whose listing costs over
 //! 1,000 tokens and that had no call in the last 30 days, in any transcript.
 use crate::config;
-use crate::{Args, Fault, emit};
+use crate::{Args, Fault, emit, recorder, state};
 use serde_json::{Value, json};
 use std::collections::BTreeMap;
 use std::fs;
@@ -500,9 +500,12 @@ pub fn run(raw: &[String]) -> Result<u8, Fault> {
         *listing.entry(plugin.clone()).or_insert(0) += ch;
     }
     let used = calls(&projects);
+    // "No call in 30 days" says nothing on a machine set up this week.
+    let cut = state::now_ms() - IDLE_DAYS as i64 * 86_400_000;
+    let young = config::load().is_ok_and(|c| recorder::born(&c).is_some_and(|b| b > cut));
     let idle: Vec<(String, usize)> = listing
         .iter()
-        .filter(|(k, ch)| tok(**ch) > IDLE_WARN && !used.contains_key(*k))
+        .filter(|(k, ch)| !young && tok(**ch) > IDLE_WARN && !used.contains_key(*k))
         .map(|(k, ch)| (k.clone(), tok(*ch)))
         .collect();
 
