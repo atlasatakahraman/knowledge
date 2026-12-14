@@ -128,11 +128,13 @@ check "a second --plan has nothing to change" 'k --plan | grep -q "^Nothing to c
 s="$HOME/.claude/settings.json"
 check "the swap takes our old hook out, sets knowledge_bin, and keeps someone else's hook and setting" \
   'grep -q "echo someone-elses" "$s" && grep -q "\"model\": \"fixture\"" "$s" && ! grep -q " hook " "$s" && grep -q "\"knowledge_bin\": \"[^\"]*knowledge" "$s"'
+check "an adopted vault leaves the output style alone" '! grep -q outputStyle "$s" && ! printf "%s" "$plan" | grep -q "outputStyle"'
 check "CLAUDE.md keeps the user's text and imports Identity and Hard-Rules" \
   'grep -q "^# Mine$" "$md" && grep -q "^@.*/00-Meta/Identity.md$" "$md" && grep -q "^@.*/00-Meta/Hard-Rules.md$" "$md"'
 
 # Uninstalled by hand first, so --remove has no reason to run the real `claude plugin`.
 rm -rf "$HOME/.claude/plugins"
+awk '{ print } NR == 1 { print "  \"outputStyle\": \"Proactive\"," }' "$s" > "$TMP/out/styled.json" && cp "$TMP/out/styled.json" "$s"
 after=$(snap)
 vault_before=$(snap | grep "^$FX/vault/" | grep -v "/\.git/config ")
 rplan=$(k --remove --plan); code=$?
@@ -144,6 +146,8 @@ check "--remove --apply exits 0" '[ "$code" = 0 ]'
 # The folders the removed links leave empty stay: setup cannot tell whether it made them.
 check "--remove --apply changes exactly the files its plan lists" \
   '[ "$(changed "$after" "$(snap)" | grep -v -e "^$FX/home/.claude/skills$" -e "^$FX/home/.agents/skills$")" = "$(listed "$rplan")" ]'
+check "--remove leaves the output style, and its plan says so" \
+  'grep -q "\"outputStyle\": \"Proactive\"" "$s" && printf "%s" "$rplan" | grep -q "outputStyle stays Proactive"'
 check "--remove leaves the vault as it was" '[ "$(snap | grep "^$FX/vault/" | grep -v "/\.git/config ")" = "$vault_before" ]'
 check "--remove takes our hooks and links out and keeps the rest" \
   '! grep -q " hook " "$s" && ! grep -q "knowledge_bin" "$s" && grep -q "echo someone-elses" "$s" && [ ! -e "$HOME/.claude/hooks" ] && [ "$(cat "$md")" = "$(cat "$TMP/out/CLAUDE.md")" ]'

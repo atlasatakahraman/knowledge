@@ -277,6 +277,7 @@ part did.
         "knowledge setup --plan [--vault <path>] [--dev <path>] [--machine <text>] [--from-template | --adopt]
                        [--signing] [--skeleton <checkout>]
                        a new vault: [--packs <group>,...|none] [--choices <question>=<answer>,...]
+                       [--keep-output-style]
 knowledge setup --apply <id> [the same options]
 knowledge setup --remove --plan | --remove --apply <id>
 knowledge setup --harness claude|codex|opencode|claude-desktop|generic ...
@@ -284,7 +285,8 @@ knowledge setup --harness claude|codex|opencode|claude-desktop|generic ...
 Plans this machine's setup across every harness it finds (config, hooks, plugins, links, git
 hooks) and prints it with an id; --apply <id> carries out exactly that plan. --remove plans and
 applies the undo. --harness limits it to one harness (docs/install.md, docs/remove.md).
-A new vault gets its rules from --packs and --choices: `knowledge rules packs` lists both.
+A new vault gets its rules from --packs and --choices (`knowledge rules packs` lists both), and
+Claude Code's Proactive output style when you have none, unless --keep-output-style.
 
 When: a new machine, a new harness, after an update, or after a rules or decisions change.
 Why:  nothing is written before you have read the plan, and the id ties the apply to the plan

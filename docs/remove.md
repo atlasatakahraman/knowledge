@@ -53,4 +53,5 @@ It never touches the vault, and keeps `config.json`, the indexes, the compile st
 key: delete `~/.config/knowledge` by hand if you want them gone. The binaries stay too: delete
 `knowledge` and `knowledge-code` from `~/.local/bin` (a release install), or
 `cargo uninstall knowledge` (a source build). The vault stays a folder of Markdown notes. Obsidian's graph colours
-stay too: they are Obsidian's view state.
+stay too: they are Obsidian's view state. So does Claude Code's output style, whoever set it: `setup`
+sets Proactive with a new vault, and `/output-style` changes it.

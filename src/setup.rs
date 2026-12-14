@@ -29,6 +29,7 @@ const USAGE: &str = "usage:
   knowledge setup --plan [--vault <path>] [--dev <path>] [--machine <text>] [--from-template | --adopt]
                          [--signing] [--skeleton <checkout>]       (Claude Code and every harness found)
                          a new vault: [--packs <group>,...|none] [--choices <question>=<answer>,...]
+                         [--keep-output-style]
   knowledge setup --apply <id> [the same options]
   knowledge setup --remove --plan | --remove --apply <id>
   knowledge setup --harness claude [the options above]               (Claude Code alone)
@@ -105,6 +106,7 @@ enum Act {
     Swap {
         file: PathBuf,
         bin: PathBuf,
+        style: bool,
         backup: Option<PathBuf>,
     },
 }
@@ -513,9 +515,13 @@ const PAIR: Pair = (PLUGIN, MARKET);
 const OLD_PAIR: Pair = ("knowledge@knowledge-skeleton", "knowledge-skeleton");
 
 /// settings.json after the swap (S7.3): no hook of ours, since the plugin carries them, and the
-/// plugin's `knowledge_bin` set to the binary its exec-form hooks run.
-fn swapped(settings: &J, bin: &Path) -> J {
+/// plugin's `knowledge_bin` set to the binary its exec-form hooks run. With `style`, the output
+/// style the rules were written for, when the person has none: one they chose is never replaced.
+fn swapped(settings: &J, bin: &Path, style: bool) -> J {
     let mut next = without_ours(settings);
+    if style && !has_style(settings) {
+        next.set("outputStyle", J::s(STYLE));
+    }
     let empty = || J::Obj(Vec::new());
     let mut configs = next.get("pluginConfigs").cloned().unwrap_or_else(empty);
     configs.remove(OLD_PAIR.0);
@@ -526,6 +532,13 @@ fn swapped(settings: &J, bin: &Path) -> J {
     configs.set(PLUGIN, mine);
     next.set("pluginConfigs", configs);
     next
+}
+
+/// Claude Code's own style that works on and asks only what matters.
+const STYLE: &str = "Proactive";
+
+fn has_style(settings: &J) -> bool {
+    settings.get("outputStyle").is_some_and(|s| *s != J::Null)
 }
 
 /// settings.json with nothing of ours: no hook, and no option for the plugin.
@@ -1051,7 +1064,8 @@ fn plan_setup(args: &Args) -> Plan {
     match read_obj(&file) {
         Err(e) => p.say("FAIL", "settings.json", e),
         Ok(settings) => {
-            if swapped(&settings, &bin) == settings {
+            let style = template && !args.has("keep-output-style") && !has_style(&settings);
+            if swapped(&settings, &bin, style) == settings {
                 p.say(
                     "ok",
                     "settings.json",
@@ -1065,8 +1079,12 @@ fn plan_setup(args: &Args) -> Plan {
                     .as_ref()
                     .map(|b| format!(" (the old file kept as {})", fwd(b)))
                     .unwrap_or_default();
+                let styled = match style {
+                    true => format!(", outputStyle = {STYLE}"),
+                    false => String::new(),
+                };
                 let detail = format!(
-                    "{}: our {n} hooks out (the plugin carries them), knowledge_bin = {}{kept}",
+                    "{}: our {n} hooks out (the plugin carries them), knowledge_bin = {}{styled}{kept}",
                     fwd(&file),
                     fwd(&bin)
                 );
@@ -1078,6 +1096,7 @@ fn plan_setup(args: &Args) -> Plan {
                     vec![Act::Swap {
                         file: file.clone(),
                         bin: bin.clone(),
+                        style,
                         backup,
                     }],
                 );
@@ -1411,6 +1430,14 @@ fn plan_remove(args: &Args) -> Plan {
     match read_obj(&file) {
         Err(e) => p.say("FAIL", "settings.json", e),
         Ok(settings) => {
+            // Whoever set it, it is a preference by now.
+            if let Some(style) = settings.get("outputStyle").and_then(J::str) {
+                p.say(
+                    "ok",
+                    "output style",
+                    format!("outputStyle stays {style}: /output-style changes it"),
+                );
+            }
             let n = sig(settings.get("hooks")).len();
             let next = unswapped(&settings);
             if next == settings {
@@ -1712,9 +1739,14 @@ fn exec(a: &Act) -> Result<(), String> {
             }
             fs::write(path, text).map_err(io(path))
         }
-        Act::Swap { file, bin, backup } => exec(&Act::Write {
+        Act::Swap {
+            file,
+            bin,
+            style,
+            backup,
+        } => exec(&Act::Write {
             path: file.clone(),
-            text: pretty(&swapped(&read_obj(file)?, bin)),
+            text: pretty(&swapped(&read_obj(file)?, bin, *style)),
             backup: backup.clone(),
         }),
         Act::Plugin {
@@ -2955,7 +2987,7 @@ fn options(args: &Args) -> String {
             out.push_str(&format!(" --{k} {v}"));
         }
     }
-    for k in ["from-template", "adopt", "signing"] {
+    for k in ["from-template", "adopt", "signing", "keep-output-style"] {
         if args.has(k) {
             out.push_str(&format!(" --{k}"));
         }
@@ -2978,14 +3010,23 @@ pub fn run(raw: &[String]) -> Result<u8, Fault> {
             "packs",
             "choices",
         ],
-        &["plan", "remove", "from-template", "adopt", "signing"],
+        &[
+            "plan",
+            "remove",
+            "from-template",
+            "adopt",
+            "signing",
+            "keep-output-style",
+        ],
         hint,
     )?;
     args.at_most(0, hint)?;
     let remove = args.has("remove");
     // Only the Claude Code part makes a vault: anywhere else these would be dropped in silence.
     if (remove || args.get("harness").is_some_and(|h| h != "claude"))
-        && let Some(k) = ["packs", "choices"].iter().find(|k| args.has(k))
+        && let Some(k) = ["packs", "choices", "keep-output-style"]
+            .iter()
+            .find(|k| args.has(k))
     {
         return Err(Fault::Usage(format!("--{k} is for a new vault{hint}")));
     }

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# The rule groups' runnable check: `setup --packs` and `--choices` on a new vault, `rules packs`,
-# `rules add` and each of its refusals, and that template/'s own rules are the ones `setup` writes
-# with no option. Every vault gets a fixture HOME of its own, so the real one never
+# The rule groups' runnable check: `setup --packs`, `--choices` and the output style on a new vault,
+# `rules packs`, `rules add` and each of its refusals, and that template/'s own rules are the ones
+# `setup` writes with no option. Every vault gets a fixture HOME of its own, so the real one never
 # moves. Builds nothing. Run from the repo root:
 #   bash checks/packs.sh target/release/knowledge
 # After a change in packs/, this writes template/'s rules again:
@@ -84,6 +84,7 @@ for w in "bun add zod" "bun install zod" "bun i zod" "npm add zod" "npm install 
   check "the default guards: $w asks" 'says "$w" | grep -q "\"permissionDecision\":\"ask\""'
 done
 check "the default guards: an install that names nothing prints nothing" '[ -z "$(says "bun install")$(says "npm install")$(says "pnpm i")" ]'
+check "the output style is set where none was" 'grep -q "\"outputStyle\": \"Proactive\"" "$SET" && printf "%s" "$plan" | grep -q "outputStyle = Proactive"'
 
 # --- What was picked is what is written -------------------------------------------------------------
 vault none --packs none
@@ -93,8 +94,9 @@ check "the core alone passes its own and the doctor's checks" 'healthy'
 
 ALL=conversation-tr,code,git,honesty,verify,deps,process,bun,tailwind,shadcn
 SAID='landing=branch,tests=finished,subagents=asked,icons=Lucide'
-vault all --packs "$ALL" --choices "$SAID"
+vault all --packs "$ALL" --choices "$SAID" --keep-output-style
 check "every group passes its own and the doctor's checks" 'healthy'
+check "--keep-output-style leaves the style alone" '! grep -q outputStyle "$SET" && ! printf "%s" "$plan" | grep -q outputStyle'
 check "answers take the blank's place" '! grep -q "FILL" "$NOTE" && grep -q "^- \*\*Icons come from Lucide\.\*\*" "$NOTE"'
 bag "$NOTE" > "$TMP/all.note"
 bag "$LOCK" > "$TMP/all.lock"
@@ -105,24 +107,32 @@ check "the order given does not matter" '[ "$(undated "$NOTE")" = "$(undated "$T
 # --- The plan's id is the choice's ------------------------------------------------------------------
 home ids
 ids=""
-for o in "" "--packs none" "--packs code" "--choices landing=main" "--choices landing=branch"; do
+for o in "" "--packs none" "--packs code" "--choices landing=main" "--choices landing=branch" "--keep-output-style"; do
   ids="$ids$(plan_id "$(s --plan $o)")
 "
 done
-check "a group and a choice each move the plan's id" \
-  '[ "$(printf "%s" "$ids" | grep -c .)" = 5 ] && [ "$(printf "%s" "$ids" | sort -u | grep -c .)" = 5 ]'
+check "a group, a choice and the style each move the plan's id" \
+  '[ "$(printf "%s" "$ids" | grep -c .)" = 6 ] && [ "$(printf "%s" "$ids" | sort -u | grep -c .)" = 6 ]'
 one=$(printf '%s' "$ids" | sed -n 2p)
 s --apply "$one" --packs code > "$TMP/stale.txt" 2>&1; code=$?
 check "--apply refuses the id of another choice, and makes no vault" '[ $code != 0 ] && [ ! -e "$V" ]'
 refuses() { ! s --plan "$@" > "$TMP/no.txt" 2>&1 || grep -q "^  FAIL " "$TMP/no.txt"; }
 for o in "--pack code" "--packs cod" "--packs none,code" "--packs head" "--packs code git" "--choices landing=mian" \
-  "--choices landing" "--choices colour=red" "--choices landing=main,landing=branch" "--choices icons="; do
+  "--choices landing" "--choices colour=red" "--choices landing=main,landing=branch" "--choices icons=" "--keep-output-stile"; do
   check "setup refuses: $o" 'refuses $o && [ -z "$(plan_id "$(cat "$TMP/no.txt")")" ]'
 done
 for name in 'a**b' '[a](b)' '<b>' 'a`b' "a
 - **b**" "$(printf 'a%.0s' $(seq 61))"; do
   check "an icon name that is more than a name is refused: $(printf '%s' "$name" | head -n 1 | cut -c1-12)" 'refuses --choices "icons=$name"'
 done
+
+# --- The style where there is one -------------------------------------------------------------------
+home style
+printf '{\n  "outputStyle": "Explanatory",\n  "model": "fixture"\n}\n' > "$SET"
+plan=$(s --plan)
+s --apply "$(plan_id "$plan")" > /dev/null 2>&1
+check "a style that is set stays, and so does every other key" \
+  'grep -q "\"outputStyle\": \"Explanatory\"" "$SET" && grep -q "\"model\": \"fixture\"" "$SET" && grep -q knowledge_bin "$SET" && ! printf "%s" "$plan" | grep -q "outputStyle ="'
 
 # --- rules packs ------------------------------------------------------------------------------------
 home empty

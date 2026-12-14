@@ -44,6 +44,7 @@ const USAGE: &str = "usage:
   knowledge setup --plan [--vault <path>] [--dev <path>] [--machine <text>] [--from-template | --adopt]
                          [--signing] [--skeleton <checkout>]
                          a new vault: [--packs <group>,...|none] [--choices <question>=<answer>,...]
+                         [--keep-output-style]
   knowledge setup --apply <id> [the same options] | --remove --plan | --remove --apply <id>
   knowledge setup --harness claude|codex|opencode|claude-desktop|generic ...   (one harness alone)
   knowledge update --plan   (the latest release and the steps to take; downloads nothing)

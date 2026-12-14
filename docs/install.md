@@ -69,7 +69,7 @@ knowledge 0.13.2 setup plan: nothing is written
   create  link             ~/.agents/skills/knowledge-usage -> ~/dev/knowledge/skills/knowledge-usage
   ok      knowledge        ~/.cargo/bin/knowledge.exe (0.13.2)
   create  plugin           claude plugin install knowledge@knowledge, from https://github.com/atlasatakahraman/knowledge (git, no autoUpdate)
-  create  settings.json    ~/.claude/settings.json: our 0 hooks out (the plugin carries them), knowledge_bin = ~/.cargo/bin/knowledge.exe
+  create  settings.json    ~/.claude/settings.json: our 0 hooks out (the plugin carries them), knowledge_bin = ~/.cargo/bin/knowledge.exe, outputStyle = Proactive
   create  CLAUDE.md        ~/.claude/CLAUDE.md: imports ~/knowledge/00-Meta/Identity.md, ~/knowledge/00-Meta/Hard-Rules.md
   ok      compile state    a new vault has no finished log
 
@@ -94,6 +94,7 @@ The apply ends with `Done.`, and a second `--plan` on the same machine says `Not
 | `--from-template` / `--adopt` | adopt a non-empty path, else template | A new vault from `template/`, or an existing one (it must have `00-Meta/00-MOC-Root.md`) |
 | `--packs <group>,…` | `code`, `git`, `honesty`, `verify` and `deps` | A new vault's rule groups beside the core ones, which are always in. `none`: the core alone. `knowledge rules packs` lists them all, and when each fits |
 | `--choices <question>=<answer>,…` | none | A new vault's personal choices, written as rules: `landing=main`, `branch` or `repository` · `tests=with-change`, `finished` or `asked` · `subagents=freely`, `asked` or `never` · `icons=<name>` |
+| `--keep-output-style` | off | A new vault also sets Claude Code's output style to Proactive, the one the rules are written for, when `~/.claude/settings.json` names none. This leaves it alone |
 | `--signing` | off | Also this boot's commit-signing key and both clones signing ([security.md](security.md)) |
 | `--skeleton <checkout>` | the one `~/.claude/hooks` links, else the one the binary was built in | The skeleton the links point into |
 | `--harness <id>` | every harness found | One harness alone: `claude`, `codex`, `opencode`, `claude-desktop` or `generic` |
