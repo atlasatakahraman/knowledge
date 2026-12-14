@@ -210,7 +210,7 @@ sign-in and an installer's prompt are the person's, so wait for them.
 3. **The checkout,** at the release's tag, so that its plugins match the binary:
 
    ```
-   git -c advice.detachedHead=false clone --branch v0.13.2 https://github.com/atlasatakahraman/knowledge "$HOME/dev/knowledge"
+   git -c advice.detachedHead=false clone --branch v0.14.0-rc.3 https://github.com/atlasatakahraman/knowledge "$HOME/dev/knowledge"
    ```
 
    A newer git warns that the tag `is not a commit!`, because it is a signed one. That is harmless: the
@@ -226,7 +226,7 @@ sign-in and an installer's prompt are the person's, so wait for them.
    ```powershell
    $ErrorActionPreference = 'Stop'
    $target = 'x86_64-pc-windows-msvc'
-   $version = '0.13.2'; $repo = 'atlasatakahraman/knowledge'; $name = "knowledge-$version-$target"
+   $version = '0.14.0-rc.3'; $repo = 'atlasatakahraman/knowledge'; $name = "knowledge-$version-$target"
    $bin = "$HOME\.local\bin"; $tmp = Join-Path $env:TEMP ([IO.Path]::GetRandomFileName())
    New-Item -ItemType Directory $tmp | Push-Location
    foreach ($file in "$name.zip", 'SHA256SUMS', 'SHA256SUMS.sig', 'attestation.jsonl') {
@@ -250,7 +250,7 @@ sign-in and an installer's prompt are the person's, so wait for them.
    (
    set -euo pipefail
    target=x86_64-unknown-linux-gnu
-   version=0.13.2 repo=atlasatakahraman/knowledge bin="$HOME/.local/bin"
+   version=0.14.0-rc.3 repo=atlasatakahraman/knowledge bin="$HOME/.local/bin"
    name="knowledge-$version-$target"
    tmp=$(mktemp -d); trap 'rm -rf "$tmp"' EXIT; cd "$tmp"
    for file in "$name.tar.gz" SHA256SUMS SHA256SUMS.sig attestation.jsonl; do
@@ -338,7 +338,7 @@ sign-in and an installer's prompt are the person's, so wait for them.
     When git knew nobody, there is none yet:
 
     ```
-    git -C "$HOME/knowledge" commit -m "chore: new vault from knowledge 0.13.2"
+    git -C "$HOME/knowledge" commit -m "chore: new vault from knowledge 0.14.0-rc.3"
     ```
 
     The commit runs the secret scan. If it finds something, take that out of the note, not the scan out of
