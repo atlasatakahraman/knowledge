@@ -157,7 +157,8 @@ function wrap(runs: Run[], max: number): Placed[][] {
     const p: Placed = { t, f: run.f, ink: run.ink, u: run.u, code: run.code, x: 0, w: padL + kerned + padR, padL };
     const last = items.at(-1);
     // `end` is the word's width when it ends a line, with no kern to a space that is dropped.
-    if (t === " ") items.push({ space: true, parts: [p], w: p.w, end: p.w });
+    // A chip is one command: its spaces join the word, or "git push" breaks over two lines.
+    if (t === " " && !run.code) items.push({ space: true, parts: [p], w: p.w, end: p.w });
     else if (last && !last.space) { last.end = last.w + padL + alone + padR; last.parts.push(p); last.w += p.w; }
     else items.push({ space: false, parts: [p], w: p.w, end: padL + alone + padR });
   });
@@ -234,8 +235,8 @@ function hero(L: Lang, t: (typeof T)["light"], gl: Glyphs) {
   const fb = y + baseline(FOOT, BODYL);
   body += `<g fill="${t.textDim}">${gl.ink(FOOT, L.foot, X0, fb)}</g>`;
   const footR: Run[] = [
-    { t: "prompt hook ", f: FOOT, ink: "textDim" }, { t: dec(L, "~17.8 ms"), f: FOOTM, ink: "text" },
-    { t: " · guard ", f: FOOT, ink: "textDim" }, { t: dec(L, "~24.9 ms"), f: FOOTM, ink: "text" },
+    { t: "prompt hook ", f: FOOT, ink: "textDim" }, { t: dec(L, "~21.0 ms"), f: FOOTM, ink: "text" },
+    { t: " · guard ", f: FOOT, ink: "textDim" }, { t: dec(L, "~3.0 ms"), f: FOOTM, ink: "text" },
   ];
   const fr = wrap(footR, Infinity)[0], fw = fr.at(-1)!.x + fr.at(-1)!.w;
   body += drawLine(fr, X0 + CW - fw, fb, t, gl);
@@ -274,8 +275,8 @@ function heroPhone(L: Lang, t: (typeof T)["light"], gl: Glyphs) {
   body += `<g fill="${t.textDim}">${gl.ink(PFOOT, L.foot, PX, y + baseline(PFOOT, PLINE))}</g>`;
   y += PLINE;
   const footR: Run[] = [
-    { t: "prompt hook ", f: PFOOT, ink: "textDim" }, { t: dec(L, "~17.8 ms"), f: PFOOTM, ink: "text" },
-    { t: " · guard ", f: PFOOT, ink: "textDim" }, { t: dec(L, "~24.9 ms"), f: PFOOTM, ink: "text" },
+    { t: "prompt hook ", f: PFOOT, ink: "textDim" }, { t: dec(L, "~21.0 ms"), f: PFOOTM, ink: "text" },
+    { t: " · guard ", f: PFOOT, ink: "textDim" }, { t: dec(L, "~3.0 ms"), f: PFOOTM, ink: "text" },
   ];
   wrap(footR, PCW).forEach((l, i) => (body += drawLine(l, PX, y + baseline(PFOOT, PLINE) + i * PLINE, t, gl)));
   y += PLINE;
@@ -302,10 +303,10 @@ type Val = [kind: string, f: Face, s: string];
 const pillsOf = (L: Lang): Record<string, [icon: string, label: string, vals: Val[]]> => ({
   harnesses: ["bot", L.pills.harnesses, ["Claude Code", "Codex", "OpenCode", L.pills.claudeApp].map((s): Val => ["ok", VAL, s])],
   platforms: ["monitor", L.pills.platforms, [["soft", VAL, "Windows"], ["soft", VAL, "Arch"]]],
-  "prompt-hook": ["zap", "prompt hook", [["soft", MONO, dec(L, "~17.8 ms")]]],
-  guard: ["zap", "guard", [["soft", MONO, dec(L, "~24.9 ms")]]],
+  "prompt-hook": ["zap", "prompt hook", [["soft", MONO, dec(L, "~21.0 ms")]]],
+  guard: ["zap", "guard", [["soft", MONO, dec(L, "~3.0 ms")]]],
   tokens: ["gauge", L.pills.tokens, [["soft", MONO, L.pills.lower]]],
-  find: ["search", "knowledge find", [["ok", MONO, "33/33"], ["soft", MONO, "~33 ms"]]],
+  find: ["search", "knowledge find", [["ok", MONO, "33/33"], ["soft", MONO, "~40 ms"]]],
 });
 // One language's pill, its letters placed from gl, as the hero's are.
 const drawPill = (th: (typeof themes)[number], L: Lang, file: string, gl: Glyphs) => {

@@ -23,10 +23,10 @@
   <a href="#womit-es-funktioniert"><picture><source media="(prefers-color-scheme: dark)" srcset="../assets/badges/platforms-de-dark.svg"><img alt="Plattformen: Windows, Arch" src="../assets/badges/platforms-de-light.svg" height="28"></picture></a>
 </p>
 <p align="center">
-  <a href="../docs/benchmark.md"><picture><source media="(prefers-color-scheme: dark)" srcset="../assets/badges/prompt-hook-de-dark.svg"><img alt="prompt hook: ~17,8 ms" src="../assets/badges/prompt-hook-de-light.svg" height="28"></picture></a>
-  <a href="../docs/benchmark.md"><picture><source media="(prefers-color-scheme: dark)" srcset="../assets/badges/guard-de-dark.svg"><img alt="guard: ~24,9 ms" src="../assets/badges/guard-de-light.svg" height="28"></picture></a>
-  <a href="../docs/benchmark.md"><picture><source media="(prefers-color-scheme: dark)" srcset="../assets/badges/tokens-de-dark.svg"><img alt="Tokens: 82 % weniger als grep" src="../assets/badges/tokens-de-light.svg" height="28"></picture></a>
-  <a href="../docs/benchmark.md"><picture><source media="(prefers-color-scheme: dark)" srcset="../assets/badges/find-de-dark.svg"><img alt="knowledge find: 33/33, ~33 ms" src="../assets/badges/find-de-light.svg" height="28"></picture></a>
+  <a href="../docs/benchmark.md"><picture><source media="(prefers-color-scheme: dark)" srcset="../assets/badges/prompt-hook-de-dark.svg"><img alt="prompt hook: ~21,0 ms" src="../assets/badges/prompt-hook-de-light.svg" height="28"></picture></a>
+  <a href="../docs/benchmark.md"><picture><source media="(prefers-color-scheme: dark)" srcset="../assets/badges/guard-de-dark.svg"><img alt="guard: ~3,0 ms" src="../assets/badges/guard-de-light.svg" height="28"></picture></a>
+  <a href="../docs/benchmark.md"><picture><source media="(prefers-color-scheme: dark)" srcset="../assets/badges/tokens-de-dark.svg"><img alt="Tokens: 83 % weniger als grep" src="../assets/badges/tokens-de-light.svg" height="28"></picture></a>
+  <a href="../docs/benchmark.md"><picture><source media="(prefers-color-scheme: dark)" srcset="../assets/badges/find-de-dark.svg"><img alt="knowledge find: 33/33, ~40 ms" src="../assets/badges/find-de-light.svg" height="28"></picture></a>
 </p>
 
 <p align="center"><b>Wissen, das mit dir und deinen Agenten wächst.</b><br>
@@ -183,8 +183,8 @@ JavaScript-Runtime, und der Index des Vaults ist auf jedem Rechner eine einzige 
 - **Beim Start der Sitzung** wird vollständig geladen, wer du bist und welche Regeln gelten. Der Vault wird
   gepullt, und jede Regel, die ohne `rules lock` geändert wurde, kommt in ihren alten Stand zurück.
 - **Jeder Prompt** bekommt die Namen der Notizen, die ihn beantworten, mit der besten Stelle daraus
-  (~17,8 ms).
-- **Jeder Tool-Aufruf** geht zuerst durch den Guard (~24,9 ms). Greift eine Regel, lautet die Antwort `deny`
+  (~21,0 ms).
+- **Jeder Tool-Aufruf** geht zuerst durch den Guard (~3,0 ms). Greift eine Regel, lautet die Antwort `deny`
   oder `ask`, mit der ID der Regel.
 - **Am Ende der Sitzung** werden die Tagesnotiz, die Commit-Notizen und die Entscheidungen geschrieben, und
   nur diese Aufzeichnungen werden gepusht.

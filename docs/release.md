@@ -28,13 +28,17 @@ then drop the old line in the next.
 ## Each release
 
 The code is on `main` first, with `build.yml` green. What a visitor's agent reads, `AGENTS.md`, the
-README and the install docs, stays on your machine until step 8 when it describes the new release:
+README and the install docs, stays on your machine until step 9 when it describes the new release:
 an agent reads `main` the moment it is pushed.
 
-1. Set `version` in `Cargo.toml`, run `cargo build` so `Cargo.lock` follows, move every other
+1. Measure again when the docs changed since the last release: the benchmark reads them, so a new
+   page or a longer one moves the README's numbers. [benchmark.md](benchmark.md) says how. New
+   numbers go there, onto the buttons (`assets/build.ts`, `assets/i18n.mjs`) and into the READMEs,
+   and `checks/stage-9.sh` compares them.
+2. Set `version` in `Cargo.toml`, run `cargo build` so `Cargo.lock` follows, move every other
    place `git grep` finds the old version (the plugin manifests and pins, the install docs' clone
    tag and archive names), and commit. The workflow refuses a tag that does not name this version.
-2. Tag, and push the tag alone. It takes its commits along, and `main` stays where it is.
+3. Tag, and push the tag alone. It takes its commits along, and `main` stays where it is.
    `tag.gpgsign` signs it with the machine key.
 
    ```bash
@@ -42,9 +46,9 @@ an agent reads `main` the moment it is pushed.
    git push origin v0.13.2
    ```
 
-3. `release.yml` builds the eight archives, writes `SHA256SUMS`, attests the archives into
+4. `release.yml` builds the eight archives, writes `SHA256SUMS`, attests the archives into
    `attestation.jsonl` and opens a **draft** release with them. Nothing is public yet.
-4. Sign `SHA256SUMS`, in an empty folder. `ssh-keygen` asks for the passphrase and writes
+5. Sign `SHA256SUMS`, in an empty folder. `ssh-keygen` asks for the passphrase and writes
    `SHA256SUMS.sig`:
 
    ```bash
@@ -52,14 +56,14 @@ an agent reads `main` the moment it is pushed.
    ssh-keygen -Y sign -f ~/.ssh/knowledge_release_ed25519 -n file SHA256SUMS
    ```
 
-5. Check the signature with [verify.md](verify.md) step 1 against the repo's `allowed_signers`,
+6. Check the signature with [verify.md](verify.md) step 1 against the repo's `allowed_signers`,
    then attach it:
 
    ```bash
    gh release upload v0.13.2 SHA256SUMS.sig -R atlasatakahraman/knowledge
    ```
 
-6. Read the steps a user will get, from the draft. GitHub lists a draft among all releases only,
+7. Read the steps a user will get, from the draft. GitHub lists a draft among all releases only,
    never under its tag:
 
    ```bash
@@ -69,13 +73,13 @@ an agent reads `main` the moment it is pushed.
 
    They name the archive, `SHA256SUMS`, `SHA256SUMS.sig` and `attestation.jsonl`. Download the four
    with `gh release download`, and run all of [verify.md](verify.md) on them.
-7. Publish:
+8. Publish:
 
    ```bash
    gh release edit v0.13.2 --draft=false -R atlasatakahraman/knowledge
    ```
 
-8. Push `main`, now that what its docs name can be downloaded.
+9. Push `main`, now that what its docs name can be downloaded.
 
 `workflow_dispatch` on `release.yml` is the dry run: the archives and `SHA256SUMS` are left as the
 run's artifacts, with no attestation and no release.
@@ -87,7 +91,7 @@ gets it. Its tag has a `-` (`v0.14.0-rc.1`), so `release.yml` marks the release 
 GitHub never calls it the latest, `knowledge update` does not offer it, and the README's version
 button leaves it out.
 
-The steps are those above, up to 7, in a clone of their own: the checkout your hooks run from keeps
+The steps are those above, up to 8, in a clone of their own: the checkout your hooks run from keeps
 its version, and nothing but the tag is pushed. A clone does not take the checkout's signing settings
 along, so they are copied:
 

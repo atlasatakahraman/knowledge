@@ -5,17 +5,17 @@ What the README's numbers are, how each was measured, and how to rerun the ones 
 ## Tokens to an answer
 
 How much an agent reads to reach the answer to a question: with `knowledge find`, against grep
-and the Read tool. **82% fewer tokens overall** on the run below.
+and the Read tool. **83% fewer tokens overall** on the run below.
 
 | | Found | knowledge | grep + Read | Fewer |
 |---|---|---|---|---|
-| Notes, 33 questions | 33/33 | ~80,377 tokens | ~320,211 | **75%** (46% against the best single-word grep) |
-| Code, 20 symbols | 20/20 | ~2,866 | ~149,766 | **98%** |
-| All | | ~83,242 | ~469,977 | **82%** |
+| Notes, 33 questions | 33/33 | ~114,317 tokens | ~583,064 | **80%** (49% against the best single-word grep) |
+| Code, 20 symbols | 20/20 | ~2,867 | ~124,002 | **98%** |
+| All | | ~117,184 | ~707,065 | **83%** |
 
-`knowledge find` took ~33.4 ms per question (mean of the per-question medians), `find --code`
-~65.5 ms, and `find --code` with `graph --code` ~131.6 ms. Windows 10, Ryzen 5 5500, release
-build, 2026-11-24.
+`knowledge find` took ~39.7 ms per question (mean of the per-question medians), `find --code`
+~66.8 ms, and `find --code` with `graph --code` ~134.4 ms. Windows 10, Ryzen 5 5500, release
+build, 2026-12-15.
 
 ### Rerun it
 
@@ -65,14 +65,22 @@ characters each. The percentages are ratios of characters, so they do not depend
 
 | | Measured | Budget |
 |---|---|---|
-| Prompt hook (`hook prompt`), in process | 12.3 / 17.4 / 17.8 ms over three prompts | 20 ms |
-| Guard (`hook pre-tool` on `npm i`, a matched deny), wall | 24.9 ms | 30 ms |
+| Prompt hook (`hook prompt`), in process | 21.0 / 20.1 / 13.4 ms over three prompts | 20 ms |
+| Guard (`hook pre-tool` on `npm i`, a matched deny), in process | 3.0 ms | 30 ms |
 
-The README's pills quote the slowest of each. The prompt hook's wall time was 36.8–42.5 ms, beside
-a floor of 24.5 ms for the bare process start (`knowledge --version`) on the same machine; the
-budget is set in process because that floor belongs to the OS, not the hook. These were measured on
-the maintainer's own vault (about 2,000 notes, private), not on the fixture, so their method is
-public and their inputs are not.
+The README's pills quote the slowest of each, median of 21 runs. **The prompt hook is over its
+budget**, because its query grows with the vault: these runs used the maintainer's own vault at
+2,865 notes, and the same build took 17.7 / 16.9 / 12.0 ms on that vault as it was on 2026-11-24,
+at 2,285 notes. Making that query faster is the next planned work. The vault is private, so the
+method is public and the inputs are not. Windows 10, Ryzen 5 5500, 2026-12-15.
+
+Both hooks are timed in process, from the hook's start to its answer, because the process start
+around them belongs to the OS, not the hook. Wall times were 43.3–50.9 ms for the prompt hook and
+32.7 ms for the guard, beside a floor of 29.6 ms for a bare `knowledge --version`. That floor
+depends on where the binary sits: on this machine the same bytes start in 9.8 ms from the folder
+`cargo install` put them in (the guard then takes 12.7 ms wall) and in about 30 ms as a copy in any
+other folder, and 300 launches of a copy do not close the gap. So builds are compared as fresh
+copies side by side: this build ran 0.2 to 0.5 ms slower than 0.13.2 on every hook.
 
 ## The code map against graphify
 

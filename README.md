@@ -29,10 +29,10 @@
   <a href="#works-with"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/badges/platforms-dark.svg"><img alt="platforms: Windows, Arch" src="assets/badges/platforms-light.svg" height="28"></picture></a>
 </p>
 <p align="center">
-  <a href="docs/benchmark.md"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/badges/prompt-hook-dark.svg"><img alt="prompt hook: ~17.8 ms" src="assets/badges/prompt-hook-light.svg" height="28"></picture></a>
-  <a href="docs/benchmark.md"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/badges/guard-dark.svg"><img alt="guard: ~24.9 ms" src="assets/badges/guard-light.svg" height="28"></picture></a>
-  <a href="docs/benchmark.md"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/badges/tokens-dark.svg"><img alt="tokens: 82% lower than grep" src="assets/badges/tokens-light.svg" height="28"></picture></a>
-  <a href="docs/benchmark.md"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/badges/find-dark.svg"><img alt="knowledge find: 33/33, ~33 ms" src="assets/badges/find-light.svg" height="28"></picture></a>
+  <a href="docs/benchmark.md"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/badges/prompt-hook-dark.svg"><img alt="prompt hook: ~21.0 ms" src="assets/badges/prompt-hook-light.svg" height="28"></picture></a>
+  <a href="docs/benchmark.md"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/badges/guard-dark.svg"><img alt="guard: ~3.0 ms" src="assets/badges/guard-light.svg" height="28"></picture></a>
+  <a href="docs/benchmark.md"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/badges/tokens-dark.svg"><img alt="tokens: 83% lower than grep" src="assets/badges/tokens-light.svg" height="28"></picture></a>
+  <a href="docs/benchmark.md"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/badges/find-dark.svg"><img alt="knowledge find: 33/33, ~40 ms" src="assets/badges/find-light.svg" height="28"></picture></a>
 </p>
 
 <p align="center"><b>Knowledge that grows with you and your agents.</b><br>
@@ -182,8 +182,8 @@ vault's index is one SQLite file per machine.
 - **Session start** imports who you are and your rules whole, pulls the vault, and puts back any
   rule changed without a relock.
 - **Each prompt** gets the names of the notes that answer it, with their best passage
-  (~17.8 ms).
-- **Each tool call** passes the guard first (~24.9 ms): `deny` or `ask` with the rule's id.
+  (~21.0 ms).
+- **Each tool call** passes the guard first (~3.0 ms): `deny` or `ask` with the rule's id.
 - **Session end** writes the daily note, the commit notes and the decisions, then pushes only those
   records.
 - **On demand:** `knowledge find` (notes, repo docs, captured output), `knowledge graph` (how notes

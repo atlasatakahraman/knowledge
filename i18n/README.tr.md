@@ -23,10 +23,10 @@
   <a href="#hangi-araçlarla-çalışır"><picture><source media="(prefers-color-scheme: dark)" srcset="../assets/badges/platforms-tr-dark.svg"><img alt="platformlar: Windows, Arch" src="../assets/badges/platforms-tr-light.svg" height="28"></picture></a>
 </p>
 <p align="center">
-  <a href="../docs/benchmark.md"><picture><source media="(prefers-color-scheme: dark)" srcset="../assets/badges/prompt-hook-tr-dark.svg"><img alt="prompt hook: ~17,8 ms" src="../assets/badges/prompt-hook-tr-light.svg" height="28"></picture></a>
-  <a href="../docs/benchmark.md"><picture><source media="(prefers-color-scheme: dark)" srcset="../assets/badges/guard-tr-dark.svg"><img alt="guard: ~24,9 ms" src="../assets/badges/guard-tr-light.svg" height="28"></picture></a>
-  <a href="../docs/benchmark.md"><picture><source media="(prefers-color-scheme: dark)" srcset="../assets/badges/tokens-tr-dark.svg"><img alt="token: grep'ten %82 düşük" src="../assets/badges/tokens-tr-light.svg" height="28"></picture></a>
-  <a href="../docs/benchmark.md"><picture><source media="(prefers-color-scheme: dark)" srcset="../assets/badges/find-tr-dark.svg"><img alt="knowledge find: 33/33, ~33 ms" src="../assets/badges/find-tr-light.svg" height="28"></picture></a>
+  <a href="../docs/benchmark.md"><picture><source media="(prefers-color-scheme: dark)" srcset="../assets/badges/prompt-hook-tr-dark.svg"><img alt="prompt hook: ~21,0 ms" src="../assets/badges/prompt-hook-tr-light.svg" height="28"></picture></a>
+  <a href="../docs/benchmark.md"><picture><source media="(prefers-color-scheme: dark)" srcset="../assets/badges/guard-tr-dark.svg"><img alt="guard: ~3,0 ms" src="../assets/badges/guard-tr-light.svg" height="28"></picture></a>
+  <a href="../docs/benchmark.md"><picture><source media="(prefers-color-scheme: dark)" srcset="../assets/badges/tokens-tr-dark.svg"><img alt="token: grep'ten %83 düşük" src="../assets/badges/tokens-tr-light.svg" height="28"></picture></a>
+  <a href="../docs/benchmark.md"><picture><source media="(prefers-color-scheme: dark)" srcset="../assets/badges/find-tr-dark.svg"><img alt="knowledge find: 33/33, ~40 ms" src="../assets/badges/find-tr-light.svg" height="28"></picture></a>
 </p>
 
 <p align="center"><b>Seninle ve ajanlarınla birlikte büyüyen bilgi deposu.</b><br>
@@ -180,8 +180,8 @@ başlatmaz, vault'un index'i de her bilgisayarda tek bir SQLite dosyasıdır.
 
 - **Oturum başlarken** kim olduğun ve kuralların eksiksiz yüklenir, vault pull edilir, `rules lock`
   çalıştırılmadan değişmiş bir kural varsa eski haline döner.
-- **Her prompt'a** cevabın geçtiği notların adı, en ilgili parçalarıyla birlikte eklenir (~17,8 ms).
-- **Her tool call** önce guard'dan geçer (~24,9 ms). Bir kurala takılırsa cevap `deny` ya da `ask` olur,
+- **Her prompt'a** cevabın geçtiği notların adı, en ilgili parçalarıyla birlikte eklenir (~21,0 ms).
+- **Her tool call** önce guard'dan geçer (~3,0 ms). Bir kurala takılırsa cevap `deny` ya da `ask` olur,
   yanında da kuralın id'si yazar.
 - **Oturum bitince** günün notu, commit notları ve kararlar yazılır, sonra yalnızca bu kayıtlar push
   edilir.

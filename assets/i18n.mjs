@@ -20,7 +20,7 @@ export const LANGS = [
       ["Her aracın kendi _hafızası_ var.", "Claude Code, Codex, OpenCode ve Claude Desktop tek bir hafızayı paylaşır; her oturumla büyür."],
     ],
     foot: "Düz Markdown, gizli, senin.",
-    pills: { harnesses: "ajanlar", claudeApp: "Claude Desktop", platforms: "platformlar", tokens: "token", lower: "grep'ten %82 düşük", stars: "yıldız", latest: "sürüm" },
+    pills: { harnesses: "ajanlar", claudeApp: "Claude Desktop", platforms: "platformlar", tokens: "token", lower: "grep'ten %83 düşük", stars: "yıldız", latest: "sürüm" },
   },
   {
     id: "es", name: "Español", read: "Leer en español", tags: "es,es-ES,es-419,es-MX,es-AR,es-CO,es-CL,es-PE,es-VE,es-US", dec: ",",
@@ -32,7 +32,7 @@ export const LANGS = [
       ["Cada herramienta guarda su propia _memoria_.", "Claude Code, Codex, OpenCode y la app de Claude comparten una sola memoria, y crece con cada sesión."],
     ],
     foot: "Markdown simple, privado, tuyo.",
-    pills: { harnesses: "agentes", claudeApp: "App de Claude", platforms: "plataformas", tokens: "tokens", lower: "82 % menos que grep", stars: "estrellas", latest: "versión" },
+    pills: { harnesses: "agentes", claudeApp: "App de Claude", platforms: "plataformas", tokens: "tokens", lower: "83 % menos que grep", stars: "estrellas", latest: "versión" },
   },
   {
     id: "pt", name: "Português", read: "Ler em português", tags: "pt,pt-BR,pt-PT", dec: ",",
@@ -44,7 +44,7 @@ export const LANGS = [
       ["Cada ferramenta tem sua própria _memória_.", "Claude Code, Codex, OpenCode e o app do Claude compartilham uma só memória, e ela cresce a cada sessão."],
     ],
     foot: "Markdown puro, privado, seu.",
-    pills: { harnesses: "agentes", claudeApp: "App do Claude", platforms: "plataformas", tokens: "tokens", lower: "82% menos que grep", stars: "estrelas", latest: "versão" },
+    pills: { harnesses: "agentes", claudeApp: "App do Claude", platforms: "plataformas", tokens: "tokens", lower: "83% menos que grep", stars: "estrelas", latest: "versão" },
   },
   {
     id: "fr", name: "Français", read: "Lire en français", tags: "fr,fr-FR,fr-CA,fr-BE,fr-CH", dec: ",",
@@ -56,7 +56,7 @@ export const LANGS = [
       ["Chaque outil garde sa propre _mémoire_.", "Claude Code, Codex, OpenCode et l’app Claude partagent une seule mémoire, qui grandit à chaque session."],
     ],
     foot: "Du Markdown simple, privé, à vous.",
-    pills: { harnesses: "agents", claudeApp: "App Claude", platforms: "plateformes", tokens: "tokens", lower: "82 % de moins que grep", stars: "étoiles", latest: "version" },
+    pills: { harnesses: "agents", claudeApp: "App Claude", platforms: "plateformes", tokens: "tokens", lower: "83 % de moins que grep", stars: "étoiles", latest: "version" },
   },
   {
     id: "de", name: "Deutsch", read: "Auf Deutsch lesen", tags: "de,de-DE,de-AT,de-CH", dec: ",",
@@ -68,7 +68,7 @@ export const LANGS = [
       ["Jedes Tool hat sein eigenes _Gedächtnis_.", "Claude Code, Codex, OpenCode und die Claude-App teilen ein Gedächtnis, und es wächst mit jeder Sitzung."],
     ],
     foot: "Reines Markdown, privat, deins.",
-    pills: { harnesses: "Agenten", claudeApp: "Claude-App", platforms: "Plattformen", tokens: "Tokens", lower: "82 % weniger als grep", stars: "Sterne", latest: "Version" },
+    pills: { harnesses: "Agenten", claudeApp: "Claude-App", platforms: "Plattformen", tokens: "Tokens", lower: "83 % weniger als grep", stars: "Sterne", latest: "Version" },
   },
   {
     id: "en", name: "English", read: "Read in English", tags: "", dec: ".",
@@ -80,6 +80,6 @@ export const LANGS = [
       ["Each tool keeps its own _memory_.", "Claude Code, Codex, OpenCode and the Claude App share one memory, and it grows with every session."],
     ],
     foot: "Plain Markdown, private, yours.",
-    pills: { harnesses: "harnesses", claudeApp: "Claude App", platforms: "platforms", tokens: "tokens", lower: "82% lower than grep", stars: "stars", latest: "latest" },
+    pills: { harnesses: "harnesses", claudeApp: "Claude App", platforms: "platforms", tokens: "tokens", lower: "83% lower than grep", stars: "stars", latest: "latest" },
   },
 ];

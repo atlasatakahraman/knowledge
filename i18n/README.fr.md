@@ -23,10 +23,10 @@
   <a href="#compatible-avec"><picture><source media="(prefers-color-scheme: dark)" srcset="../assets/badges/platforms-fr-dark.svg"><img alt="plateformes : Windows, Arch" src="../assets/badges/platforms-fr-light.svg" height="28"></picture></a>
 </p>
 <p align="center">
-  <a href="../docs/benchmark.md"><picture><source media="(prefers-color-scheme: dark)" srcset="../assets/badges/prompt-hook-fr-dark.svg"><img alt="prompt hook : ~17,8 ms" src="../assets/badges/prompt-hook-fr-light.svg" height="28"></picture></a>
-  <a href="../docs/benchmark.md"><picture><source media="(prefers-color-scheme: dark)" srcset="../assets/badges/guard-fr-dark.svg"><img alt="guard : ~24,9 ms" src="../assets/badges/guard-fr-light.svg" height="28"></picture></a>
-  <a href="../docs/benchmark.md"><picture><source media="(prefers-color-scheme: dark)" srcset="../assets/badges/tokens-fr-dark.svg"><img alt="tokens : 82 % de moins que grep" src="../assets/badges/tokens-fr-light.svg" height="28"></picture></a>
-  <a href="../docs/benchmark.md"><picture><source media="(prefers-color-scheme: dark)" srcset="../assets/badges/find-fr-dark.svg"><img alt="knowledge find : 33/33, ~33 ms" src="../assets/badges/find-fr-light.svg" height="28"></picture></a>
+  <a href="../docs/benchmark.md"><picture><source media="(prefers-color-scheme: dark)" srcset="../assets/badges/prompt-hook-fr-dark.svg"><img alt="prompt hook : ~21,0 ms" src="../assets/badges/prompt-hook-fr-light.svg" height="28"></picture></a>
+  <a href="../docs/benchmark.md"><picture><source media="(prefers-color-scheme: dark)" srcset="../assets/badges/guard-fr-dark.svg"><img alt="guard : ~3,0 ms" src="../assets/badges/guard-fr-light.svg" height="28"></picture></a>
+  <a href="../docs/benchmark.md"><picture><source media="(prefers-color-scheme: dark)" srcset="../assets/badges/tokens-fr-dark.svg"><img alt="tokens : 83 % de moins que grep" src="../assets/badges/tokens-fr-light.svg" height="28"></picture></a>
+  <a href="../docs/benchmark.md"><picture><source media="(prefers-color-scheme: dark)" srcset="../assets/badges/find-fr-dark.svg"><img alt="knowledge find : 33/33, ~40 ms" src="../assets/badges/find-fr-light.svg" height="28"></picture></a>
 </p>
 
 <p align="center"><b>Un savoir qui grandit avec vous et vos agents.</b><br>
@@ -185,8 +185,8 @@ l’index du vault tient dans un unique fichier SQLite par machine.
 
 - **Au début de la session**, qui vous êtes et vos règles sont chargés en entier, le vault est mis à jour
   par un pull, et toute règle modifiée sans passer par `rules lock` est rétablie.
-- **Chaque prompt** reçoit le nom des notes qui y répondent, avec leur meilleur passage (~17,8 ms).
-- **Chaque appel d’outil** passe d’abord par le guard (~24,9 ms). Si une règle est en jeu, la réponse est
+- **Chaque prompt** reçoit le nom des notes qui y répondent, avec leur meilleur passage (~21,0 ms).
+- **Chaque appel d’outil** passe d’abord par le guard (~3,0 ms). Si une règle est en jeu, la réponse est
   `deny` ou `ask`, avec l’id de la règle.
 - **À la fin de la session**, la note du jour, les notes de commit et les décisions sont écrites, et seuls
   ces journaux sont poussés.
