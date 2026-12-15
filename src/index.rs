@@ -71,7 +71,11 @@ pub fn open_existing(path: &Path, version: i32, how: &str) -> Result<Connection,
             path.display()
         )));
     }
-    let conn = Connection::open(path)?;
+    // Read-only: no write can go through a reader by mistake, and the open skips the read-write
+    // setup a prompt hook paid for on every call. One thread per connection, so no mutex.
+    use rusqlite::OpenFlags as F;
+    let conn =
+        Connection::open_with_flags(path, F::SQLITE_OPEN_READ_ONLY | F::SQLITE_OPEN_NO_MUTEX)?;
     conn.busy_timeout(Duration::from_secs(5))?;
     let found: i32 = conn.query_row("PRAGMA user_version", [], |r| r.get(0))?;
     if found != version {
