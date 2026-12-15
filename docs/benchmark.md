@@ -9,13 +9,13 @@ and the Read tool. **83% fewer tokens overall** on the run below.
 
 | | Found | knowledge | grep + Read | Fewer |
 |---|---|---|---|---|
-| Notes, 33 questions | 33/33 | ~114,371 tokens | ~583,608 | **80%** (49% against the best single-word grep) |
-| Code, 20 symbols | 20/20 | ~2,867 | ~124,752 | **98%** |
-| All | | ~117,237 | ~708,360 | **83%** |
+| Notes, 33 questions | 33/33 | ~114,417 tokens | ~584,561 | **80%** (49% against the best single-word grep) |
+| Code, 20 symbols | 20/20 | ~2,867 | ~126,234 | **98%** |
+| All | | ~117,283 | ~710,795 | **83%** |
 
-`knowledge find` took ~39.7 ms per question (mean of the per-question medians), `find --code`
-~66.8 ms, and `find --code` with `graph --code` ~134.4 ms. Windows 10, Ryzen 5 5500, release
-build, 2026-12-15.
+`knowledge find` took ~35.2 ms per question (mean of the per-question medians), `find --code`
+~68.2 ms, and `find --code` with `graph --code` ~136.8 ms. Windows 10, Ryzen 5 5500, release
+build of 0.14.1, 2026-12-15.
 
 ### Rerun it
 
@@ -65,22 +65,32 @@ characters each. The percentages are ratios of characters, so they do not depend
 
 | | Measured | Budget |
 |---|---|---|
-| Prompt hook (`hook prompt`), in process | 21.0 / 20.1 / 13.4 ms over three prompts | 20 ms |
+| Prompt hook (`hook prompt`), in process | 9.1 / 8.7 / 6.8 ms over three prompts | 20 ms |
 | Guard (`hook pre-tool` on `npm i`, a matched deny), in process | 3.0 ms | 30 ms |
 
-The README's pills quote the slowest of each, median of 21 runs. **The prompt hook is over its
-budget**, because its query grows with the vault: these runs used the maintainer's own vault at
-2,865 notes, and the same build took 17.7 / 16.9 / 12.0 ms on that vault as it was on 2026-11-24,
-at 2,285 notes. Making that query faster is the next planned work. The vault is private, so the
-method is public and the inputs are not. Windows 10, Ryzen 5 5500, 2026-12-15.
+The README's pills quote the slowest of each, median of 21 runs, on the maintainer's own vault at
+2,865 notes. On that vault 0.14.0 took 21.0 / 20.1 / 13.4 ms, over its budget, because its query
+grows with the vault. 0.14.1 changed two things. The query ranks through FTS5's `rank` column, so
+SQLite builds a snippet only for the rows it returns, not for every match. And every reader opens
+the index read-only, which skips the read-write setup and makes the close cheap. The answers did
+not change: 1,695 prompts, 36 `find` questions and 50 `find --captures` queries gave 0.14.0's
+output byte for byte. The guard opens no index, so no line on its path changed, and its number is
+0.14.0's.
+
+Over the 1,138 prompts the maintainer typed, one run each, the median is 10.0 ms and p95 19.9 ms
+(0.14.0: 23.3 and 36.6). 54 of them (4.7%) still take over 20 ms, the slowest 37.5 ms: prompts
+with many words that are common in the vault. That tail is measured, not worked, and is measured
+again as the vault grows. The vault and the prompts are private, so the method is public and the
+inputs are not. Windows 10, Ryzen 5 5500, 2026-12-15.
 
 Both hooks are timed in process, from the hook's start to its answer, because the process start
-around them belongs to the OS, not the hook. Wall times were 43.3–50.9 ms for the prompt hook and
-32.7 ms for the guard, beside a floor of 29.6 ms for a bare `knowledge --version`. That floor
+around them belongs to the OS, not the hook. Wall times were 37.1–39.3 ms for the prompt hook and
+33.4 ms for the guard, beside a floor of 30.4 ms for a bare `knowledge --version`. That floor
 depends on where the binary sits: on this machine the same bytes start in 9.8 ms from the folder
 `cargo install` put them in (the guard then takes 12.7 ms wall) and in about 30 ms as a copy in any
 other folder, and 300 launches of a copy do not close the gap. So builds are compared as fresh
-copies side by side: this build ran 0.2 to 0.5 ms slower than 0.13.2 on every hook.
+copies side by side: this build ran 7.0 to 12.6 ms faster than 0.14.0 on the prompt hook, and
+within 0.2 ms of it on the guard and the floor.
 
 ## The code map against graphify
 

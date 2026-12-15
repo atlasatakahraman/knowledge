@@ -23,10 +23,10 @@
   <a href="#com-o-que-funciona"><picture><source media="(prefers-color-scheme: dark)" srcset="../assets/badges/platforms-pt-dark.svg"><img alt="plataformas: Windows, Arch" src="../assets/badges/platforms-pt-light.svg" height="28"></picture></a>
 </p>
 <p align="center">
-  <a href="../docs/benchmark.md"><picture><source media="(prefers-color-scheme: dark)" srcset="../assets/badges/prompt-hook-pt-dark.svg"><img alt="prompt hook: ~21,0 ms" src="../assets/badges/prompt-hook-pt-light.svg" height="28"></picture></a>
+  <a href="../docs/benchmark.md"><picture><source media="(prefers-color-scheme: dark)" srcset="../assets/badges/prompt-hook-pt-dark.svg"><img alt="prompt hook: ~9,1 ms" src="../assets/badges/prompt-hook-pt-light.svg" height="28"></picture></a>
   <a href="../docs/benchmark.md"><picture><source media="(prefers-color-scheme: dark)" srcset="../assets/badges/guard-pt-dark.svg"><img alt="guard: ~3,0 ms" src="../assets/badges/guard-pt-light.svg" height="28"></picture></a>
   <a href="../docs/benchmark.md"><picture><source media="(prefers-color-scheme: dark)" srcset="../assets/badges/tokens-pt-dark.svg"><img alt="tokens: 83% menos que grep" src="../assets/badges/tokens-pt-light.svg" height="28"></picture></a>
-  <a href="../docs/benchmark.md"><picture><source media="(prefers-color-scheme: dark)" srcset="../assets/badges/find-pt-dark.svg"><img alt="knowledge find: 33/33, ~40 ms" src="../assets/badges/find-pt-light.svg" height="28"></picture></a>
+  <a href="../docs/benchmark.md"><picture><source media="(prefers-color-scheme: dark)" srcset="../assets/badges/find-pt-dark.svg"><img alt="knowledge find: 33/33, ~35 ms" src="../assets/badges/find-pt-light.svg" height="28"></picture></a>
 </p>
 
 <p align="center"><b>Conhecimento que cresce com você e com seus agentes.</b><br>
@@ -182,7 +182,7 @@ e o índice do vault é um só arquivo SQLite por máquina.
 - **No começo da sessão**, quem você é e as suas regras são carregados por inteiro, o vault recebe um pull
   e qualquer regra alterada sem passar pelo `rules lock` volta ao que era.
 - **Cada prompt** recebe os nomes das notas que respondem a ele, com o melhor trecho de cada uma
-  (~21,0 ms).
+  (~9,1 ms).
 - **Cada chamada de ferramenta** passa antes pelo guard (~3,0 ms). Se esbarrar numa regra, a resposta é
   `deny` ou `ask`, com o id da regra.
 - **No fim da sessão**, a nota do dia, as notas dos commits e as decisões são escritas, e só esses
