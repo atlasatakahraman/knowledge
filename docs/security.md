@@ -73,9 +73,9 @@ Undo, at any step: `git config --unset commit.gpgsign` in a clone, or remove `pu
 
 ## Rules and the guard
 
-`00-Meta/Hard-Rules.md` stays one note, loaded whole. Each `##` section is a pack, and each rule is
-a bullet that opens with a bold line, whose slug is the rule's id. `00-Meta/rules.lock` holds what
-the text cannot: each rule's kind, enforcement points and hash, and the guards.
+`00-Meta/Hard-Rules.md` stays one note, loaded whole. Each `##` section is a rule group, and each
+rule is a bullet that opens with a bold line, whose slug is the rule's id. `00-Meta/rules.lock`
+holds what the text cannot: each rule's kind, enforcement points and hash, and the guards.
 
 - **The guard** (`hook pre-tool`, on each harness's pre-tool event for shell, edit and MCP calls)
   splits a shell line into segments and words, and answers `deny` or `ask` with the rule's id. It

@@ -1,7 +1,7 @@
 //! The rule groups of `packs/`, built into this binary: what a new vault's Hard-Rules is made of
 //! (`setup --packs`, `--choices`), and what `knowledge rules add` puts into one later. The text
 //! comes from here and never through an agent, so it is the reviewed text word for word. One
-//! group is one `##` section, which is a pack of the rules note ([`crate::rules`]).
+//! group is one `##` section of the rules note ([`crate::rules`]).
 use crate::config::{self, Config};
 use crate::rules::{self, Lock, Seed, Unit};
 use crate::{Args, Fault, emit, guard, state};

@@ -35,7 +35,7 @@ const USAGE: &str = "usage:
   knowledge config [<key>]
   knowledge rules list [--json] | kernel | check [--staged] [--restore] | lock [--seed <file>]
   knowledge rules packs [--json] | add [<group>...] [--choices <question>=<answer>,...]
-  knowledge rules enable|disable <pack>   (its guards; the text still loads)
+  knowledge rules enable|disable <group>  (its guards; the text still loads)
   knowledge hook session|prompt|pre-tool|post-edit|post-bash|capture --harness <id> [--pin <version>]
   knowledge doctor [--pretty] [--repair] [--record] [--only <id,...>]
   knowledge doctor --only portable [--json]
@@ -91,7 +91,7 @@ fn hand_off(argv: &[String]) -> Result<u8, Fault> {
     let exe = knowledge::code_exe()?;
     let status = Command::new(&exe).args(argv).status().map_err(|e| {
         Fault::Config(format!(
-            "{}: {e}: `cargo install --path <checkout> --locked` installs it beside knowledge",
+            "{}: {e}: it ships beside knowledge in each release archive; `cargo install --path . --locked` inside the checkout builds both",
             exe.display()
         ))
     })?;

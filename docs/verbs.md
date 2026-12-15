@@ -171,12 +171,12 @@ knowledge doctor  PASS  2026-11-24T10:49:51.520Z
 
 | Verb | What it does | When, and why |
 |---|---|---|
-| `knowledge rules list [--json] \| kernel` | the packs, rules and guards in the lock; the rules that are code, not text | what is enforced, and by what |
+| `knowledge rules list [--json] \| kernel` | the rule groups, rules and guards in the lock; the rules that are code, not text | what is enforced, and by what |
 | `knowledge rules check [--staged] [--restore]` | Hard-Rules against the lock; the staged copy and the guards' backstops; a changed rule back from `HEAD` | the doctor's rules check fails: the lock shows any edit that did not go through you |
 | `knowledge rules lock [--seed <file>]` | re-stamps the lock after you edit Hard-Rules | after every Hard-Rules edit you meant |
 | `knowledge rules packs [--json]` | every rule group built in: whether this vault has it, when it is offered, one line on what it holds; then the personal choices and their answers | before a new vault (it needs none), and when your work changes: to see what `rules add` can add |
 | `knowledge rules add [<group>…] [--choices <question>=<answer>,…]` | puts a group's section and guards, or an answer, into Hard-Rules and the lock. It stamps only what it added, and changes nothing when it refuses: a name it does not know, a group or answer that is there already, a Hard-Rules that differs from the lock, a vault where no guard asks before this verb (it prints the line that adds one) | a group fits your work now: the text comes from the binary as it was reviewed, never retyped by an agent |
-| `knowledge rules enable\|disable <pack>` | turns a pack's guards on or off. Its text stays in Hard-Rules and still loads | guards that do not fit this machine or project |
+| `knowledge rules enable\|disable <group>` | turns a group's guards on or off. Its text stays in Hard-Rules and still loads | guards that do not fit this machine or project |
 | `knowledge rules guard add --rule <id> --action deny\|ask --reason <text> …` | adds a guard to the lock: `--words "git push --force; git push -f"`, `--paths`, `--tools`, `--backstop` (staged names that fail a commit), each list comma-separated, and `--unless`, `--repo`, `--branch`, `--os` to narrow it. Add-only: no verb removes or weakens a guard, and the `rules-files` guard asks first | a rule the agent keeps breaking: a rule in a file is advice, a guard on every tool call is enforcement |
 
 No verb takes a group out, as none removes a guard. By hand: delete its `##` section from

@@ -15,7 +15,7 @@ the Claude desktop app), each under its own `found` line.
    ```
 
 3. The binary: [from the release](#the-binary-from-a-release), or
-   `cargo install --path ~/dev/knowledge --locked`.
+   `cargo install --path . --locked` inside `~/dev/knowledge` (rustup takes the Rust version from it).
 4. The setup, with the rules you want in a new vault. `knowledge rules packs` lists them.
 
    ```bash
@@ -285,10 +285,11 @@ targets end in those paths.
 ### 5. The knowledge binary
 
 From a release: [§ The binary from a release](#the-binary-from-a-release), into `~/.local/bin`.
-From source:
+From source, inside the clone, where rustup reads the Rust version the repository pins:
 
 ```
-$ cargo install --path <skeleton> --locked
+$ cd <skeleton>
+$ cargo install --path . --locked
 $ knowledge --version
 knowledge 0.13.2
 SQLite 3.54.1, FTS5 on

@@ -222,16 +222,17 @@ knowledge rules check [--staged] [--restore]
 knowledge rules lock [--seed <file>]
 knowledge rules packs [--json]
 knowledge rules add [<group>...] [--choices <question>=<answer>,...]
-knowledge rules enable|disable <pack>
+knowledge rules enable|disable <group>
 knowledge rules guard add --rule <id> --action deny|ask --reason <text> [--words ...] [--paths ...]
                           [--tools ...] [--backstop ...] [--unless ...] [--repo ...] [--branch ...] [--os ...]
 
-list: the packs, rules and guards in the lock; kernel: the rules that are code, not text. check:
-Hard-Rules against the lock (--staged the staged copy, --restore a changed rule back from HEAD).
+list: the rule groups, rules and guards in the lock; kernel: the rules that are code, not text.
+check: Hard-Rules against the lock (--staged the staged copy, --restore a changed rule back from
+HEAD).
 lock: re-stamps the lock after you edit Hard-Rules. packs: every rule group built in, the ones
 this vault has, and the personal choices with their answers; it works before there is a vault.
 add: puts groups and answers into Hard-Rules and the lock, and stamps only what it added.
-enable|disable: a pack's guards; its text still loads. guard add: a new guard; add-only, and the
+enable|disable: a group's guards; its text still loads. guard add: a new guard; add-only, and the
 rules-files guard asks first.
 
 When: after editing Hard-Rules (lock); when the doctor's rules check fails (check); your work
@@ -310,7 +311,8 @@ Why:  no telemetry and no auto-update: the network is touched only when you ask.
         "knowledge flush <session-id> [<cwd>] [--transcript <file>] [--date <YYYY-MM-DD>] [--dry-run [--from-start]]
 
 A session's new turns into the daily log, once, through a headless run of the harness's model.
---dry-run prints what it would send; --from-start ignores where the last flush stopped.
+--dry-run still asks the model, and prints what it would write instead of writing it; --from-start
+ignores where the last flush stopped.
 
 When: the end-of-session hook runs it; by hand when the doctor's flush canary says a session
 never reached the log.

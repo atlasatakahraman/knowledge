@@ -84,7 +84,8 @@ pub fn run(raw: &[String]) -> Result<u8, Fault> {
             "No release is published yet at {repo}/releases.\n\
              Update from the checkout instead:\n  \
              git -C {sk} pull --ff-only\n  \
-             cargo install --path {sk} --locked\n  \
+             cd {sk}     (rustup reads the pinned Rust version here)\n  \
+             cargo install --path . --locked\n  \
              knowledge setup --plan     (then --apply <id>)\n"
         ));
         emit(&out);

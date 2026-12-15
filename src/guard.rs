@@ -73,7 +73,7 @@ fn judge<'a>(lock: &'a Lock, place: &Place, hit: impl Fn(&Guard) -> bool) -> Opt
     best
 }
 
-/// A guard applies when its pack is on and its `os`, `repo` and `branch` (if set) match.
+/// A guard applies when its rule group is on and its `os`, `repo` and `branch` (if set) match.
 pub fn applies(lock: &Lock, g: &Guard, place: &Place) -> bool {
     let pack_on = lock
         .rules

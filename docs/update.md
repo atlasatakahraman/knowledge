@@ -39,7 +39,8 @@ have uncommitted changes in. After a
 pull that changed `src/`, rebuild the binary, then plan:
 
 ```bash
-cargo install --path <skeleton> --locked
+cd <skeleton>   # rustup reads the Rust version the repository pins from here
+cargo install --path . --locked
 knowledge setup --plan
 knowledge setup --apply <id>
 ```

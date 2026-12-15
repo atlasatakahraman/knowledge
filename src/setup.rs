@@ -1020,7 +1020,7 @@ fn plan_setup(args: &Args) -> Plan {
             format!("{} ({})", fwd(&bin), env!("CARGO_PKG_VERSION")),
         );
     } else {
-        p.say("WARN", "knowledge", format!("the hooks would run {}, a build folder: `cargo install --path {} --locked` puts it in ~/.cargo/bin, then plan again", fwd(&bin), fwd(&root)));
+        p.say("WARN", "knowledge", format!("the hooks would run {}, a build folder: `cargo install --path . --locked` inside {} puts it in ~/.cargo/bin, then plan again", fwd(&bin), fwd(&root)));
     }
 
     // The hooks live in the Claude plugin (S7.3): its marketplace is this checkout's origin, as
@@ -2369,7 +2369,7 @@ fn on_path(p: &mut Plan, harness: &str) -> Option<PathBuf> {
             Some(k)
         }
         (None, _) => {
-            p.say("FAIL", "knowledge", format!("knowledge is not on PATH, and the {harness} hooks find it there: `cargo install --path <checkout> --locked`, then plan again"));
+            p.say("FAIL", "knowledge", format!("knowledge is not on PATH, and the {harness} hooks find it there: `cargo install --path . --locked` inside the checkout, then plan again"));
             None
         }
     }

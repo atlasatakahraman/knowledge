@@ -131,7 +131,7 @@ pub struct Meta {
 
 const USAGE: &str = "usage: knowledge rules list [--json] | kernel | check [--staged] [--restore] | lock [--seed <file>]
   | packs [--json] | add [<group>...] [--choices <question>=<answer>,...]
-  | enable|disable <pack>   (its guards; the text still loads)
+  | enable|disable <group>  (its guards; the text still loads)
   | guard add --rule <id> --action deny|ask --reason <text> [--id <id>]
       [--words \"<word> <word>; <word> …\"] [--unless <w>,<w>] [--paths <p>,<p>] [--tools <t>,<t>]
       [--backstop <staged name>,…] [--repo <folder>] [--branch <name>] [--os windows|linux|macos]";
@@ -527,7 +527,7 @@ fn lock(cfg: &Config, args: &Args) -> Result<u8, Fault> {
         .map_or_else(|| vec!["(first lock)".to_string()], |o| diff(&units, o));
     write_lock(cfg, &new)?;
     emit(&format!(
-        "rules: locked {} units in {} packs, {} guards{}\n",
+        "rules: locked {} units in {} rule groups, {} guards{}\n",
         new.rules.len(),
         new.packs.len(),
         new.guards.len(),
@@ -773,11 +773,11 @@ fn toggle(cfg: &Config, args: &Args, on: bool) -> Result<u8, Fault> {
         .packs
         .iter_mut()
         .find(|p| &p.id == name)
-        .ok_or_else(|| Fault::Usage(format!("no pack `{name}` in {LOCK}")))?;
+        .ok_or_else(|| Fault::Usage(format!("no rule group `{name}` in {LOCK}")))?;
     pack.enabled = on;
     write_lock(cfg, &lock)?;
     emit(&format!(
-        "rules: pack `{name}` {}\n",
+        "rules: group `{name}` {}\n",
         if on {
             "enabled"
         } else {
