@@ -9,9 +9,9 @@ and the Read tool. **83% fewer tokens overall** on the run below.
 
 | | Found | knowledge | grep + Read | Fewer |
 |---|---|---|---|---|
-| Notes, 33 questions | 33/33 | ~114,317 tokens | ~583,064 | **80%** (49% against the best single-word grep) |
-| Code, 20 symbols | 20/20 | ~2,867 | ~124,002 | **98%** |
-| All | | ~117,184 | ~707,065 | **83%** |
+| Notes, 33 questions | 33/33 | ~114,371 tokens | ~583,608 | **80%** (49% against the best single-word grep) |
+| Code, 20 symbols | 20/20 | ~2,867 | ~124,752 | **98%** |
+| All | | ~117,237 | ~708,360 | **83%** |
 
 `knowledge find` took ~39.7 ms per question (mean of the per-question medians), `find --code`
 ~66.8 ms, and `find --code` with `graph --code` ~134.4 ms. Windows 10, Ryzen 5 5500, release

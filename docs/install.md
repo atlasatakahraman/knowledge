@@ -11,7 +11,7 @@ the Claude desktop app), each under its own `found` line.
    version. A session start leaves a checkout on a tag alone, and [update.md](update.md) moves it.
 
    ```bash
-   git -c advice.detachedHead=false clone --branch v0.13.2 https://github.com/atlasatakahraman/knowledge ~/dev/knowledge
+   git -c advice.detachedHead=false clone --branch v0.14.0 https://github.com/atlasatakahraman/knowledge ~/dev/knowledge
    ```
 
 3. The binary: [from the release](#the-binary-from-a-release), or
@@ -34,7 +34,7 @@ the Claude desktop app), each under its own `found` line.
    ```
 
    With no identity in git (`git config user.email`), the setup could not make the vault's first commit, and
-   this is it: set one, and call it `chore: new vault from knowledge 0.13.2`. The vault's records start
+   this is it: set one, and call it `chore: new vault from knowledge 0.14.0`. The vault's records start
    there: commits from before it, in any of your projects, get no note.
 
 7. A private copy on GitHub, if you want one. Only this needs `gh auth login`:
@@ -51,7 +51,7 @@ download those three and your platform's archive, check it with all three of
 binaries into `~/.local/bin`:
 
 ```bash
-u=https://github.com/atlasatakahraman/knowledge/releases/download/v0.13.2 a=knowledge-0.13.2-x86_64-unknown-linux-gnu
+u=https://github.com/atlasatakahraman/knowledge/releases/download/v0.14.0 a=knowledge-0.14.0-x86_64-unknown-linux-gnu
 curl -fsSL -O $u/SHA256SUMS -O $u/SHA256SUMS.sig -O $u/attestation.jsonl -O $u/$a.tar.gz
 cp ~/dev/knowledge/allowed_signers .      # then verify.md's three checks
 mkdir -p ~/.local/bin
@@ -59,7 +59,7 @@ tar -xzf $a.tar.gz -C ~/.local/bin --strip-components 1 $a/knowledge $a/knowledg
 ```
 
 ```powershell
-$u = "https://github.com/atlasatakahraman/knowledge/releases/download/v0.13.2"; $a = "knowledge-0.13.2-x86_64-pc-windows-msvc"
+$u = "https://github.com/atlasatakahraman/knowledge/releases/download/v0.14.0"; $a = "knowledge-0.14.0-x86_64-pc-windows-msvc"
 curl.exe -fsSL -O "$u/SHA256SUMS" -O "$u/SHA256SUMS.sig" -O "$u/attestation.jsonl" -O "$u/$a.zip"
 Copy-Item $HOME\dev\knowledge\allowed_signers .      # then verify.md's three checks
 New-Item -ItemType Directory -Force $HOME\.local\bin | Out-Null
@@ -75,11 +75,11 @@ A plan on a new machine, for Claude Code alone (`--harness claude`), with the ho
 `~`:
 
 ```
-knowledge 0.13.2 setup plan: nothing is written
+knowledge 0.14.0 setup plan: nothing is written
 
   ok      prerequisites    git · claude · gitleaks
-  ok      skeleton         ~/dev/knowledge (0.13.2)
-  create  vault            ~/knowledge: new, from template/ (31 files), .skeleton.json pins 0.13.2, git init
+  ok      skeleton         ~/dev/knowledge (0.14.0)
+  create  vault            ~/knowledge: new, from template/ (31 files), .skeleton.json pins 0.14.0, git init
   create  rules            ~/knowledge/00-Meta/Hard-Rules.md: code, git, honesty, verify, deps beside the core; 5 guards; then a first commit when git knows your user.email
   change  core.fileMode    ~/knowledge/.git/config: false (Obsidian's mode-only rewrites would block the pull)
   change  hooksPath        ~/knowledge/.git/config: -> ~/dev/knowledge/githooks (secret scan, rules backstops)
@@ -97,7 +97,7 @@ knowledge 0.13.2 setup plan: nothing is written
   create  link             ~/.agents/skills/knowledge-sync -> ~/dev/knowledge/skills/knowledge-sync
   create  link             ~/.claude/skills/knowledge-usage -> ~/dev/knowledge/skills/knowledge-usage
   create  link             ~/.agents/skills/knowledge-usage -> ~/dev/knowledge/skills/knowledge-usage
-  ok      knowledge        ~/.cargo/bin/knowledge.exe (0.13.2)
+  ok      knowledge        ~/.cargo/bin/knowledge.exe (0.14.0)
   create  plugin           claude plugin install knowledge@knowledge, from https://github.com/atlasatakahraman/knowledge (git, no autoUpdate)
   create  settings.json    ~/.claude/settings.json: our 0 hooks out (the plugin carries them), knowledge_bin = ~/.cargo/bin/knowledge.exe, outputStyle = Proactive
   create  CLAUDE.md        ~/.claude/CLAUDE.md: imports ~/knowledge/00-Meta/Identity.md, ~/knowledge/00-Meta/Hard-Rules.md
@@ -187,8 +187,8 @@ A new one from the template, or an existing clone (then skip to `core.fileMode`)
 
 ```bash
 cp -r <skeleton>/template <vault>
-echo '{"version":"0.13.2"}' > <vault>/.skeleton.json     # the version `knowledge --version` prints
-git -C <vault> init -b main && git -C <vault> add -A && git -C <vault> commit -m "chore: new vault from knowledge 0.13.2"
+echo '{"version":"0.14.0"}' > <vault>/.skeleton.json     # the version `knowledge --version` prints
+git -C <vault> init -b main && git -C <vault> add -A && git -C <vault> commit -m "chore: new vault from knowledge 0.14.0"
 git -C <vault> config core.fileMode false
 ```
 
@@ -291,7 +291,7 @@ From source, inside the clone, where rustup reads the Rust version the repositor
 $ cd <skeleton>
 $ cargo install --path . --locked
 $ knowledge --version
-knowledge 0.13.2
+knowledge 0.14.0
 SQLite 3.54.1, FTS5 on
 ```
 

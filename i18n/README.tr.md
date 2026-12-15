@@ -295,7 +295,7 @@ imzalı bir arşiv var, açmadan önce nasıl kontrol edileceği [docs/verify.md
 (build kaydı için GitHub CLI, yani `gh` de lazım). Sonra `setup` ne yapacağını gösterir ve uygular:
 
 ```bash
-git -c advice.detachedHead=false clone --branch v0.13.2 https://github.com/atlasatakahraman/knowledge ~/dev/knowledge
+git -c advice.detachedHead=false clone --branch v0.14.0 https://github.com/atlasatakahraman/knowledge ~/dev/knowledge
 knowledge setup --plan
 knowledge setup --apply <id>
 ```
