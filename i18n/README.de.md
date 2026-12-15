@@ -15,7 +15,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/atlasatakahraman/knowledge/stargazers"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/atlasatakahraman/knowledge/badges/stars-de-dark.svg"><img alt="Sterne" src="https://raw.githubusercontent.com/atlasatakahraman/knowledge/badges/stars-de-light.svg" height="28"></picture></a>
+  <a href="https://github.com/atlasatakahraman/knowledge"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/atlasatakahraman/knowledge/badges/stars-de-dark.svg"><img alt="Sterne" src="https://raw.githubusercontent.com/atlasatakahraman/knowledge/badges/stars-de-light.svg" height="28"></picture></a>
   <a href="https://github.com/atlasatakahraman/knowledge/tags"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/atlasatakahraman/knowledge/badges/latest-de-dark.svg"><img alt="neueste Version" src="https://raw.githubusercontent.com/atlasatakahraman/knowledge/badges/latest-de-light.svg" height="28"></picture></a>
 </p>
 <p align="center">
