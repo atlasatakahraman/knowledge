@@ -1,9 +1,9 @@
 # Packages the two binaries for every target build.yml builds (spec D21, vault audit Stage 9). A v*
-# tag builds each target, writes one SHA256SUMS over the archives, attests their build provenance in
-# one attestation.jsonl and opens a draft release; the owner signs SHA256SUMS with the release key
-# on their own machine and publishes the draft (docs/release.md; users check it with
-# docs/verify.md). workflow_dispatch is the dry run: the archives and SHA256SUMS stay workflow
-# artifacts, with no attestation and no release.
+# tag first runs all of build.yml's checks, then builds each target, writes one SHA256SUMS over the
+# archives, attests their build provenance in one attestation.jsonl and opens a draft release; the
+# owner signs SHA256SUMS with the release key on their own machine and publishes the draft
+# (docs/release.md; users check it with docs/verify.md). workflow_dispatch is the dry run, checks
+# included: the archives and SHA256SUMS stay workflow artifacts, with no attestation and no release.
 name: release
 
 on:
@@ -15,7 +15,15 @@ permissions:
   contents: read
 
 jobs:
+  # Lint, cargo deny and every checks/ script on all eight targets. `./` runs build.yml from this
+  # same commit, and the token stays read-only. A failed check means no archive and no draft.
+  checks:
+    uses: ./.github/workflows/build.yml
+    permissions:
+      contents: read
+
   package:
+    needs: checks
     name: ${{ matrix.target }}
     runs-on: ${{ matrix.os }}
     strategy:

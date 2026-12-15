@@ -27,9 +27,11 @@ then drop the old line in the next.
 
 ## Each release
 
-The code is on `main` first, with `build.yml` green. What a visitor's agent reads, `AGENTS.md`, the
-README and the install docs, stays on your machine until step 9 when it describes the new release:
-an agent reads `main` the moment it is pushed.
+`main` need not be pushed first: `release.yml` runs every check `build.yml` runs, on the tagged
+commit and all eight targets, before it builds anything, and a failed check means no archive and no
+draft. What a visitor's agent reads, `AGENTS.md`, the README and the install docs, stays on your
+machine until step 9 when it describes the new release: an agent reads `main` the moment it is
+pushed.
 
 1. Measure again when the docs changed since the last release: the benchmark reads them, so a new
    page or a longer one moves the README's numbers. [benchmark.md](benchmark.md) says how. New
@@ -46,8 +48,9 @@ an agent reads `main` the moment it is pushed.
    git push origin v0.13.2
    ```
 
-4. `release.yml` builds the eight archives, writes `SHA256SUMS`, attests the archives into
-   `attestation.jsonl` and opens a **draft** release with them. Nothing is public yet.
+4. `release.yml` runs the checks on all eight targets, then builds the eight archives, writes
+   `SHA256SUMS`, attests the archives into `attestation.jsonl` and opens a **draft** release with
+   them. Nothing is public yet.
 5. Sign `SHA256SUMS`, in an empty folder. `ssh-keygen` asks for the passphrase and writes
    `SHA256SUMS.sig`:
 
