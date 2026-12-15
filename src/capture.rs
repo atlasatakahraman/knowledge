@@ -229,7 +229,7 @@ pub fn print(
         let Some(m) = matcher(q) else { continue };
         let mut stmt = conn.prepare(
             "SELECT rowid FROM chunks WHERE chunks MATCH ?1 AND rowid >= ?2 AND rowid < ?3
-             ORDER BY bm25(chunks, 2.0, 1.0) LIMIT 8",
+             AND rank MATCH 'bm25(2.0, 1.0)' ORDER BY rank LIMIT 8",
         )?;
         let rows = stmt
             .query_map(params![m, base, base + SLOTS as i64], |r| {
@@ -377,7 +377,7 @@ pub fn find(query: &str, limit: usize, budget: usize) -> Result<String, Fault> {
     let mut stmt = conn.prepare(
         "SELECT captures.label, chunks.title, chunks.body
          FROM chunks JOIN captures ON captures.id = chunks.capture
-         WHERE chunks MATCH ?1 ORDER BY bm25(chunks, 2.0, 1.0) LIMIT 64",
+         WHERE chunks MATCH ?1 AND rank MATCH 'bm25(2.0, 1.0)' ORDER BY rank LIMIT 64",
     )?;
     let rows = stmt
         .query_map([m], |r| {

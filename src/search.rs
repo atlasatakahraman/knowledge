@@ -125,7 +125,7 @@ pub fn search(
     let mut filter = match kind {
         "" => format!("AND notes.kind NOT IN ({RECORD_KINDS})"),
         "all" => String::new(),
-        _ => "AND notes.kind = ?6".to_string(),
+        _ => "AND notes.kind = ?3".to_string(),
     };
     // A repo name, checked to be a plain folder name before it is written into the SQL.
     if let Some(repo) = scope {
@@ -138,12 +138,18 @@ pub fn search(
         }
         filter.push_str(&format!(" AND notes.path LIKE '{repo}/%'"));
     }
+    // Ranked through FTS5's `rank` so the LIMIT is applied inside the FTS5 scan: snippet and body
+    // are then computed for the `pool` rows returned, not for every match before the sort (a
+    // common word matches thousands). The weights go into the SQL as literals because `rank MATCH`
+    // takes no bound parameters; `tuning` lets only finite numbers through. `{}`, not `{:?}`: Display
+    // never writes an exponent (`1e20`), which the rank parser refuses.
+    let [wt, wh, wb] = t.weights;
     let sql = format!(
         "SELECT notes.name, notes.path, chunks.heading, snippet(chunks, 2, '', '', '…', 26), chunks.body,
-                bm25(chunks, ?2, ?3, ?4) AS score
+                rank
          FROM chunks JOIN notes ON notes.id = chunks.note
-         WHERE chunks MATCH ?1 {filter}
-         ORDER BY score LIMIT ?5"
+         WHERE chunks MATCH ?1 AND rank MATCH 'bm25({wt}, {wh}, {wb})' {filter}
+         ORDER BY rank LIMIT ?2"
     );
     let mut stmt = conn.prepare(&sql)?;
     let map = |r: &rusqlite::Row| {
@@ -157,13 +163,12 @@ pub fn search(
             score: r.get(5)?,
         })
     };
-    let [wt, wh, wb] = t.weights;
     let rows = if kind.is_empty() || kind == "all" {
-        stmt.query_map(rusqlite::params![matcher, wt, wh, wb, t.pool as i64], map)?
+        stmt.query_map(rusqlite::params![matcher, t.pool as i64], map)?
             .collect::<Result<Vec<_>, _>>()?
     } else {
         stmt.query_map(
-            rusqlite::params![matcher, wt, wh, wb, t.pool as i64, kind.to_lowercase()],
+            rusqlite::params![matcher, t.pool as i64, kind.to_lowercase()],
             map,
         )?
         .collect::<Result<Vec<_>, _>>()?
@@ -186,10 +191,14 @@ fn tuning(args: &Args) -> Result<Tuning, Fault> {
         pool: args.num("pool", TUNED.pool)?,
     };
     if let Some(w) = args.get("weights") {
-        let parts: Vec<f64> = w.split(',').filter_map(|p| p.trim().parse().ok()).collect();
-        t.weights = parts.try_into().map_err(|_| {
-            Fault::Usage("--weights takes three numbers: title,heading,body".into())
-        })?;
+        // Finite only: the weights are written into the SQL, and `inf` or `NaN` is no bm25 weight.
+        let bad = || Fault::Usage("--weights takes three numbers: title,heading,body".into());
+        let parts = w
+            .split(',')
+            .map(|p| p.trim().parse::<f64>().ok().filter(|x| x.is_finite()))
+            .collect::<Option<Vec<_>>>()
+            .ok_or_else(bad)?;
+        t.weights = parts.try_into().map_err(|_| bad())?;
     }
     Ok(t)
 }
