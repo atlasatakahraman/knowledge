@@ -134,7 +134,8 @@ this that applies, most of it in a few words:
 - **Where it goes:** the vault `~/knowledge`, the checkout `~/dev/knowledge`, the settings
   `~/.config/knowledge`, the program in `~/.local/bin`, and onto `PATH` when that folder is not there yet.
 - **What changes in each harness you found** (`~/.claude` and its like): the plugin, the skills, and their
-  notes loaded into every session. A copy is kept of a settings file that had content.
+  notes loaded into every session. The skills are also linked into `~/.agents/skills`, the folder Codex,
+  Cursor, Gemini CLI, opencode, Amp and Zed read. A copy is kept of a settings file that had content.
 - **Claude Code's output style,** when none is set: `Proactive`, for all their projects. It carries on
   through routine choices, their rules still make it ask, and `/output-style` changes it any time.
 - **Who the vault's commits are from:** the identity git has. When it has none, their GitHub name and
@@ -154,8 +155,9 @@ For someone on Windows it could look like this. Take its shape, not its words:
 >
 > Your notes go to ~/knowledge, the program's repo to ~/dev/knowledge, its settings to ~/.config/knowledge,
 > the program itself to ~/.local/bin, which I put on your PATH. Claude Code gets the plugin and skills and
-> loads your notes in every session. I also set its style to Proactive, for all your projects: no stopping at
-> routine choices. /output-style changes that.
+> loads your notes in every session; the skills also go to ~/.agents/skills, for other coding agents. I also
+> set its style to Proactive, for all your projects: no stopping at routine choices. /output-style changes
+> that.
 >
 > About you I'd write: "Backend developer, strong in C# and SQL, learning Go. Short answers, code first."
 >
@@ -353,9 +355,9 @@ sign-in and an installer's prompt are the person's, so wait for them.
 ### 5. The end
 
 One last message of **at most 500 characters**, with no heading and no list: it works, what was skipped or
-did not install, if anything, and that a new session in `~/knowledge` is where it starts, because the hooks
-load at a session's start. Name `/knowledge-interview`, which goes deeper into any part on a later day. With
-Obsidian, add that "Open folder as vault" on `~/knowledge` shows them their notes; that one is theirs to do.
+did not install, if anything, and that a new session in `~/knowledge`, opened from a new terminal, is where it
+starts: the hooks load at a session's start, and only a new terminal has the new `PATH`. Name
+`/knowledge-interview`, which goes deeper into any part on a later day. With Obsidian, add that "Open folder as vault" on `~/knowledge` shows them their notes; that one is theirs to do.
 What the two of you already settled stays out, and so does a warning that needs nothing from them.
 
 **What you must never do, even when asked to hurry:**
