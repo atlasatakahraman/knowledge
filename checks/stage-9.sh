@@ -177,17 +177,31 @@ check "and the search finds each kind of one" '[ "$(bun_commands "$TMP/bun.md" |
 # targets once its own -<lang>- image names are read as README.md's. The language row, the
 # "translation of README.md" line and in-page anchors (#ajanlar, #agents) differ by design.
 # The translations live in i18n/, so their ../ prefix is dropped before the compare.
-fences() { awk '/^```/ { print; f = !f; next } f' "$1"; }
+# One block differs by design too: the text to paste, the block that names the repository and
+# AGENTS.md, is written in each README's own language. `fences FILE PASTE` prints every other
+# block, writes that one to PASTE and how many there were to PASTE.n.
+fences() {
+  : > "$2"
+  awk -v paste="$2" '
+    /^```/ && !f { b = $0 "\n"; f = 1; next }
+    /^```/ { b = b $0 "\n"; f = 0
+             if (b ~ /github\.com\/atlasatakahraman\/knowledge/ && b ~ /AGENTS\.md/) { printf "%s", b > paste; n++ }
+             else printf "%s", b
+             next }
+    f { b = b $0 "\n" }
+    END { print n + 0 > (paste ".n") }' "$1"
+}
 targets() {
   grep -oE '\]\([^)]*\)|(src|srcset|href)="[^"]*"' "$1" | sed -E 's/^\]\(//; s/\)$//; s/^[a-z]+="//; s/"$//; s#^\.\./##' |
     sed -E 's/-(tr|es|pt|fr|de)(-phone)?-(light|dark)\.svg$/\2-\3.svg/' | grep -vE '^((i18n/)?README(\.[a-z]+)?\.md|#)' | sort
 }
-fences "$ROOT/README.md" > "$TMP/en.fences"; targets "$ROOT/README.md" > "$TMP/en.targets"
+fences "$ROOT/README.md" "$TMP/paste.en" > "$TMP/en.fences"; targets "$ROOT/README.md" > "$TMP/en.targets"
 tr_bad=""
 for lang in tr es pt fr de; do
   r="$ROOT/i18n/README.$lang.md"
   [ -f "$r" ] || { tr_bad="$tr_bad missing:$lang"; continue; }
-  fences "$r" | cmp -s - "$TMP/en.fences" || tr_bad="$tr_bad fences:$lang"
+  fences "$r" "$TMP/paste.$lang" > "$TMP/$lang.fences"
+  cmp -s "$TMP/$lang.fences" "$TMP/en.fences" || tr_bad="$tr_bad fences:$lang"
   targets "$r" | cmp -s - "$TMP/en.targets" || tr_bad="$tr_bad targets:$lang"
   # Its own images exist (the raw badges/ URLs are built by badges.yml, not kept here).
   for a in $(grep -oE '(src|srcset)="\.\./assets/[^"]*"' "$r" | sed -E 's/^[a-z]+="\.\.\///; s/"$//'); do
@@ -196,6 +210,101 @@ for lang in tr es pt fr de; do
 done
 check "each translated README keeps README.md's code blocks, links and images" '[ -z "$tr_bad" ]'
 [ -z "$tr_bad" ] || printf '      %s\n' $tr_bad
+paste_bad=""
+for lang in en tr es pt fr de; do
+  [ "$(cat "$TMP/paste.$lang.n" 2> /dev/null)" = 1 ] || paste_bad="$paste_bad $lang:$(cat "$TMP/paste.$lang.n" 2> /dev/null)"
+done
+same=$(for lang in en tr es pt fr de; do cksum < "$TMP/paste.$lang" 2> /dev/null; done | sort | uniq -d)
+[ -z "$same" ] || paste_bad="$paste_bad same-text"
+check "each README has one text to paste, its own: no two the same" '[ -z "$paste_bad" ]'
+[ -z "$paste_bad" ] || printf '      %s\n' $paste_bad
+
+# Every link to a heading lands, in the README's own page or in a doc it links to. The anchor is
+# GitHub's: the heading's text lower-cased, everything but letters, marks, digits, `_`, `-` and
+# spaces dropped, spaces made `-`, a repeat suffixed -1, -2. Python does it because awk on macOS
+# and Ubuntu (mawk) cannot lower-case À or Ü.
+PY=""; for p in python3 python; do command -v "$p" > /dev/null 2>&1 && "$p" -c 1 2> /dev/null && { PY=$p; break; }; done
+if [ -z "$PY" ]; then
+  echo "SKIP  every link to a heading lands: no python"
+else
+  anchors_dead=$("$PY" -I - "$ROOT/README.md" "$ROOT"/i18n/README.*.md << 'PYEOF'
+import os, re, sys, urllib.parse
+sys.stdout.reconfigure(encoding='utf-8')
+def slugs(path):
+    out, seen, fence = set(), {}, False
+    for line in open(path, encoding='utf-8'):
+        if line.startswith('```'):
+            fence = not fence
+            continue
+        m = None if fence else re.match(r'#{1,6} +(.*?)\s*$', line)
+        if not m:
+            continue
+        s = re.sub(r'\[([^\]]*)\]\([^)]*\)', r'\1', m.group(1)).lower()
+        s = re.sub(r'[^\ẁ-ͯ\- ]', '', s).replace(' ', '-')
+        n = seen.get(s, 0); seen[s] = n + 1
+        out.add(s if n == 0 else f'{s}-{n}')
+    return out
+for f in sys.argv[1:]:
+    text = open(f, encoding='utf-8').read()
+    for t in re.findall(r'\]\(([^)\s]*#[^)\s]*)\)|href="([^"]*#[^"]*)"', text):
+        t = t[0] or t[1]
+        page, _, frag = t.partition('#')
+        if re.match(r'[a-z]+:', page):
+            continue
+        target = os.path.normpath(os.path.join(os.path.dirname(f), page)) if page else f
+        if not os.path.isfile(target) or urllib.parse.unquote(frag) not in slugs(target):
+            print(f"{os.path.relpath(f, os.path.dirname(sys.argv[1])).replace(os.sep, '/')}->{t}")
+PYEOF
+)
+  check "every link to a heading lands" '[ -z "$anchors_dead" ]'
+  [ -z "$anchors_dead" ] || printf '      %s\n' $anchors_dead
+fi
+
+# The numbers the buttons and the hero show are the ones docs/benchmark.md measured: the tokens
+# saved, the notes found, find's time rounded as its button rounds it, the guard, and the slowest
+# of the prompt hook's three prompts. A label is read with any decimal comma as a point and "82 %"
+# or "%82" as "82%". The hero draws its text as outlines, so its numbers are read in build.ts.
+B="$ROOT/docs/benchmark.md"
+tok=$(sed -n 's/.*\*\*\([0-9]*\)% fewer tokens overall\*\*.*/\1/p' "$B")
+found=$(sed -n 's/^| Notes, [0-9]* questions | \([0-9]*\/[0-9]*\) |.*/\1/p' "$B")
+find_ms=$(sed -n 's/.*`knowledge find` took ~\([0-9.]*\) ms.*/\1/p' "$B" | awk '{ printf "%.0f", $1 }')
+hook=$(sed -n 's/^| Prompt hook [^|]*| \([0-9.]*\) \/ \([0-9.]*\) \/ \([0-9.]*\) ms.*/\1 \2 \3/p' "$B" | tr ' ' '\n' | sort -n | tail -1)
+guard=$(sed -n 's/^| Guard [^|]*| \([0-9.]*\) ms |.*/\1/p' "$B")
+plain() { sed -E 's/([0-9]),([0-9])/\1.\2/g; s/([0-9]) %/\1%/g; s/%([0-9]+)/\1%/g'; }
+says() { grep -qF -- "$2" <<< "$1"; }
+num_bad=""
+[ -n "$tok" ] && [ -n "$found" ] && [ -n "$find_ms" ] && [ -n "$hook" ] && [ -n "$guard" ] ||
+  num_bad="benchmark.md:tok=$tok,found=$found,find=$find_ms,hook=$hook,guard=$guard"
+for kind in prompt-hook guard tokens find; do
+  case $kind in
+    prompt-hook) want=("~$hook ms") ;; guard) want=("~$guard ms") ;; tokens) want=("$tok%") ;;
+    find) want=("$found" "~$find_ms ms") ;;
+  esac
+  labels=""
+  for svg in "$ROOT"/assets/badges/$kind-*.svg; do
+    labels="$labels$(sed -n 's/.*<title>\([^<]*\)<\/title>.*/\1/p' "$svg" | plain)|${svg#"$ROOT"/}"$'\n'
+  done
+  for r in "$ROOT/README.md" "$ROOT"/i18n/README.*.md; do
+    labels="$labels$(grep "badges/$kind-" "$r" | sed -n 's/.*alt="\([^"]*\)".*/\1/p' | plain)|${r#"$ROOT"/}"$'\n'
+  done
+  while IFS= read -r line; do
+    [ -n "$line" ] || continue
+    for w in "${want[@]}"; do says "${line%|*}" "$w" || num_bad="$num_bad ${line##*|}:$kind"; done
+  done <<< "$labels"
+done
+# Every README's decimal timings, and build.ts's, are the two hooks'; build.ts's whole one is find's.
+for f in "$ROOT/README.md" "$ROOT"/i18n/README.*.md "$ROOT/assets/build.ts"; do
+  for t in $(plain < "$f" | grep -oE '~[0-9]+\.[0-9]+ ms' | tr -d ' ~' | sort -u); do
+    [ "$t" = "${hook}ms" ] || [ "$t" = "${guard}ms" ] || num_bad="$num_bad ${f#"$ROOT"/}:~$t"
+  done
+done
+bt=$(cat "$ROOT/assets/build.ts")
+says "$bt" "\"$found\"" && says "$bt" "\"~$find_ms ms\"" || num_bad="$num_bad assets/build.ts:find"
+while IFS= read -r lower; do
+  says "$lower" "$tok%" || num_bad="$num_bad assets/i18n.mjs:$lower"
+done < <(sed -n 's/.*lower: "\([^"]*\)".*/\1/p' "$ROOT/assets/i18n.mjs" | plain)
+check "the buttons, the hero and every README show docs/benchmark.md's numbers" '[ -z "$num_bad" ]'
+[ -z "$num_bad" ] || printf '      %s\n' $num_bad
 old=$(grep -rln 'INSTALL\.md' $DOCS "$ROOT/src" "$ROOT/template" "$ROOT/skills" 2>/dev/null)
 check "nothing points at INSTALL.md" '[ -z "$old" ]'
 export KNOWLEDGE_HOME="$TMP/uhome"; mkdir -p "$KNOWLEDGE_HOME"

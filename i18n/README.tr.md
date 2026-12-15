@@ -19,8 +19,8 @@
   <a href="https://github.com/atlasatakahraman/knowledge/tags"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/atlasatakahraman/knowledge/badges/latest-tr-dark.svg"><img alt="son sürüm" src="https://raw.githubusercontent.com/atlasatakahraman/knowledge/badges/latest-tr-light.svg" height="28"></picture></a>
 </p>
 <p align="center">
-  <a href="#ajanlar"><picture><source media="(prefers-color-scheme: dark)" srcset="../assets/badges/harnesses-tr-dark.svg"><img alt="ajanlar: Claude Code, Codex, OpenCode, Claude Desktop" src="../assets/badges/harnesses-tr-light.svg" height="28"></picture></a>
-  <a href="#gereksinimler"><picture><source media="(prefers-color-scheme: dark)" srcset="../assets/badges/platforms-tr-dark.svg"><img alt="platformlar: Windows, Arch" src="../assets/badges/platforms-tr-light.svg" height="28"></picture></a>
+  <a href="#hangi-araçlarla-çalışır"><picture><source media="(prefers-color-scheme: dark)" srcset="../assets/badges/harnesses-tr-dark.svg"><img alt="ajanlar: Claude Code, Codex, OpenCode, Claude Desktop" src="../assets/badges/harnesses-tr-light.svg" height="28"></picture></a>
+  <a href="#hangi-araçlarla-çalışır"><picture><source media="(prefers-color-scheme: dark)" srcset="../assets/badges/platforms-tr-dark.svg"><img alt="platformlar: Windows, Arch" src="../assets/badges/platforms-tr-light.svg" height="28"></picture></a>
 </p>
 <p align="center">
   <a href="../docs/benchmark.md"><picture><source media="(prefers-color-scheme: dark)" srcset="../assets/badges/prompt-hook-tr-dark.svg"><img alt="prompt hook: ~17,8 ms" src="../assets/badges/prompt-hook-tr-light.svg" height="28"></picture></a>
@@ -40,252 +40,307 @@ verdiğin, kullandığın her ajanın her oturumuna yüklenir.</p>
   <img alt="Ajanlar seni unutur. Kim olduğun ve nasıl çalıştığın her oturumda önce, eksiksiz yüklenir. Kurallarını yok sayarlar. Her tool call'da bir guard, yasakladığın şeyi reddeder: git push senin onayını bekler. Kimse not almaz. Oturumlar, commit'ler ve kararlar kendiliğinden kaydedilir. Her aracın kendi hafızası var. Claude Code, Codex, OpenCode ve Claude Desktop tek bir hafızayı paylaşır; her oturumla büyür." src="../assets/hero-tr-light.svg">
 </picture>
 
-## Hızlı başlangıç
+## Neler kazanırsın
 
-### Ajanına yaptır
+- **Seni tanıyan bir ajan.** Kim olduğun ve nasıl çalıştığın, hangi projede olursan ol, her oturumun
+  başında eksiksiz yüklenir.
+- **Lafta kalmayan kurallar.** Kurallarını bir kere, düz cümlelerle seçersin. Guard her tool call'a
+  bakar: push, yeni bir paket ya da `git reset --hard` senin onayını bekler.
+- **Kendi kendine tutulan kayıtlar.** Her oturumdan geriye günün notu, sebebiyle birlikte her commit'in
+  notu ve verdiğin kararlar kalır.
+- **Arama değil, cevap.** Prompt'unla ilgili notlar, ajan daha tek kelime okumadan önünde olur. Gerisi
+  için tek bir `knowledge find` yeter.
+- **Bütün araçlara tek hafıza.** Claude Code'un öğrendiğini Codex de bilir, OpenCode da.
 
-Bunu Claude Code, Codex ya da OpenCode'a yapıştır:
+Bunların hepsi sana ait bir klasörde, yani *vault*'ta, düz Markdown olarak durur. Vault'un kendi git
+repo'su vardır.
 
-```text
-Install knowledge for me from https://github.com/atlasatakahraman/knowledge.
-Follow its AGENTS.md, show me each step's output, and ask before anything you write.
-```
+## Bir oturum nasıl geçer
 
-[AGENTS.md](../AGENTS.md) ajanı aşağıdaki adımların aynısından, her birinin basması gereken çıktıyla
-geçirir. Sana setup planını gösterir, onu yalnızca senin onayınla uygular, sonra hangi kural
-paketlerini istediğini sorar, kim olduğunu ve kurallarını seninle soru soru doldurur, vault için de
-özel (private) bir GitHub repo'su önerir.
+Aşağıdaki çıktılar gerçek, vault olarak bu repo'nun dokümanları kullanıldı. Yollar kısaltıldı, uzun
+cevaplar kırpıldı.
 
-### Gereksinimler
-
-`git`, `gitleaks`, Claude Code (`claude`) ve GitHub CLI (`gh`, build provenance için). Her
-release'in platform başına imzalı bir arşivi var, açmadan önce doğrulanır
-([docs/verify.md](../docs/verify.md)). Platformun için arşiv yoksa binary Rust toolchain
-(`rustup`) ile kaynaktan, iki üç dakikada build edilir.
-
-### Elle
-
-```bash
-git -c advice.detachedHead=false clone --branch v0.13.2 https://github.com/atlasatakahraman/knowledge ~/dev/knowledge
-# the binary: your platform's release archive, verified, into ~/.local/bin (docs/install.md),
-# or from source: cargo install --path ~/dev/knowledge --locked
-knowledge setup --plan
-knowledge setup --apply <id>      # the id is the plan's last line
-```
-
-`--plan` hiçbir şey yazmaz. Önce Claude Code için, sonra bulduğu diğer her ajan için oluşturacağı ya
-da değiştireceği her dosyayı listeler ve planın id'siyle biter. `--apply <id>` o zamandan beri bir
-şey değiştiyse reddeder, değişmediyse tam olarak o planı yazar. Yeni bir vault `~/knowledge` altına
-kurulur; onun yerine var olan bir klasör de benimsenebilir. Flag'ler, Windows ve her adımın elle
-yapılışı: [docs/install.md](../docs/install.md).
-
-### Yeni bir vault'tan sonra
-
-Onu kendine göre doldur. `00-Meta/Identity.md` ve `00-Meta/Hard-Rules.md` dosyalarını doldur
-(`grep -rn "^<!-- FILL:" ~/knowledge/00-Meta` kalanları listeler) ve `00-Meta/retrieval-cases.json`
-içindeki soruları vault'un her zaman cevaplaması gereken sorularla değiştir. `knowledge doctor
---repair --pretty` ilk index'i kurar, `knowledge rules list` ile `rules enable <pack>` de istediğin
-kural paketlerini açar.
-
-## Pratikte bir oturum
-
-[docs/benchmark.md](../docs/benchmark.md)'nin kullandığı public fixture'dan gerçek çıktı: vault olarak
-bu repository'nin docs'u. Yollar kısaltıldı, uzun snippet'ler kesildi.
-
-**Bir prompt yazarsın.** Prompt hook, ajan tek kelime okumadan önce onu cevaplayan notları ekler:
+**Bir prompt yazarsın.** Cevabın geçtiği notlar, ajan daha tek kelime okumadan hazırdır:
 
 ```text
 > update knowledge to the newest release
 
 Relevant notes from the knowledge vault (~/knowledge):
-- **update** — $ knowledge update --plan  knowledge 0.13.2, x86_64-pc-windows-msvc …
-- **verify** — …from `knowledge setup --plan`, or update.md over an older version. How a release …
-- **release** — …A release is eight archives (build.yml's targets), one SHA256SUMS over them, …
+- **update** — Test versions (`v0.14.0-rc.1`) are marked as pre-releases, and GitHub never calls one …
+- **verify** — …or update.md over an older version. How a release is made and signed: release.md …
+- **install** — Then: update.md to update, remove.md to take it out, security.md for signing …
 ```
 
-**Ajan bir şeye bakar**, grep ve bir yığın okuma yerine, herhangi bir klasörden tek çağrıyla:
+**Ajan bir şey arar.** grep atıp bir sürü dosya okumak yerine, hangi klasörde olursa olsun tek komutla
+bulur:
 
 ```text
 $ knowledge find "check the signature on a downloaded release"
 release — ~/knowledge/20-Knowledge/knowledge/release.md
-  …download v0.13.2 -R atlasatakahraman/knowledge -p SHA256SUMS … 5. Check the signature…
+  …6. Check the signature…
+install — ~/knowledge/20-Knowledge/knowledge/install.md
+  Each release has one archive per platform, `SHA256SUMS` over them, the maintainer's signature …
 verify — ~/knowledge/20-Knowledge/knowledge/verify.md
-  …Three checks, each answering a different question: | The signature over SHA256SUMS | …
+  …Three checks, each answering a different question: | Check | Answers | Trusts | …
 ```
 
-**Ajan, yasakladığın bir şeyi dener.** Guard, tool çalışmadan önce cevap verir:
+**Ajan, önce sana sorulmasını istediğin bir şeye kalkışır.** Guard, komut çalışmadan araya girer:
 
 ```text
-$ git reset --hard HEAD~3
-ask: push-destructive-git (nothing-is-committed-until-i-give-an-explicit-go): each push needs
-its own yes, and destructive git is the owner's call (Hard-Rules § Git)
+$ npm install zod
+ask: dependency-add (never-add-a-dependency-without-asking-first): a new dependency waits for the
+owner's yes, after a compared question (Hard-Rules § Dependencies and licensing)
 ```
 
-**Oturum biter.** Günlük notu, commit'leri ve verdiği kararlar vault'a yazılır, diğer makinelerin
-için de kendi remote'una push edilir.
+**Oturum biter.** Günün notu, commit'ler ve verilen kararlar vault'a yazılır. Vault'un bir remote'u
+varsa oraya da push edilir.
 
-## Ajanlar
+## Kurulum
 
-"Doğrulandı", gerçek bir kurulumda canlı bir oturum demektir: Windows (2026-11-23) ve Arch
-(2026-11-25; Claude Code ve OpenCode, Codex orada kurulu değil). Her adapter'ın kod yolu CI'da
-fixture kurulumlar üzerinde de çalışır.
+Şunu Claude Code'a, Codex'e ya da OpenCode'a yapıştır:
 
-| Ajan | Ne alır | Uygulama | Durum |
-|---|---|---|---|
-| Claude Code | `~/.claude/CLAUDE.md` içine bütün olarak import edilen Identity ve Hard-Rules; plugin'in dokuz event'teki hook'ları; `/knowledge`; kod haritası (`knowledge find --code`, `graph --code`) | `PreToolUse`'taki guard (shell, edit ve MCP çağrıları), deny ve ask ile; session-start restore; pre-commit backstop | Doğrulandı |
-| Codex CLI | `~/.codex/AGENTS.md` içine bütün olarak yazılan blok; plugin'in sekiz event'teki hook'ları, binary'nin sürümüne sabitlenmiş; `~/.agents/skills` üzerinden `/knowledge`; MCP üzerinden `knowledge`, kod haritası dahil | `PreToolUse`'taki guard (`Bash`, `apply_patch`, MCP çağrıları), yalnızca deny: Codex soramadığı için bir ask kuralı deny olur; hook'lar ancak sen onları gözden geçirince çalışır; restore ve backstop | Doğrulandı |
-| OpenCode | `~/.config/opencode/AGENTS.md` içindeki blok; sekiz event'te shim plugin, yedisi binary'yi çalıştırır; `/knowledge` | `execute.before` içindeki guard (`shell`, `edit`, `write`, `patch`), yalnızca deny; restore ve backstop | Doğrulandı; compaction ve session-delete event'leri yalnızca interaktif uygulamada çalışır ve onlara ulaşılmadı |
-| Claude masaüstü uygulaması, Chat | `knowledge mcp`: `find`, `graph`, `read` ve yazmadan önce soran `note` | Yok: shell yok, hook yok, dolayısıyla korunacak bir tool çağrımız da yok | Doğrulandı |
-| ChatGPT uygulamasının Codex'i | CLI'da güvenildikten sonra Codex plugin'inin hook'ları | Codex gibi; henüz güvenilmemiş hook'lar sessizce atlanır | Build edildi, doğrulanmadı |
-| Diğer herhangi biri (`generic`) | Senin belirttiğin bir dosyadaki blok, `knowledge find` ve `graph`, geri yazmak için `knowledge note` | Çalışma anında yok: kurallar yalnızca metin. Pre-commit backstop yine de `setup`'ın kurduğu her clone'da çalışır | Build edildi, doğrulanmadı |
+```text
+Benim için şuradan knowledge'ı kur: https://github.com/atlasatakahraman/knowledge
+İçindeki AGENTS.md'ye göre ilerle: önce beni biraz tanı, bir şeye dokunmadan önce de bir kere sor.
+```
 
-Bir ajanın nasıl eklendiği: [docs/architecture.md](../docs/architecture.md#harnesses).
+1. **Önce seni tanır.** Ne geliştirdiğini, ne öğrendiğini, nasıl cevaplar istediğini, biten işin
+   nereye gideceğini, testleri ne zaman istediğini ve hangi kuralları seçtiğini sorar. En fazla on soru var,
+   her birinin yanında bir öneri durur, istediğini de geçebilirsin. Bu sırada bilgisayarına sadece
+   bakar, hiçbir şeyi değiştirmez.
+2. **Sonra bir kere sorar.** Ne indirileceği, hangi klasörlerin ve ayarların değişeceği, senin hakkında
+   ne yazılacağı ve hangi kuralların ekleneceği kısa bir özette durur. Tek bir "evet" hepsine yeter.
+3. **Gerisini kendi halleder.** Release'in imzasına, checksum'ına ve build kaydına daha arşivi açmadan
+   bakar. `git`, `gitleaks` ya da `gh` eksikse kurar, vault'u hazırlar, en sonda da her şeyin çalıştığını
+   kontrol eder. Yalnızca bir kontrol tutmazsa ya da özette yazmayan bir şey çıkarsa durur.
+
+Temiz bir Windows 11'de 8 ila 12 dakika sürdü, bunun 4 dakika kadarı indirmeydi. Ajanının kendi izin
+soruları yine çıkar. GitHub'a giriş ise yalnızca vault'unun private bir kopyası orada dursun istersen
+gerekir. Kendin kurmak istersen adımlar [Elle kurulum](#elle-kurulum) başlığında.
+
+## Hangi araçlarla çalışır
+
+| | Hafıza ve kurallar | Bir kurala takılınca |
+|---|---|---|
+| **Claude Code** | Her oturumda | Guard sana sorar ya da reddeder |
+| **Codex** | Her oturumda | Guard reddeder, çünkü Codex soru soramıyor |
+| **OpenCode** | Her oturumda | Guard reddeder |
+| **Claude Desktop** | Sohbette not bulur, okur ve yazar | Guard yok, çünkü sohbet komut çalıştırmıyor |
+
+Release'ler Windows, macOS ve Linux için çıkıyor, hepsinin hem x64 hem ARM sürümü var. Baştan sona
+denendiği sistemler Windows ve Arch Linux. Ayrıntılar [Araçların tam listesi](#araçların-tam-listesi)
+başlığında.
+
+## Verilerin ve ağ trafiği
+
+- **Vault, kendi git repo'nda duran düz Markdown'dır.** Bunun dışında yalnızca config'inin yanındaki
+  index'ler var. Onlar o bilgisayara özeldir ve notlardan bir saniye kadar sürede yeniden kurulur.
+- **Telemetri yok.** Hiçbir hook bize ait bir sunucuya bağlanmaz, hiçbir şey kendiliğinden güncelleme
+  aramaz.
+- **Ağa çıkanlar:** `git pull` ve kayıtların push'u, vault'unun kendi remote'una; `fetch`, sen ya da
+  ajanın çalıştırınca; `update --plan`, sen çalıştırınca; bir de oturumdan sonra yazılan notlar, ajanının
+  kendi CLI'ı ve hesabıyla.
+- **Asla okunmayanlar:** ajanlarının giriş bilgileri. knowledge, ajanın CLI'ını çalıştırır, girişi o
+  kendi yapar.
+
+Tam liste ve `fetch`'in hangi adresleri reddettiği: [docs/security.md](../docs/security.md).
+
+## Günlük komutlar
+
+Çoğunu ajanın çalıştırır. Şu altısını senin de bilmen iyi olur:
+
+| Komut | Ne işe yarar |
+|---|---|
+| `knowledge find "<question>"` | Bu konuda ne yazmıştım, neye karar vermiştim? |
+| `knowledge graph <note> <note>` | Bu iki not birbirine nasıl bağlanıyor? |
+| `knowledge doctor --pretty` | Her şey yolunda mı? Bir tuhaflık sezince ilk buraya bak |
+| `knowledge update --plan` | Yeni sürüm var mı, varsa nasıl geçerim? |
+| `/knowledge new <kind>` | Oturum içinde: vault'a not, karar ya da plan yazdırır |
+| `/knowledge-interview` | Oturum içinde: seni ve kurallarını daha yakından tanımak için sorular sorar |
+
+## Kendine göre ayarla
+
+Kurulum bitince elinde seni şimdiden tanıyan küçük bir vault olur, her oturumda da biraz daha büyür.
+
+### Yeni vault'taki ilk oturumun
+
+- **Kendinden biraz daha bahset.** `/knowledge-interview` boş kalan yerleri konu konu sorar. İstersen
+  `00-Meta/Identity.md` dosyasını açıp kendin de yazabilirsin.
+- **Kurallarını değiştir.** `00-Meta/Hard-Rules.md` dosyasını düzenle, sonra `knowledge rules lock`
+  çalıştır. Daha hangi kural gruplarını ekleyebileceğini `knowledge rules packs` gösterir.
+- **Vault'un her zaman cevaplaması gereken soruları yaz.** Yeri `00-Meta/retrieval-cases.json`. Doctor
+  bunları her seferinde sorar, bir not artık bulunamıyorsa haberin olur.
+- **İstersen vault'u Obsidian'da aç.** Notları birbirine bağlı sayfalar olarak ve graph üzerinde
+  gösterir. Şart değil, her şey onsuz da çalışır.
 
 ## Nasıl çalışır
 
-Tek bir native binary, `knowledge`, her hook'a cevap verir. Hiçbir hook bir JavaScript runtime'ı
-başlatmaz ve vault'un index'i makine başına tek bir SQLite dosyasıdır.
+Bütün hook'lara tek bir native binary cevap verir: `knowledge`. Hiçbir hook JavaScript runtime'ı
+başlatmaz, vault'un index'i de her bilgisayarda tek bir SQLite dosyasıdır.
 
-- **Oturum başlangıcı** kim olduğunu ve kurallarını bütün olarak import eder, vault'u pull eder ve
-  relock edilmeden değişen her kuralı geri koyar.
-- **Her prompt** onu cevaplayan notların adlarını, en iyi pasajlarıyla birlikte alır (~17,8 ms).
-- **Her tool çağrısı** önce guard'dan geçer (~24,9 ms): kuralın id'siyle `deny` ya da `ask`.
-- **Oturum sonu** günlük notu, commit notlarını ve kararları yazar, sonra yalnızca bu kayıtları
-  push eder.
-- **İstek üzerine:** `knowledge find` (notlar, repo docs'u, yakalanan çıktı), `knowledge graph`
-  (notların nasıl bağlandığı), `find --code` ve `graph --code` (bir sembolün nerede olduğu ve onu
-  neyin kullandığı), `keep` ve `fetch` (uzun çıktı ve web sayfaları, saklanmış ve aranabilir).
-- **`knowledge doctor`** hepsini tek seferde kontrol eder: index, vault'un her zaman cevaplaması
-  gereken sorular, linkler, kayıtlar, kurallar. Oturum başında sessizlik, sağlıklı demektir.
+- **Oturum başlarken** kim olduğun ve kuralların eksiksiz yüklenir, vault pull edilir, `rules lock`
+  çalıştırılmadan değişmiş bir kural varsa eski haline döner.
+- **Her prompt'a** cevabın geçtiği notların adı, en ilgili parçalarıyla birlikte eklenir (~17,8 ms).
+- **Her tool call** önce guard'dan geçer (~24,9 ms). Bir kurala takılırsa cevap `deny` ya da `ask` olur,
+  yanında da kuralın id'si yazar.
+- **Oturum bitince** günün notu, commit notları ve kararlar yazılır, sonra yalnızca bu kayıtlar push
+  edilir.
+- **Gerektikçe:** `knowledge find` notlarda, repo dokümanlarında ve saklanan çıktılarda arar,
+  `knowledge graph` notların nasıl bağlandığını gösterir. `find --code` ve `graph --code` bir sembolün
+  nerede tanımlandığını ve nerelerde kullanıldığını bulur. `keep` ve `fetch` uzun çıktıları ve web
+  sayfalarını saklar, sonra içlerinde arama yapabilirsin.
+- **`knowledge doctor`** hepsine tek seferde bakar: index, vault'un her zaman cevaplaması gereken
+  sorular, linkler, kayıtlar, kurallar. Oturum başında uyarı çıkmıyorsa her şey yolundadır.
 
-Her hook'un ne yazdığı ve ne zaman: `template/00-Meta/Hook-Lifecycle.md`. Gerçek çıktısıyla her verb:
-[docs/verbs.md](../docs/verbs.md).
+Hangi hook neyi ne zaman yazar: `template/00-Meta/Hook-Lifecycle.md`. Bütün komutlar, gerçek
+çıktılarıyla: [docs/verbs.md](../docs/verbs.md).
 
 ### Kurallar ve guard
 
-`00-Meta/Hard-Rules.md` tek not olarak kalır ve bütün olarak yüklenir. Her `##` bölümü bir pakettir.
-Her kural kalın bir satırla açılan bir maddedir ve o satırın slug'ı kuralın id'sidir.
-`00-Meta/rules.lock` (JSON, takip edilir) metnin tutamadığını tutar: her kuralın paketi, türü,
-enforcement noktaları ve bütün metninin hash'i, bir de guard'lar. Prime edilen metne hiçbir şey
-eklenmez. Notu düzenlersin, sonra `knowledge rules lock` çalıştırırsın ya da ajana çalıştırtırsın:
-guard önce sana sorar.
+`00-Meta/Hard-Rules.md` hep tek bir not olarak kalır ve eksiksiz yüklenir. Her `##` bölümü bir kural
+grubudur. Her kural kalın bir satırla başlayan bir maddedir, kuralın id'si de o satırdan türetilir.
+Metne sığmayanlar `00-Meta/rules.lock` dosyasındadır (JSON, git'te takip edilir): kuralın grubu, türü,
+nerelerde uygulandığı, bütün metninin hash'i ve guard'lar. Ajana yüklenen metne fazladan hiçbir şey
+eklenmez. Notu düzenledikten sonra `knowledge rules lock` çalıştırırsın ya da ajana çalıştırtırsın, o
+zaman guard önce sana sorar.
 
-- **Guard** (`hook pre-tool`, her ajanın shell, edit ve MCP çağrıları için pre-tool event'inde) bir
-  shell satırını segmentlere ve kelimelere ayırır, kuralın id'siyle `deny` ya da `ask` cevabı verir.
-  Yalnızca `rules.lock`'u okur. İzin verdiğinde hiçbir şey basmaz; lock eksik ya da bozuksa tek bir
-  stderr satırıyla izin verir.
-- **Backstop**, `githooks/pre-commit`'tir. Repo'nun kendi hook'unu, gitleaks'i, sonra
-  `rules check --staged`'i çalıştırır; bu da bir guard'ın stage edilmiş adlarını
-  (`package-lock.json`) içeren ya da lock'la uyuşmayan bir Hard-Rules taşıyan commit'i düşürür.
-  `setup` onu vault'ta, skeleton'da ve bir `10-Repos` sayfasının adını verdiği her checkout'ta kurar.
-- **Restore.** Her oturum başlangıcı `rules check --restore` çalıştırır. Lock'tan farklı bir kural,
-  `HEAD` lock'la eşleşiyorsa `HEAD`'den geri gelir ve tek bir satır bunu söyler. Aksi halde sen
-  relock ya da revert edene kadar doctor FAIL verir.
+- **Guard** (`hook pre-tool`, her aracın shell, edit ve MCP çağrılarından önceki event'inde) shell
+  satırını parçalarına ve kelimelerine ayırır, kuralın id'siyle `deny` ya da `ask` der. Yalnızca
+  `rules.lock` dosyasını okur. İzin verdiğinde hiçbir şey yazmaz. Lock dosyası yoksa ya da bozuksa yine
+  izin verir, stderr'e de bir satır düşer.
+- **Backstop**, yani son kontrol, `githooks/pre-commit` dosyasıdır. Önce repo'nun kendi hook'unu, sonra
+  gitleaks'i, en son `rules check --staged` komutunu çalıştırır. Bir guard'ın yasakladığı dosya
+  (`package-lock.json` gibi) stage'deyse ya da Hard-Rules lock ile uyuşmuyorsa commit durur. `setup` bunu
+  vault'a, bu repo'nun checkout'una ve `10-Repos` sayfalarında adı geçen her checkout'a kurar.
+- **Geri alma.** Her oturum başında `rules check --restore` çalışır. Lock'tan farklı bir kural varsa ve
+  `HEAD` lock ile uyuşuyorsa kural `HEAD`'deki haline döner, bir satır da bunu söyler. Uyuşmuyorsa sen
+  yeniden lock'layana ya da değişikliği geri alana kadar doctor FAIL verir.
 
-**Neyi durduramaz.** Senin adına kod çalıştıran bir ajan, senin değiştirebildiğin her dosyayı
-değiştirebilir. Guard düz biçimleri sana sorar: bir Edit, `sed -i`, bir redirect, `Set-Content`.
-Bir wrapper'ı (bir interpreter'ın `-e`'si, bir substitution, bir escape) yargılayamaz. O durum
-sonradan, bir sonraki oturum başlangıcının restore'u ve doctor tarafından yakalanır.
+**Durduramadığı şey.** Senin hesabınla kod çalıştıran bir ajan, senin değiştirebildiğin her dosyayı
+değiştirebilir. Guard açık olanları sana sorar: Edit, `sed -i`, redirect, `Set-Content`. Komut başka bir
+şeyin içine sarılmışsa (bir interpreter'ın `-e` seçeneği, substitution, escape) içini göremez. Bunları
+sonradan, bir sonraki oturumun başındaki geri alma ve doctor yakalar.
 
-## Neden bir hafıza dosyası değil
+## Neden bir hafıza dosyası yetmez
 
-Bir hafıza dosyası, ajan onu okumayı unutana ya da başka bir klasöre ait kopyayı okuyana kadar
-çalışır: Claude Code'un kendi hafızası çalışma dizinine göre bölünmüştür. Her ajan kendi hafızasını
-tutar, bu yüzden Codex'in öğrendiği Claude Code'a hiç ulaşmaz. Bir dosyaya yazılmış kural da bir
-tavsiyedir; onu çiğneyen tool çağrısını hiçbir şey durdurmaz.
+Hafıza dosyası, ajan onu okumayı unutana ya da başka bir klasörün kopyasını okuyana kadar işe yarar.
+Claude Code'un kendi hafızası bile çalıştığın klasöre göre ayrı ayrı tutulur. Her araç kendi hafızasını
+tuttuğu için Codex'in öğrendiği Claude Code'a hiç ulaşmaz. Dosyada yazan kural da tavsiyeden ibarettir,
+onu çiğneyen bir tool call'ı durduran bir şey yoktur.
 
-Burada ajan hatırlasa da hatırlamasa da bir hook çalışır. Kuralların her ajanın her oturumunda bütün
-olarak yüklenir, bir guard bir komutun çiğneyebileceği kuralları uygular ve kayıtları ajanın iyi
-niyeti değil hook'lar yazar. Her parçanın bir gözcüsü var, çünkü böyle bir pipeline sessizleşerek
-bozulur: `template/00-Meta/Why-This-Exists.md`.
+Burada iş ajanın hatırlamasına kalmaz, hook her durumda çalışır. Kuralların her aracın her oturumuna
+eksiksiz yüklenir, bir komutla çiğnenebilecek olanları guard korur, kayıtları da ajan değil hook'lar
+yazar. Böyle bir sistem bozulunca hata vermez, sessizce durur. Bu yüzden her parçayı izleyen bir kontrol
+var: `template/00-Meta/Why-This-Exists.md`.
 
-## Verin ve ağ
+## Araçların tam listesi
 
-- **Vault, kendi git repository'nde düz Markdown'dır.** Config'inin yanındaki, notlardan yaklaşık
-  bir saniyede yeniden kurulan makine başına index'ler dışında hiçbir şey başka bir yerde saklanmaz.
-- **Telemetri yok.** Hiçbir hook bizim bir sunucumuza bağlanmaz ve hiçbir şey kendi kendine
-  güncelleme kontrol etmez.
-- **Ağa ne dokunur:** `git pull` ve kayıtların push'u, vault'unun kendi remote'una; `fetch`, sen ya
-  da ajan çalıştırdığında; `update --plan`, sen çalıştırdığında; headless flush ve compile, ajanının
-  kendi CLI'ı ve hesabı üzerinden.
-- **Asla okunmaz:** ajanların kimlik bilgileri. Engine ajanın CLI'ını çalıştırır ve oturum açmayı
-  ona bırakır.
+Dokümanlarda bu araçların adı *harness* diye geçer. "Doğrulandı", gerçek bir kurulumda canlı bir
+oturumla denendi demek: Windows'ta 2026-11-23'te, Arch'ta 2026-11-25'te (Claude Code ve OpenCode ile,
+Codex orada kurulu değil). Ayrıca her aracın bağlantı kodu CI'da örnek kurulumlar üzerinde çalışır.
 
-Tam liste ve `fetch`'in neyi reddettiği: [docs/security.md](../docs/security.md).
+| Araç | Ne alır | Kuralları ne uygular | Durum |
+|---|---|---|---|
+| Claude Code | Identity ve Hard-Rules, `~/.claude/CLAUDE.md` üzerinden eksiksiz; plugin'in dokuz event'teki hook'ları; `/knowledge`; kod haritası (`knowledge find --code`, `graph --code`) | `PreToolUse`'daki guard (shell, edit ve MCP çağrıları), hem deny hem ask; oturum başındaki geri alma; pre-commit backstop'u | Doğrulandı |
+| Codex CLI | Aynı metin, `~/.codex/AGENTS.md` içine eksiksiz yazılmış; plugin'in sekiz event'teki hook'ları, binary'nin sürümüne sabitlenmiş; `~/.agents/skills` üzerinden `/knowledge`; kod haritası dahil MCP üzerinden `knowledge` | `PreToolUse`'daki guard (`Bash`, `apply_patch`, MCP çağrıları), yalnızca deny: Codex soru soramadığı için ask kuralları da deny olur; hook'lar sen onaylayınca çalışmaya başlar; geri alma ve backstop | Doğrulandı |
+| OpenCode | Aynı metin, `~/.config/opencode/AGENTS.md` içinde; sekiz event'teki köprü plugin, yedisi binary'yi çalıştırır; `/knowledge` | `execute.before` içindeki guard (`shell`, `edit`, `write`, `patch`), yalnızca deny; geri alma ve backstop | Doğrulandı; compaction ve oturum silme event'leri yalnızca interaktif uygulamada çalıştığı için denenemedi |
+| Claude Desktop, sohbet | `knowledge mcp`: `find`, `graph`, `read` ve yazmadan önce soran `note` | Yok: shell de hook da olmadığı için guard'ın bakacağı bir tool call yok | Doğrulandı |
+| ChatGPT uygulamasındaki Codex | Codex plugin'inin hook'ları, CLI'da bir kere onayladıktan sonra | Codex ile aynı; onaylanmamış hook'lar haber vermeden atlanır | Hazır, doğrulanmadı |
+| Diğerleri (`generic`) | Senin seçtiğin bir dosyada aynı metin, `knowledge find` ve `graph`, vault'a yazmak için `knowledge note` | Çalışırken yok, kurallar yalnızca metindir. `setup`'ın ayarladığı her clone'da pre-commit backstop'u yine çalışır | Hazır, doğrulanmadı |
 
-## Obsidian isteğe bağlı
+Yeni bir araç nasıl eklenir: [docs/architecture.md](../docs/architecture.md#harnesses).
 
-Vault, `[[wikilinks]]` içeren bir Markdown dosyaları klasörüdür ve her verb Obsidian olmadan onun
-üzerinde çalışır. Graph görünümünü istiyorsan Obsidian'da aç: `setup` gruplarını not türüne göre
-renklendirir.
+## Komutların tam listesi
 
-## Komutlar
-
-Her komut tek bir binary'nin, `knowledge`'ın bir verb'üdür. `knowledge <verb> --help` verb'ün
-kullanımını, ne zaman ve neden kullanılacağını yazar ve hiçbir şey çalıştırmaz. Her flag, gerçek
-çıktıyla: [docs/verbs.md](../docs/verbs.md).
+Hepsi tek bir binary'nin, `knowledge`'ın komutlarıdır. `knowledge <verb> --help` komutun nasıl, ne zaman
+ve neden kullanıldığını yazar, başka bir şey yapmaz. Bütün seçenekler, gerçek çıktılarıyla:
+[docs/verbs.md](../docs/verbs.md).
 
 | Komut | Ne zaman | Neden |
 |---|---|---|
-| `find <query>` | vault'un X hakkında ne dediğini istiyorsun ve MOC'lar cevap vermedi; `--captures`, `--repo` ve `--code` saklanan çıktıda, repo docs'unda ve sembollerde arar | tek çağrı notu ve eşleşen pasajı döndürür, context'e dosya okunmaz |
-| `graph <note> [<note>]` | iki notun nasıl bağlandığını ya da bir sembolü neyin kullandığını (`--code`) istiyorsun | index'ten ~25 ms, hiçbir dosya okunmaz |
-| `grep <regex> [<path>]` | bir checkout'ta ya da klasörde metin arıyorsun; `--glob`, `--context`, `--count`, `--files` ve `--json` sonucu biçimler | checkout'un takip edilen dosyaları, yani `target/` ve `node_modules/` yok; en çok 200 satır, dışarıda bıraktığını söyler |
-| `files <glob> [<path>]` | adı eşleşen dosyaları istiyorsun; `--size` ve `--mtime` birer sütun ekler | `grep`'in aradığı dosyaların aynısı, sıralı, git başlatılmadan |
-| `size [<path>]` | bir klasörün ne kadar yer tuttuğunu ya da dosyaların kaç satır olduğunu merak ediyorsun; `--each` her yol için bir satır verir, `--bytes` satır saymayı atlar | `grep`'in aradığı dosyaların bayt, dosya ve satır sayısı, toplamda `target/` yok |
-| `time -- <program>` | bir komutun ne kadar sürdüğünü merak ediyorsun; `--vs <program>` ikincisini sırayla ölçer | komut 11 kez çalışır ve doğrudan başlatılır, shell'in eklediği süre olmadan |
-| `keep <label> --q <query>` | bir komutun çıktısı ~2.000 karakteri aşıyor ve bir kısmı lazım | context'e yalnızca eşleşen bölümler gelir; gerisi aranabilir kalır |
-| `fetch <url> --q <query>` | adresini bildiğin bir sayfayı okuyorsun | sorguna göre kesilmiş Markdown; özel adresler reddedilir |
-| `code index` · `code duplicate` | bütün code map'leri bir kerede güncelliyorsun ya da bir monorepo commit'inde kopya arıyorsun | sembol cevapları sıfır token; kopya, bakımı iki ayrı şey olmadan yakalanır |
-| `index` | notlar bir session dışında değişti ya da `find` var olduğunu bildiğin bir notu bulamıyor | her okuyucu bu index'i kullanır; eski bir satır eski pasajla cevap verir |
-| `inject <text>` | bir prompt yanlış notları getirdi | prompt hook'unun kendi yolu, elle çalıştırılır |
-| `events <transcript>` | geçmiş bir session'ın neye karar verdiğine bakıyorsun | megabaytlık transcript yerine yalnızca önemli turlar |
-| `note log` · `note decision` | harness'ın hook çalıştırmıyor ya da capture bir kararı kaçırdı | hook'ların yaptığı yazmanın aynısı |
-| `ledger list` · `ledger promote` | session başlangıcı bekleyen kararlar olduğunu söylüyor | ham bir capture karar kaydına dönüşür ya da elenir |
-| `doctor` | önce, bir şey ters göründüğünde; setup'tan ya da bir güncellemeden sonra | hangi parçanın sessizleştiğini söyleyen tek yer |
-| `rules lock` · `check` · `guard add` | Hard-Rules'u düzenledin, rules kontrolü düştü ya da bir kural zorlanmalı | dosyadaki kural tavsiyedir; her tool çağrısındaki guard zorlamadır |
-| `setup --plan` · `--apply <id>` | yeni bir makine ya da harness, bir güncelleme, bir kural değişikliği | planı okumadan hiçbir şey yazılmaz |
-| `update --plan` | yeni bir sürümü kontrol etmeyi sen seçiyorsun | telemetri yok, otomatik güncelleme yok |
-| `config [<key>]` | bir script'e vault yolu lazım ya da bir hook yanlış klasörü kullanıyor | makine başına tek kaynak, gömülü yol yok |
-| `records` | doctor'ın `auth` kontrolü başarısız bir çalıştırma gösteriyor; yoksa hook'lar çalıştırır | kayıtlar diğer makinene ulaşır; kendi commit'lerin senin onayını bekler |
-| `flush` · `compile` | flush canary'si öttü ya da bir gün kaçtı; ikisini de hook'lar çalıştırır | hiç flush edilmeyen session hiç hatırlanmaz |
-| `post-bash --backfill <since>` | ajansız bir terminalde commit attın | her commit'in neden-gövdesi vault'a düşer |
-| `hubs` | yeni bir not henüz `00-MOC-Root`'tan erişilemiyor | hub'lar klasörlerden yazılır, asla elle değil |
-| `usage` | bir ayın maliyetini proje ya da 5 saatlik pencere bazında istiyorsun | yerel transcript'lerden okunur, hiçbir yere gönderilmez |
-| `mcp` | bir uygulama MCP konuşuyor ama hook çalıştırmıyor; `setup` onu kaydeder | shell'i olmayan uygulamalar için aynı index ve code map |
-| `hook <event>` | elle değil: `setup` her harness'ı ona bağlar | tek binary her harness'ı aynı vault üzerinde çalıştırır |
-| `--version` | kurulumdan ya da güncellemeden sonra, bir hata raporunda | aramanın (SQLite FTS5) çalışıp çalışmadığını söyler |
+| `find <query>` | vault'ta bir konuda ne yazdığını arıyorsun ve MOC'larda bulamadın; `--captures`, `--repo` ve `--code` saklanan çıktılarda, repo dokümanlarında ve sembollerde arar | tek komut notu ve ilgili parçayı getirir, dosyaları baştan sona okumak gerekmez |
+| `graph <note> [<note>]` | iki notun nasıl bağlandığını ya da bir sembolün nerelerde kullanıldığını (`--code`) merak ediyorsun | index'ten ~25 ms'de gelir, hiçbir dosya okunmaz |
+| `grep <regex> [<path>]` | bir checkout'ta ya da klasörde metin arıyorsun; sonucu `--glob`, `--context`, `--count`, `--files` ve `--json` ile biçimlersin | yalnızca git'in takip ettiği dosyalara bakar, yani `target/` ve `node_modules/` karışmaz; en fazla 200 satır yazar, dışarıda kalanı da söyler |
+| `files <glob> [<path>]` | adı bir kalıba uyan dosyaları arıyorsun; `--size` ve `--mtime` birer sütun ekler | `grep` hangi dosyalara bakıyorsa onlar, sıralı, üstelik git'i başlatmadan |
+| `size [<path>]` | bir klasörün boyutunu ya da dosyaların kaç satır olduğunu merak ediyorsun; `--each` her yola bir satır verir, `--bytes` satır saymayı atlar | `grep`'in baktığı dosyaların bayt, dosya ve satır sayısı, `target/` toplama girmez |
+| `time -- <program>` | bir komutun ne kadar sürdüğünü merak ediyorsun; `--vs <program>` ikinci bir komutu onunla dönüşümlü ölçer | komutu 11 kere, doğrudan çalıştırır, yani shell'in eklediği süre karışmaz |
+| `keep <label> --q <query>` | bir komutun çıktısı ~2.000 karakterden uzun ve sana bir kısmı lazım | context'e yalnızca ilgili bölümler girer, gerisi sonradan aranabilir |
+| `fetch <url> --q <query>` | adresini bildiğin bir sayfayı okuyacaksın | sayfanın sorunla ilgili kısmı Markdown olarak gelir; özel ağ adresleri reddedilir |
+| `code index` · `code duplicate` | bütün kod haritalarını tek seferde güncelleyeceksin ya da bir monorepo commit'inde kopya kod arıyorsun | semboller sıfır token'la bulunur; kopya, iki ayrı yerde bakım istemeden yakalanır |
+| `index` | notlar oturum dışında değişti ya da `find`, var olduğunu bildiğin bir notu bulamıyor | bütün aramalar bu index'i kullanır, eski kalan satır eski metni getirir |
+| `inject <text>` | bir prompt'a alakasız notlar geldi | prompt hook'unun yaptığının aynısını elle çalıştırır |
+| `events <transcript>` | eski bir oturumda neye karar verildiğine bakıyorsun | megabaytlarca transcript yerine yalnızca önemli kısımlar gelir |
+| `note log` · `note decision` | aracın hook çalıştırmıyor ya da bir karar kayda geçmemiş | hook'ların yazdığının aynısını yazar |
+| `ledger list` · `ledger promote` | oturum başında bekleyen kararlar olduğu yazıyor | yakalanan karar ya kalıcı bir kayda dönüşür ya da elenir |
+| `doctor` | bir tuhaflık sezince ilk iş; bir de kurulumdan ve güncellemeden sonra | hangi parçanın sessizce durduğunu söyleyen tek yer |
+| `rules packs` · `add` · `lock` · `check` · `guard add` | işin değişti ve yeni bir kural grubu işine yarayacak, Hard-Rules'u düzenledin, kural kontrolü FAIL verdi ya da bir kuralın gerçekten uygulanması lazım | dosyada yazan kural tavsiyedir, her tool call'a bakan guard ise uygular |
+| `setup --plan` · `--apply <id>` | yeni bir bilgisayar ya da araç, bir güncelleme, kurallarda bir değişiklik | sen planı okumadan hiçbir şey yazılmaz |
+| `update --plan` | yeni sürüm var mı diye bakmak istedin | telemetri de otomatik güncelleme de yok |
+| `config [<key>]` | bir script'e vault'un yolu lazım ya da bir hook yanlış klasöre bakıyor | her bilgisayarda tek kaynak, hiçbir yere elle yol yazılmaz |
+| `records` | doctor'ın `auth` kontrolü hata veriyor; normalde hook'lar çalıştırır | kayıtlar öbür bilgisayarına ulaşır, kendi commit'lerin yine senin onayını bekler |
+| `flush` · `compile` | flush uyarısı çıktı ya da bir günün notu eksik; normalde ikisini de hook'lar çalıştırır | flush edilmeyen oturum hiç hatırlanmaz |
+| `post-bash --backfill <since>` | ajan olmadan, terminalde commit attın | her commit, sebebini anlatan metniyle vault'a girer |
+| `hubs` | yeni bir nota `00-MOC-Root` üzerinden henüz ulaşılamıyor | bu sayfalar klasörlere bakılarak yazılır, elle tutulmaz |
+| `usage` | bir ayın kaça geldiğini proje proje ya da 5 saatlik dilimlerle görmek istiyorsun | bilgisayarındaki transcript'lerden okunur, hiçbir yere gönderilmez |
+| `mcp` | uygulaman MCP konuşuyor ama hook çalıştırmıyor; `setup` kaydını yapar | shell'i olmayan uygulamalar da aynı index'i ve kod haritasını kullanır |
+| `hook <event>` | elle çalıştırılmaz, `setup` her aracı buna bağlar | bütün araçlar tek binary ile aynı vault'u kullanır |
+| `--version` | kurulumdan ya da güncellemeden sonra, bir de hata bildirirken | aramanın (SQLite FTS5) çalışıp çalışmadığını da söyler |
 
-## Docs
+## Elle kurulum
 
-İngilizce: [Kurulum](../docs/install.md) · [bir release'i doğrulama](../docs/verify.md) ·
-[güncelleme](../docs/update.md) · [kaldırma](../docs/remove.md) · [her verb](../docs/verbs.md) ·
-[güvenlik](../docs/security.md) · [sorun giderme](../docs/troubleshooting.md) ·
-[benchmark](../docs/benchmark.md) · [mimari](../docs/architecture.md) · [release](../docs/release.md),
-maintainer için.
+Aynı kurulumun ajansız hali. `git`, `gitleaks` ve kullandığın araç, örneğin Claude Code (`claude`),
+kurulu olmalı. Clone'dan sonra platformunun iki binary'sini, `knowledge` ve `knowledge-code`'u,
+`~/.local/bin` klasörüne koy. Her release'de
+imzalı bir arşiv var, açmadan önce nasıl kontrol edileceği [docs/verify.md](../docs/verify.md) sayfasında
+(build kaydı için GitHub CLI, yani `gh` de lazım). Sonra `setup` ne yapacağını gösterir ve uygular:
+
+```bash
+git -c advice.detachedHead=false clone --branch v0.13.2 https://github.com/atlasatakahraman/knowledge ~/dev/knowledge
+knowledge setup --plan
+knowledge setup --apply <id>
+```
+
+Platformun için arşiv yoksa `~/dev/knowledge` içinde `cargo install --path . --locked` çalıştır: iki
+binary'yi kaynaktan iki üç dakikada build eder. Rust toolchain (`rustup`) gerekir, Rust sürümünü
+clone'dan alır.
+
+`--plan` hiçbir şey yazmaz. Önce Claude Code, sonra bulduğu diğer araçlar için oluşturacağı ya da
+değiştireceği her dosyayı listeler, son satırda da planın id'si yazar. `--apply <id>` arada bir şey
+değiştiyse durur, değişmediyse tam olarak o planı uygular. Yeni vault `~/knowledge` klasörüne kurulur,
+istersen var olan bir klasörü de vault yapabilirsin. Seçenekler, Windows ve bütün adımlar:
+[docs/install.md](../docs/install.md).
+
+## Dokümanlar
+
+Bu sayfaların hepsi İngilizce: [kurulum](../docs/install.md) ·
+[release doğrulama](../docs/verify.md) · [güncelleme](../docs/update.md) ·
+[kaldırma](../docs/remove.md) · [bütün komutlar](../docs/verbs.md) · [güvenlik](../docs/security.md) ·
+[sorun giderme](../docs/troubleshooting.md) · [benchmark](../docs/benchmark.md) ·
+[mimari](../docs/architecture.md) · projeyi yürüten için [release çıkarma](../docs/release.md).
 
 ## Katkıda bulunmak
 
-Engine'in nasıl düzenlendiği, crate'leri, makine başına config, sync ve CI:
-[docs/architecture.md](../docs/architecture.md). Bu repository üzerinde nasıl çalışılır:
-[AGENTS.md](../AGENTS.md), ikinci kısım.
+Projenin yapısı, kullandığı crate'ler, her bilgisayarın kendi config'i, sync ve CI:
+[docs/architecture.md](../docs/architecture.md). Bu repo'da nasıl çalışılır: [AGENTS.md](../AGENTS.md),
+ikinci kısım. İkisi de İngilizce.
 
 ## Üçüncü taraf araçlar
 
-Kendi upstream'lerinden kurulur, burada asla vendor edilmez:
+Kendi kaynaklarından kurulur, buraya kopyaları konmaz:
 
-- [gitleaks](https://github.com/gitleaks/gitleaks) - MIT. Her commit'i (`githooks/pre-commit`) ve
-  kayıtları push edilmeden önce tarar. O olmadan hiçbir şey commit edilmez.
+- [gitleaks](https://github.com/gitleaks/gitleaks), MIT. Her commit'i (`githooks/pre-commit`) ve push
+  edilmeden önce kayıtları tarar. O yoksa hiçbir şey commit edilmez.
 
-Görsellere çizilen fontlar (Newsreader, Hanken Grotesk, JetBrains Mono) SIL OFL 1.1, ikonlar
-[Lucide](https://lucide.dev) (ISC).
+Görsellerdeki fontlar (Newsreader, Hanken Grotesk, JetBrains Mono) SIL OFL 1.1, ikonlar
+[Lucide](https://lucide.dev) (ISC) lisanslı.
 
 ## Lisans
 
-MIT. Bkz. `LICENSE`. Yukarıdaki üçüncü taraf araçlar kendi lisanslarını korur.
+MIT, metni `LICENSE` dosyasında. Yukarıdaki üçüncü taraf araçların kendi lisansları geçerli.
 
-0.4.0'a kadarki sürümler GPL-3.0-only altında yayımlandı ve onun altında erişilebilir kalır;
-0.5.0'dan itibaren skeleton hiçbir GPL bağımlılığı almaz, böylece MIT izni bütün kalır.
+0.4.0'a kadar olan sürümler GPL-3.0-only ile yayımlandı, onlar için bu lisans geçerli kalır. 0.5.0'dan
+beri projeye hiçbir GPL bağımlılığı alınmıyor, böylece MIT izni eksiksiz kalıyor.
 
 ---
 
-Bu sayfa [README.md](../README.md)'nin çevirisidir; ikisi ayrılırsa İngilizce olan geçerlidir.
+Bu sayfa [README.md](../README.md) dosyasının Türkçesi. İkisi arasında fark olursa İngilizcesi geçerlidir.
