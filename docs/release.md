@@ -44,8 +44,8 @@ pushed.
    `tag.gpgsign` signs it with the machine key.
 
    ```bash
-   git tag v0.14.0 -m "knowledge 0.14.0: <one line>"
-   git push origin v0.14.0
+   git tag v0.14.0-rc.4 -m "knowledge 0.14.0-rc.4: <one line>"
+   git push origin v0.14.0-rc.4
    ```
 
 4. `release.yml` runs the checks on all eight targets, then builds the eight archives, writes
@@ -55,7 +55,7 @@ pushed.
    `SHA256SUMS.sig`:
 
    ```bash
-   gh release download v0.14.0 -R atlasatakahraman/knowledge -p SHA256SUMS
+   gh release download v0.14.0-rc.4 -R atlasatakahraman/knowledge -p SHA256SUMS
    ssh-keygen -Y sign -f ~/.ssh/knowledge_release_ed25519 -n file SHA256SUMS
    ```
 
@@ -63,14 +63,14 @@ pushed.
    then attach it:
 
    ```bash
-   gh release upload v0.14.0 SHA256SUMS.sig -R atlasatakahraman/knowledge
+   gh release upload v0.14.0-rc.4 SHA256SUMS.sig -R atlasatakahraman/knowledge
    ```
 
 7. Read the steps a user will get, from the draft. GitHub lists a draft among all releases only,
    never under its tag:
 
    ```bash
-   gh api repos/atlasatakahraman/knowledge/releases --jq '.[] | select(.tag_name == "v0.14.0")' > draft.json
+   gh api repos/atlasatakahraman/knowledge/releases --jq '.[] | select(.tag_name == "v0.14.0-rc.4")' > draft.json
    knowledge update --plan --release draft.json
    ```
 
@@ -79,7 +79,7 @@ pushed.
 8. Publish:
 
    ```bash
-   gh release edit v0.14.0 --draft=false -R atlasatakahraman/knowledge
+   gh release edit v0.14.0-rc.4 --draft=false -R atlasatakahraman/knowledge
    ```
 
 9. Push `main`, now that what its docs name can be downloaded.

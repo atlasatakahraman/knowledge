@@ -293,7 +293,7 @@ into `~/.local/bin`: each release has a signed archive, and [docs/verify.md](doc
 GitHub CLI, `gh`, is for the build record). Then `setup` shows what it would do, and does it:
 
 ```bash
-git -c advice.detachedHead=false clone --branch v0.14.0 https://github.com/atlasatakahraman/knowledge ~/dev/knowledge
+git -c advice.detachedHead=false clone --branch v0.14.0-rc.4 https://github.com/atlasatakahraman/knowledge ~/dev/knowledge
 knowledge setup --plan
 knowledge setup --apply <id>
 ```

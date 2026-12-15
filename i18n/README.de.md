@@ -305,7 +305,7 @@ Entpacken prüfst (die GitHub-CLI, `gh`, brauchst du für den Build-Nachweis). D
 würde, und tut es:
 
 ```bash
-git -c advice.detachedHead=false clone --branch v0.14.0 https://github.com/atlasatakahraman/knowledge ~/dev/knowledge
+git -c advice.detachedHead=false clone --branch v0.14.0-rc.4 https://github.com/atlasatakahraman/knowledge ~/dev/knowledge
 knowledge setup --plan
 knowledge setup --apply <id>
 ```
