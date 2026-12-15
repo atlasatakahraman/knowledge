@@ -306,7 +306,7 @@ l’extraire (la CLI de GitHub, `gh`, sert pour l’attestation de build). Ensui
 ferait, puis le fait :
 
 ```bash
-git -c advice.detachedHead=false clone --branch v0.14.0 https://github.com/atlasatakahraman/knowledge ~/dev/knowledge
+git -c advice.detachedHead=false clone --branch v0.14.1 https://github.com/atlasatakahraman/knowledge ~/dev/knowledge
 knowledge setup --plan
 knowledge setup --apply <id>
 ```

@@ -300,7 +300,7 @@ de extraerlo (la CLI de GitHub, `gh`, hace falta para el registro de compilació
 que haría, y lo hace:
 
 ```bash
-git -c advice.detachedHead=false clone --branch v0.14.0 https://github.com/atlasatakahraman/knowledge ~/dev/knowledge
+git -c advice.detachedHead=false clone --branch v0.14.1 https://github.com/atlasatakahraman/knowledge ~/dev/knowledge
 knowledge setup --plan
 knowledge setup --apply <id>
 ```

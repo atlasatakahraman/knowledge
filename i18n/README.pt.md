@@ -301,7 +301,7 @@ pacote compactado e assinado, e [docs/verify.md](../docs/verify.md) mostra como 
 (a CLI do GitHub, `gh`, é para o registro de build). Então o `setup` mostra o que faria, e faz:
 
 ```bash
-git -c advice.detachedHead=false clone --branch v0.14.0 https://github.com/atlasatakahraman/knowledge ~/dev/knowledge
+git -c advice.detachedHead=false clone --branch v0.14.1 https://github.com/atlasatakahraman/knowledge ~/dev/knowledge
 knowledge setup --plan
 knowledge setup --apply <id>
 ```
