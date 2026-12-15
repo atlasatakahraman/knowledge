@@ -5,3 +5,6 @@ githooks/* text eol=lf
 allowed_signers text eol=lf
 # packs/ is the rule text built into the binary by include_str!: the same bytes from every build.
 packs/* text eol=lf
+# assets/fonts/ ships each family's files unmodified, and their OFL.txt files have CRLF endings:
+# stored byte for byte, so every checkout and the website carry the hashes in assets/fonts/README.md.
+assets/fonts/*/* -text

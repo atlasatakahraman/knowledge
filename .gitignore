@@ -13,3 +13,6 @@ package-lock.json
 
 # A/B/C design previews, shown live and picked from; the pick is built into the repo itself.
 /.scratch/
+
+# The website, built by assets/site.ts and published by the Pages workflow.
+/site/
