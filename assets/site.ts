@@ -159,8 +159,11 @@ ${html}</main></div>
   return { page, assets };
 }
 
-// Design.md's tokens, light then dark; the canvas grid is drawn by a gradient because the content
-// policy allows no data: URI. The sticky bar is 38px, so a jump lands 38 + 20px below the top.
+// Design.md's tokens, light then dark; the canvas grid is drawn by gradients because the content
+// policy allows no data: URI. The grid is pinned to the viewport (Design.md § Layout): a fixed
+// layer, not background-attachment:fixed, which Chromium repaints on every scroll and iOS ignores.
+// Its 2x2 mark is four 1px layers at alpha 255/110/110/60, stored solid over the canvas (43%, 24%).
+// The sticky bar is 38px, so a jump lands 38 + 20px below the top.
 const CSS = `:root{color-scheme:light dark;
 --canvas:#e6e1e3;--canvas-dot:#ccc8c9;--chrome:#f9f5f7;--card:#fffbfd;--card-border:#e2dedf;--field:#f5f1f3;--field-border:#dad5d7;--hover:#ece7e9;--separator:#e6e1e3;--text:#1d1619;--text-dim:#675f62;--accent:#dc1360}
 @media (prefers-color-scheme:dark){:root{
@@ -169,7 +172,8 @@ ${fonts.map((f) => `@font-face{font-family:"${f.family}";src:url("${FONTS}/${f.f
 *,*::before,*::after{box-sizing:border-box}
 html{scroll-padding-top:58px;-webkit-text-size-adjust:100%}
 @media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}a{transition:color 150ms ease-out,background-color 150ms ease-out}}
-body{margin:0;font:400 16px/1.65 "Hanken Grotesk",system-ui,sans-serif;color:var(--text);background:var(--canvas) conic-gradient(at 2px 2px,#0000 75%,var(--canvas-dot) 0) 0 0/22px 22px}
+body{margin:0;font:400 16px/1.65 "Hanken Grotesk",system-ui,sans-serif;color:var(--text);background:var(--canvas)}
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;--mid:color-mix(in srgb,var(--canvas-dot) 43%,var(--canvas));--low:color-mix(in srgb,var(--canvas-dot) 24%,var(--canvas));background:conic-gradient(at 1px 1px,#0000 75%,var(--canvas-dot) 0) 0 0/22px 22px,conic-gradient(at 1px 1px,#0000 75%,var(--mid) 0) 1px 0/22px 22px,conic-gradient(at 1px 1px,#0000 75%,var(--mid) 0) 0 1px/22px 22px,conic-gradient(at 1px 1px,#0000 75%,var(--low) 0) 1px 1px/22px 22px}
 a{color:var(--accent);text-underline-offset:3px;text-decoration-thickness:1px}
 a:hover{text-decoration-thickness:2px}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:6px}
