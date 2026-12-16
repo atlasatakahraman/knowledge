@@ -190,6 +190,10 @@ ${html}</main></div>
 // the pointer, the accent while that one scroller scrolls or is dragged. SCRIPT only flips
 // --thumb-a on the element; the registered property lets CSS fade it (a script writing a colour
 // each frame blinks the bar). Inner scrollers reset it, so a page scroll never lights a code block.
+// The page's track starts under the sticky bar, and the gutter beside the bar is painted as the
+// bar, so the bar runs to the window edge; the bar's right padding gives the gutter back
+// (100vw - 100%), keeping GitHub as far from the edge as the logo. Chromium draws the viewport's
+// bar from <body>'s pseudo-elements when body matches one, so html::-webkit-scrollbar-* misses.
 // Only the bar is styled; the scrolling stays the browser's own. No scrollbar-width or
 // scrollbar-color outside the Firefox fallback: either one makes Chromium drop the pseudo-elements.
 const CSS = `:root{color-scheme:light dark;
@@ -205,6 +209,8 @@ html :is(pre,div,section,aside,nav,ul,ol,table){--thumb-a:0;transition:--thumb-a
 ::-webkit-scrollbar-button{display:none}
 ::-webkit-scrollbar-thumb{background:color-mix(in oklab,var(--accent) calc(var(--thumb-a)*100%),var(--text-faint));background-clip:padding-box;border:4px solid transparent;border-radius:999px;min-height:40px;min-width:40px}
 ::-webkit-scrollbar-thumb:hover,::-webkit-scrollbar-thumb:active{background-color:color-mix(in oklab,var(--accent) calc(var(--thumb-a)*100%),var(--text-dim))}
+body::-webkit-scrollbar-track:vertical{margin-top:38px}
+body::-webkit-scrollbar:vertical{background:linear-gradient(var(--chrome) 37px,var(--separator) 37px 38px,transparent 38px)}
 @supports not selector(::-webkit-scrollbar){html,pre{scrollbar-width:thin;scrollbar-color:var(--text-faint) transparent}}
 ${fonts.map((f) => `@font-face{font-family:"${f.family}";src:url("${FONTS}/${f.file}") format("woff2");font-style:${f.style};font-weight:${f.weight};font-display:swap}`).join("\n")}
 *,*::before,*::after{box-sizing:border-box}
@@ -217,7 +223,7 @@ a:hover{text-decoration-thickness:2px}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:6px}
 .skip{position:absolute;left:12px;top:-60px;background:var(--card);color:var(--text);padding:8px 12px;border:1px solid var(--card-border);border-radius:6px;z-index:9}
 .skip:focus{top:8px}
-header.bar{position:sticky;top:0;z-index:5;height:38px;display:flex;align-items:center;gap:16px;padding:0 16px;background:var(--chrome);border-bottom:1px solid var(--separator);font-size:14px;font-weight:500}
+header.bar{position:sticky;top:0;z-index:5;height:38px;display:flex;align-items:center;gap:16px;padding:0 max(0px,calc(16px - (100vw - 100%))) 0 16px;background:var(--chrome);border-bottom:1px solid var(--separator);font-size:14px;font-weight:500}
 header.bar .mark{display:flex;align-items:center;gap:8px;color:var(--text);text-decoration:none;font-weight:600;font-size:15px}
 header.bar .gh{margin-left:auto;color:var(--text-dim);text-decoration:none;padding:3px 7px;border-radius:6px;line-height:20px}
 header.bar .gh:hover{background:var(--hover);color:var(--text)}
@@ -247,7 +253,7 @@ hr{border:0;border-top:1px solid var(--separator)}
 footer{max-width:880px;margin:0 auto;padding:20px 24px 40px;font-size:13px;color:var(--text-dim);border-top:1px solid var(--separator)}
 footer a{color:var(--text-dim)}
 @media (max-width:600px){
-header.bar{gap:8px;padding:0 8px}header.bar .mark span{display:none}
+header.bar{gap:8px;padding:0 max(0px,calc(8px - (100vw - 100%))) 0 8px}header.bar .mark span{display:none}
 .sheet{margin:0;border:0;border-radius:0}.doc{padding:20px 16px 40px}
 h2{font-size:24px}footer{padding:20px 16px 40px}
 }
