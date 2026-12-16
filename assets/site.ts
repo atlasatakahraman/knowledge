@@ -56,6 +56,25 @@ if (document.documentElement.dataset.pick !== undefined) {
   const lang = wanted.find((t) => langs.includes(t)) || "en";
   if (lang !== "en") location.replace(lang + "/");
 }
+const idle = new WeakMap(); let held = null;
+const on = (el) => el.style.setProperty("--thumb-a", "1"), off = (el) => el.style.removeProperty("--thumb-a");
+addEventListener("scroll", (e) => {
+  const el = e.target === document ? document.documentElement : e.target;
+  if (!(el instanceof Element)) return;
+  on(el); clearTimeout(idle.get(el));
+  idle.set(el, setTimeout(() => { idle.delete(el); if (held !== el) off(el); }, 600));
+}, { capture: true, passive: true });
+addEventListener("pointerdown", (e) => {
+  for (let el = e.target; el instanceof Element; el = el.parentElement) {
+    const r = el === document.documentElement ? { left: 0, top: 0 } : el.getBoundingClientRect();
+    const x = e.clientX - r.left - el.clientLeft, y = e.clientY - r.top - el.clientTop;
+    if ((el.scrollHeight > el.clientHeight && x >= el.clientWidth && y >= 0 && y < el.clientHeight) ||
+        (el.scrollWidth > el.clientWidth && y >= el.clientHeight && x >= 0 && x < el.clientWidth)) { held = el; on(el); return; }
+  }
+}, { capture: true, passive: true });
+const release = () => { if (held && !idle.has(held)) off(held); held = null; };
+addEventListener("pointerup", release, true); addEventListener("blur", release);
+addEventListener("pointermove", (e) => { if (held && !e.buttons) release(); }, { capture: true, passive: true });
 `;
 const sha256 = (s: string) => new Bun.CryptoHasher("sha256").update(s).digest("base64");
 const CSP = `default-src 'none'; script-src 'sha256-${sha256(SCRIPT)}'; img-src 'self'; style-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'`;
@@ -167,10 +186,26 @@ ${html}</main></div>
 // the mark sits at the tile's centre (10px in) and round() keeps whole tiles only, so every edge
 // stays 10px or more clear and the leftover falls to the right and bottom.
 // The sticky bar is 38px, so a jump lands 38 + 20px below the top.
+// Scrollbars are Design.md's floating pill: a 4px text-faint pill in a 12px gutter, text-dim under
+// the pointer, the accent while that one scroller scrolls or is dragged. SCRIPT only flips
+// --thumb-a on the element; the registered property lets CSS fade it (a script writing a colour
+// each frame blinks the bar). Inner scrollers reset it, so a page scroll never lights a code block.
+// Only the bar is styled; the scrolling stays the browser's own. No scrollbar-width or
+// scrollbar-color outside the Firefox fallback: either one makes Chromium drop the pseudo-elements.
 const CSS = `:root{color-scheme:light dark;
---canvas:#e6e1e3;--canvas-dot:#ccc8c9;--chrome:#f9f5f7;--card:#fffbfd;--card-border:#e2dedf;--field:#f5f1f3;--field-border:#dad5d7;--hover:#ece7e9;--separator:#e6e1e3;--text:#1d1619;--text-dim:#675f62;--accent:#dc1360}
+--canvas:#e6e1e3;--canvas-dot:#ccc8c9;--chrome:#f9f5f7;--card:#fffbfd;--card-border:#e2dedf;--field:#f5f1f3;--field-border:#dad5d7;--hover:#ece7e9;--separator:#e6e1e3;--text:#1d1619;--text-dim:#675f62;--text-faint:#9e9598;--accent:#dc1360}
 @media (prefers-color-scheme:dark){:root{
---canvas:#110d0f;--canvas-dot:#312e2f;--chrome:#171315;--card:#1d191b;--card-border:#2b2729;--field:#262224;--field-border:#373335;--hover:#2f2b2d;--separator:#292627;--text:#f1ebed;--text-dim:#9c9598;--accent:#ff3a78}}
+--canvas:#110d0f;--canvas-dot:#312e2f;--chrome:#171315;--card:#1d191b;--card-border:#2b2729;--field:#262224;--field-border:#373335;--hover:#2f2b2d;--separator:#292627;--text:#f1ebed;--text-dim:#9c9598;--text-faint:#656062;--accent:#ff3a78}}
+@property --thumb-a{syntax:"<number>";inherits:true;initial-value:0}
+html{transition:--thumb-a 150ms ease-out}
+html :is(pre,div,section,aside,nav,ul,ol,table){--thumb-a:0;transition:--thumb-a 150ms ease-out}
+@media (prefers-reduced-motion:reduce){html,html :is(pre,div,section,aside,nav,ul,ol,table){transition:none}}
+::-webkit-scrollbar{width:12px;height:12px;background:transparent}
+::-webkit-scrollbar-track,::-webkit-scrollbar-corner{background:transparent}
+::-webkit-scrollbar-button{display:none}
+::-webkit-scrollbar-thumb{background:color-mix(in oklab,var(--accent) calc(var(--thumb-a)*100%),var(--text-faint));background-clip:padding-box;border:4px solid transparent;border-radius:999px;min-height:40px;min-width:40px}
+::-webkit-scrollbar-thumb:hover,::-webkit-scrollbar-thumb:active{background-color:color-mix(in oklab,var(--accent) calc(var(--thumb-a)*100%),var(--text-dim))}
+@supports not selector(::-webkit-scrollbar){html,pre{scrollbar-width:thin;scrollbar-color:var(--text-faint) transparent}}
 ${fonts.map((f) => `@font-face{font-family:"${f.family}";src:url("${FONTS}/${f.file}") format("woff2");font-style:${f.style};font-weight:${f.weight};font-display:swap}`).join("\n")}
 *,*::before,*::after{box-sizing:border-box}
 html{scroll-padding-top:58px;-webkit-text-size-adjust:100%}
@@ -266,7 +301,8 @@ function runScript(script: string, o: { languages: string[]; kept?: string; pick
     { languages: o.languages },
     storage,
     { replace: (u: string) => { went = u; } },
-    (_type: string, h: typeof onClick) => { onClick = h; },
+    // The page also listens for scroll and pointer events (the scrollbar accent); only the click is checked here.
+    (type: string, h: typeof onClick) => { if (type === "click") onClick = h; },
   );
   const click = (hreflang: string) => (onClick({ target: { closest: () => ({ hreflang }) } }), stored);
   return { went, click };
