@@ -40,6 +40,8 @@ verdiğin, kullandığın her ajanın her oturumuna yüklenir.</p>
   <img alt="Ajanlar seni unutur. Kim olduğun ve nasıl çalıştığın her oturumda önce, eksiksiz yüklenir. Kurallarını yok sayarlar. Her tool call'da bir guard, yasakladığın şeyi reddeder: git push senin onayını bekler. Kimse not almaz. Oturumlar, commit'ler ve kararlar kendiliğinden kaydedilir. Her aracın kendi hafızası var. Claude Code, Codex, OpenCode ve Claude Desktop tek bir hafızayı paylaşır; her oturumla büyür." src="../assets/hero-tr-light.svg">
 </picture>
 
+https://github.com/user-attachments/assets/f3a16c3c-1549-4dd2-a877-9284a3ae946d
+
 ## Neler kazanırsın
 
 - **Seni tanıyan bir ajan.** Kim olduğun ve nasıl çalıştığın, hangi projede olursan ol, her oturumun

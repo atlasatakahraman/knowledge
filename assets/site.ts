@@ -7,6 +7,8 @@
 // letter outside ASCII), links to other files go to GitHub, links between READMEs go to their page,
 // and the pictures and fonts are served by the site itself. Two things stay on GitHub only: the notes
 // for the README's editors (HTML comments) and the live pills, drawn daily on the `badges` branch.
+// The launch video is a bare user-attachments line, which GitHub plays itself; here it becomes the
+// site's own <video>, the file fetched once into the gitignored assets/video/*.mp4 and checked by hash.
 import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join, posix } from "node:path";
 
@@ -77,14 +79,29 @@ addEventListener("pointerup", release, true); addEventListener("blur", release);
 addEventListener("pointermove", (e) => { if (held && !e.buttons) release(); }, { capture: true, passive: true });
 `;
 const sha256 = (s: string) => new Bun.CryptoHasher("sha256").update(s).digest("base64");
-const CSP = `default-src 'none'; script-src 'sha256-${sha256(SCRIPT)}'; img-src 'self'; style-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'`;
+const CSP = `default-src 'none'; script-src 'sha256-${sha256(SCRIPT)}'; img-src 'self'; media-src 'self'; style-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'`;
 
 const COMMENTS = /<!--[\s\S]*?-->\s*/g;
 const PILLS = /<p align="center">\s*(?:<a [^>]*><picture>(?:(?!<\/picture>)[\s\S])*raw\.githubusercontent\.com[\s\S]*?<\/picture><\/a>\s*)+<\/p>\s*/g;
 // LF whatever the checkout's line endings (core.autocrlf), so a Windows build matches the CI one byte for byte.
 const readme = (l: Lang) => readFileSync(join(ROOT, src(l)), "utf8").replace(/\r\n?/g, "\n");
 // The README as bun renders it (identical in text to GitHub's, Stage 6.0), less the two things that stay on GitHub.
-const markdown = (l: Lang) => Bun.markdown.html(readme(l), { headings: { ids: true } }).replace(COMMENTS, "").replace(PILLS, "");
+const markdown = (l: Lang) =>
+  Bun.markdown.html(readme(l), { headings: { ids: true } }).replace(COMMENTS, "").replace(PILLS, "").replace(VIDEO, (_, id: string) => {
+    const v = videos[id];
+    if (!v) throw new Error(`${src(l)}: a video the site has no entry for: ${id}`);
+    const at = l === "en" ? v.name : `../${v.name}`; // relative to the README, as its pictures are
+    return `<video class="launch" controls playsinline preload="metadata" width="1920" height="1080" poster="${at}.jpg" aria-label="${v.label}"><source src="${at}.mp4" type="video/mp4"></video>\n`;
+  });
+
+// A README's video: GitHub's id for the upload, the file's SHA-256 (the bytes GitHub serves), and the
+// name it takes under assets/video/ (the .jpg poster is committed, the .mp4 is fetched by build()).
+// The src is relative to the README, so render() points it at the site's copy like any picture.
+const VIDEO = /<p>https:\/\/github\.com\/user-attachments\/assets\/([\da-f-]{36})<\/p>\n/g;
+const videos: Record<string, { name: string; sha256: string; label: string }> = {
+  "46e08999-0a29-434b-8e0b-6740268f231c": { name: "assets/video/launch-en", sha256: "e3976a986a555e1056ed3483e631caa073f46e297e7e58a84d633a5dcfc106b1", label: "knowledge launch video, 26 seconds" },
+  "f3a16c3c-1549-4dd2-a877-9284a3ae946d": { name: "assets/video/launch-tr", sha256: "9daae644490e8dc2f50360860c297a1831b0089e911f937fb0af11954a5904a8", label: "knowledge tanıtım videosu, 26 saniye" },
+};
 
 const attr = (tag: string, name: string) => tag.match(new RegExp(`\\s${name}="([^"]*)"`))?.[1];
 const decode = (s: string) =>
@@ -133,7 +150,7 @@ function render(l: Lang) {
   const assets = new Set<string>();
   let html = sized(markdown(l), here);
   html = html.replace(/<h([1-6]) id="[^"]*">([\s\S]*?)<\/h\1>/g, (_, n, inner: string) => `<h${n} id="${esc(slug(decode(inner.replace(/<[^>]+>/g, ""))))}">${inner}</h${n}>`);
-  html = html.replace(/(href|src|srcset)="([^"]*)"/g, (whole, name: string, url: string) => {
+  html = html.replace(/(href|src|srcset|poster)="([^"]*)"/g, (whole, name: string, url: string) => {
     if (/^[a-z][a-z\d+.-]*:|^#|^\/\//i.test(url)) return whole;
     const cut = url.indexOf("#"), hash = cut < 0 ? "" : url.slice(cut);
     const path = posix.normalize(posix.join(here, cut < 0 ? url : url.slice(0, cut)));
@@ -240,6 +257,7 @@ ol{padding-left:24px}
 li{margin:.3em 0}
 li::marker{color:var(--text-dim)}
 img{max-width:100%;height:auto}
+video.launch{display:block;width:100%;height:auto;margin:24px 0;border-radius:12px;background:#1d1b1c}
 p[align=center]{text-align:center}
 p[align=center] picture,p[align=center] a{display:inline-block;margin:2px 1px}
 code{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:14px;background:var(--field);border-radius:4px;padding:.1em .35em}
@@ -259,7 +277,22 @@ h2{font-size:24px}footer{padding:20px 16px 40px}
 }
 `;
 
-function build() {
+// A video the cache lacks, or holds with other bytes, is fetched from GitHub and must match its pinned hash.
+async function fetchVideos() {
+  const hex = (b: Uint8Array) => new Bun.CryptoHasher("sha256").update(b).digest("hex");
+  for (const [id, v] of Object.entries(videos)) {
+    const path = join(ROOT, `${v.name}.mp4`);
+    if (existsSync(path) && hex(readFileSync(path)) === v.sha256) continue;
+    const res = await fetch(`https://github.com/user-attachments/assets/${id}`, { signal: AbortSignal.timeout(60_000) });
+    if (!res.ok) throw new Error(`${v.name}.mp4: GitHub answered ${res.status}`);
+    const bytes = new Uint8Array(await res.arrayBuffer());
+    if (hex(bytes) !== v.sha256) throw new Error(`${v.name}.mp4: the fetched bytes do not match the pinned SHA-256`);
+    writeFileSync(path, bytes);
+  }
+}
+
+async function build() {
+  await fetchVideos();
   rmSync(OUT, { recursive: true, force: true });
   const files = new Set(["assets/logo-tile.svg", ...fonts.map((f) => `${FONTS}/${f.file}`), ...licences]);
   for (const l of langs) {
@@ -327,7 +360,7 @@ function check() {
   for (const p of pages) {
     for (const [tag, el, attrs] of p.html.matchAll(/<(\w+)\b([^>]*)>/g) as Iterable<[string, string, string]>) {
       if (/\s(?:on\w+|style)="/i.test(attrs)) bad.push(`${p.l}: an inline handler or style the policy blocks: ${tag}`);
-      for (const name of ["href", "src", "srcset"]) {
+      for (const name of ["href", "src", "srcset", "poster"]) {
         const url = attr(attrs, name);
         if (url === undefined) continue;
         const rel = el === "link" ? attr(attrs, "rel") : undefined;
@@ -425,4 +458,4 @@ function check() {
 }
 
 if (process.argv[2] === "--check") process.exit(check());
-else build();
+else await build();

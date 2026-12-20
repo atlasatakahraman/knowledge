@@ -16,3 +16,5 @@ package-lock.json
 
 # The website, built by assets/site.ts and published by the Pages workflow.
 /site/
+# The README videos' bytes, fetched by site.ts from GitHub's upload and checked by hash; only the posters are committed.
+/assets/video/*.mp4

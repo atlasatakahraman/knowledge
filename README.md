@@ -48,6 +48,8 @@ decided, loaded into every session of every harness you use.</p>
   <img alt="Agents forget you. Who you are and how you work load first, whole, in every session. They ignore your rules. A guard on every tool call denies what you ruled out: git push waits for your yes. Nobody writes it down. Sessions, commits and decisions record themselves. Each tool keeps its own memory. Claude Code, Codex, OpenCode and the Claude App share one memory, and it grows with every session." src="assets/hero-light.svg">
 </picture>
 
+https://github.com/user-attachments/assets/46e08999-0a29-434b-8e0b-6740268f231c
+
 ## What you get
 
 - **An agent that knows you.** Who you are and how you work loads whole at the start of every session,
