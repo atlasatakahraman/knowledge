@@ -25,8 +25,8 @@ use std::time::{Duration, Instant};
 const GRACE_MS: i64 = 10 * 60_000;
 /// Claude Code replaces a hook's additionalContext over this with a path and a 2,000-char preview.
 const HOOK_LIMIT: i64 = 10_000;
-/// What a vault session loads whole: the merge left 64,691 bytes (spec item 21), plus 15%.
-const PRIMING_CEILING: i64 = 74_395;
+/// What a vault session loads whole: the 2026-12-22 condensing left about 49,800 bytes, plus 12%.
+const PRIMING_CEILING: i64 = 56_000;
 
 pub const IDS: [&str; 20] = [
     "vault-index",

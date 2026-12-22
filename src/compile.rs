@@ -193,7 +193,8 @@ fn prompt(cfg: &Config, log: &str, body: &str, dry: bool) -> String {
         format!("- decisions   -> {DECISIONS}/Repos/<Repo-Name>/<NNNN>-<slug>.md about one repo; {DECISIONS}/Identity/<NNNN>-<slug>.md about the vault, its hooks, or how the agent must behave. <Repo-Name> is the GitHub remote's exact casing."),
         format!("- gotchas     -> {KNOWLEDGE}/<Area>/<slug>.md"),
         format!("- patterns    -> {KNOWLEDGE}/Connections/<slug>.md"),
-        format!("- preferences -> append to {META}/Hard-Rules.md or {META}/Identity.md"),
+        // Both notes load whole every session, so an append is paid for in every one of them.
+        format!("- preferences -> {META}/Hard-Rules.md or {META}/Identity.md, both loaded whole every session. Merge it into the bullet that already covers it; add a bullet only when none does. Write the directive and its reason, no dates and no story: the story goes in an ADR."),
         String::new(),
         "A decision the user reversed, and a mistake either of you fixed, are BOTH decisions -".into(),
         "record what was chosen, what was rejected, and why. Do not drop the reversal.".into(),
